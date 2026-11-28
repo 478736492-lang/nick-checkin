@@ -13159,6 +13159,84 @@ button,.pbtn,.primary-btn,.nav-btn,[data-go],[data-check],[data-r319-act],
   .r363-note-head .xs-note-head-actions .pbtn{font-size:11.5px;padding:4px 8px;min-height:28px}
 }
 
+/* ================= R370：功能中心独立页 / 首页高亮 / 全局打卡配色 ================= */
+.r370-fc-page{position:relative;min-height:100%;background:var(--tone-050)}
+.r370-fc-head{height:77px;box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:0 22px;
+  background-image:var(--title-bg-settings);background-repeat:no-repeat;background-size:100% 100%;background-position:center}
+.r370-fc-back{appearance:none;border:1px solid var(--tone-200);background:var(--tone-025);color:var(--tone-700);
+  font-size:14px;font-weight:800;border-radius:12px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.r370-fc-back:hover{background:var(--tone-100)}
+.r370-fc-crumb{display:flex;align-items:center;gap:6px;color:var(--tone-700);font-size:14px;font-weight:800}
+.r370-fc-crumb b{opacity:.55}
+.r370-fc-body{padding:18px 22px 40px;box-sizing:border-box}
+.r370-groups{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.r370-group{border:1px solid var(--tone-200);background:var(--tone-025);color:var(--tone-700);border-radius:14px;
+  padding:10px 16px;font-size:14px;font-weight:800;cursor:pointer;min-height:42px;transition:background .15s,transform .15s}
+.r370-group:hover{background:var(--tone-100)}
+.r370-group.on{background:var(--tone-600);color:#fff;border-color:var(--tone-600)}
+.r370-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.r370-group + .r370-grid{margin-top:0}
+.r370-card{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--tone-150);
+  border-radius:16px;padding:16px;box-shadow:0 4px 14px rgba(30,58,138,.06);cursor:pointer;box-sizing:border-box;min-width:0;
+  transition:background .15s,box-shadow .15s,border-color .15s,transform .15s}
+.r370-card:hover{background:var(--tone-050);border-color:var(--tone-300);transform:translateY(-1px)}
+.r370-card:active{background:var(--tone-100);transform:none}
+.r370-card-ico{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:var(--tone-100);
+  display:flex;align-items:center;justify-content:center;font-size:19px}
+.r370-card-main{flex:1 1 auto;min-width:0}
+.r370-card-title{font-size:15px;font-weight:800;color:var(--tone-900);line-height:1.35}
+.r370-card-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px}
+.r370-card-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.r370-card-ctrl .r271-btn{min-height:36px;padding:7px 14px;font-size:13px}
+.r370-card-ctrl input[type="number"],.r370-card-ctrl input[type="text"],.r370-card-ctrl select{
+  border:1px solid var(--tone-200);border-radius:10px;padding:7px 10px;color:var(--tone-900);background:#fff;font-size:13px;min-height:36px;max-width:100%}
+.r370-switch,.r370-mini{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--tone-700);white-space:nowrap;cursor:pointer}
+.r370-mini input,.r370-switch input{accent-color:var(--tone-600);width:16px;height:16px}
+.r370-fold{margin-top:6px}
+.r370-fold>summary{cursor:pointer;color:var(--tone-700);font-size:13px;font-weight:800;padding:8px 4px}
+@media (max-width:900px){.r370-fc-head{height:64px;padding:0 14px}.r370-fc-body{padding:14px 12px 32px}}
+@media (max-width:820px){.r370-grid{grid-template-columns:1fr;gap:12px}}
+@media (max-width:560px){.r370-group{padding:8px 11px;font-size:12.5px;min-height:38px}.r370-card{padding:12px;gap:9px}.r370-card-ico{width:32px;height:32px;flex-basis:32px;font-size:16px}}
+
+/* 首页：剩余任务高亮 + 打卡绿 / 未打卡白 */
+.r370-home-fc{border:1px solid var(--tone-200);background:var(--tone-025);color:var(--tone-700);border-radius:12px;
+  font-size:12px;font-weight:800;padding:6px 10px;min-height:32px;cursor:pointer;margin-bottom:8px}
+.r370-remain-tip{background:var(--tone-100);border:1px solid var(--tone-200);color:var(--tone-900);
+  border-radius:12px;padding:7px 10px;font-size:12.5px;font-weight:800;margin-bottom:8px}
+.r370-remain-tip.all-done{background:var(--tone-050);color:var(--tone-700)}
+[data-zone="home"] .wp-task-item.r370-pending{background:#fff}
+[data-zone="home"] .wp-task-item.r370-done{background:#e6f6ed;border-color:#7cc79a}
+body.r370-hide-taskOpt [data-zone="home"] #wpCardOptional,
+body.r370-hide-taskReq [data-zone="home"] #wpCardRequired,
+body.r370-hide-historyOn #wpHistorySlot,
+body.r370-hide-calStats #monthDone,
+body.r370-hide-zhtsOn .nav-btn[data-page="zhts"],
+body.r370-hide-baikeOn .nav-btn[data-page="baike"],
+body.r370-hide-readingOn .nav-btn[data-page="reading"]{display:none!important}
+body.r370-hide-xs-words [data-xs-cat="words"],body.r370-hide-xs-ket [data-xs-cat="ket"],
+body.r370-hide-xs-grammar [data-xs-cat="grammar"],body.r370-hide-xs-notes [data-xs-cat="notes"],
+body.r370-hide-xs-pretest [data-xs-cat="pretest"],body.r370-hide-xs-daily [data-xs-cat="daily"],
+body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
+
+/* 学而思：朗读微弱高亮（只作用内层朗读元素，空白处打卡仍按原逻辑） */
+.page-xueersi .xs-card.xs-word .xs-tap-speak.en-speak-playing,
+.page-xueersi .xs-card.xs-word .xs-tap-speak.en-speak-paused{
+  background:rgba(64,150,255,.10)!important;box-shadow:0 0 0 1px rgba(64,150,255,.35) inset!important;color:var(--tone-900)!important}
+@media (pointer:coarse){
+  .page-xueersi .xs-card.xs-word:not(.checked) .xs-tap-speak:active{
+    background:rgba(64,150,255,.10)!important;box-shadow:0 0 0 1px rgba(64,150,255,.30) inset!important}
+}
+/* 学习/巩固两卡同行，空间不足自动换行，按钮热区适配手指 */
+.xs-sub-tabs.r363-tabs{flex-wrap:wrap;overflow-x:visible}
+.xs-sub-tabs.r363-tabs .r363-tab-zone{flex:1 1 180px;min-width:180px;flex-wrap:wrap}
+.r363-note-head .xs-note-head-actions .pbtn{min-height:40px;padding:8px 14px;font-size:13px}
+@media (max-width:820px){.r363-note-head .xs-note-head-actions .pbtn{min-height:38px;padding:7px 12px;font-size:12.5px}}
+
+/* 全局打卡：取消中性灰，成功绿色系（文案规则不变） */
+.r327-celebrate.r336-checkin-cancel .r327-celebrate-txt{
+  color:#64748b!important;border-color:#94a3b8!important;text-shadow:0 2px 10px rgba(100,116,139,.22)!important;background:rgba(248,250,252,.88)!important}
+@media print{body.r326-printing .r370-report{font-size:13px;color:#111}.r370-report h1{font-size:18px;margin:0 0 10px}.r370-report table{width:100%;border-collapse:collapse;font-size:12px}}
+
 </style>
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
@@ -13246,7 +13324,9 @@ button,.pbtn,.primary-btn,.nav-btn,[data-go],[data-check],[data-r319-act],
         <button class="wp-plan-btn" id="btnWeekPlan" title="查看一周打卡计划" data-page-node-id="R249btnWeekPlan">📅 一周打卡计划</button>
         <div class="wp-section wp-today" data-page-node-id="R52todaySec001">
           <div class="wp-mini-head" data-page-node-id="R52todayHead001">📈 今日完成度</div>
-          <div class="wp-today-wrap" id="todayRateWrap" data-page-node-id="R52todayWrap001">
+          <button class="r370-home-fc" id="btnR370FcHome" data-go="function-center" title="打开功能中心">🧰 功能中心</button>
+        <div class="r370-remain-tip" id="r370RemainTip" hidden></div>
+        <div class="wp-today-wrap" id="todayRateWrap" data-page-node-id="R52todayWrap001">
             <div class="wp-today-half wp-today-req">
               <div class="wp-today-half-head">⭐ 必做</div>
               <div class="wp-today-pie" id="todayPieReq"></div>
@@ -13433,6 +13513,14 @@ button,.pbtn,.primary-btn,.nav-btn,[data-go],[data-check],[data-r319-act],
     <div class="page-content">
       <div id="r326Root"></div>
     </div>
+  </section>
+  <!-- R370-功能2：功能中心改为独立页面（不再弹窗），顶部只保留背景图 + 面包屑返回首页 -->
+  <section class="page r370-fc-page" data-page="function-center" id="r370FcPage" hidden>
+    <div class="r370-fc-head">
+      <button class="r370-fc-back" id="r370FcBack" data-r370-act="home" title="返回首页">‹ 返回首页</button>
+      <div class="r370-fc-crumb"><span>首页</span><b> / </b><span>功能中心</span></div>
+    </div>
+    <div class="r370-fc-body" id="r370FcBody"></div>
   </section>
   <!-- ================= R85：设置中心（从任务设置独立出来，统一收纳全部配置） ================= -->
   <section class="page page-settings" data-page="settings" hidden data-page-node-id="R85pageSettings">
@@ -15919,7 +16007,7 @@ button,.pbtn,.primary-btn,.nav-btn,[data-go],[data-check],[data-r319-act],
       <!-- R270-7.2：本地数据库管理（手动本地化入口：备份导出 / 导入恢复 / 占用 / 校验 / 修复） -->
       <div class="set-card localdb-card" id="localDbCard" data-page-node-id="R270localDbCard">
         <div class="set-card-title" data-page-node-id="R270localDbTitle">🗄️ 备份与恢复（手动兜底）</div>
-        <div class="form-warn" style="margin-bottom:8px" data-page-node-id="R270localDbWarn">全部数据已实时保存在本机；导入采用<b>合并</b>策略，不清空现有数据。</div>
+        <div class="form-warn" style="margin-bottom:8px" data-page-node-id="R270localDbWarn">全部数据已实时保存在本机；导入采用<b>合并</b>策略，不清空现有数据。<b>浏览器清理缓存、无痕模式会丢失本地存储数据，请定期备份。</b></div>
         <div class="localdb-actions" data-page-node-id="R270localDbActions">
           <button type="button" class="pbtn localdb-btn" id="btnLocalBackup" data-page-node-id="R270btnLocalBackup"><i>⬇️</i><b>一键全量备份导出</b><span>导出完整本地数据为 JSON 备份文件</span></button>
           <button type="button" class="pbtn localdb-btn" id="btnLocalRestore" data-page-node-id="R270btnLocalRestore"><i>⬆️</i><b>从备份文件导入恢复</b><span>与现有数据合并，不覆盖、不清空</span></button>
@@ -36496,8 +36584,13 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     }, 90);
   }
   function goPage(page){
-    /* R349-全局2：设置中心不再是独立板块 —— 任何旧入口统一落到「功能中心 · 设置中心」页签 */
-    if(String(page) === 'settings'){ try{ if(window.__r349OpenPrefs) window.__r349OpenPrefs('prefs'); }catch(e){} return; }
+    /* R370-功能2：功能中心是独立页面，不再走 #r271Mask 弹窗 */
+    if(String(page) === 'function-center'){
+      try{ const _m=q('#r271Mask'); if(_m) _m.hidden = true; }catch(e){}
+      try{ const _b=q('#r370FcBody'); if(_b && !_b.innerHTML) r370RenderFc('task'); }catch(e){}
+    }
+    /* R349-全局2 → R370：任何旧「设置中心」入口统一落到功能中心独立页「系统通用设置」分组 */
+    if(String(page) === 'settings'){ try{ if(window.__r370OpenFc) window.__r370OpenFc('system'); else if(window.__r349OpenPrefs) window.__r349OpenPrefs('prefs'); }catch(e){} return; }
     // R301-3.1：拆出「板块:次级页」，先落子页再切页面
     const _rawPage = String(page || '');
     const _sep = _rawPage.indexOf(':');
@@ -40928,7 +41021,10 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
   /* R367-全局1：动画与任务卡⭐唯一锁定口径 —— 本次打卡点击前后的「总星账本实际增量」。
      所有通道（旧文案拦截 / addStars / 显式调用 / 兜底）都必须服从这个增量，
      任何板块硬编码的 +N⭐ 都不能越过它，取消态也由增量正负决定。 */
+  function r370FxEnabled(){ try{ return String(r370Get('fxOn','1')) !== '0'; }catch(e){ return true; } }
   function r363CheckinFx(cancel, stars, source){
+    /* R370-动画1：总开关只拦渲染，不触碰星账本 / 打卡状态 / 文案生成 */
+    if(!r370FxEnabled()) return;
     try{
       const _now = Date.now(), rec = _r365Ck;
       let _cn = !!cancel, _n0 = Math.max(0, parseInt(stars,10) || 0);
@@ -40973,7 +41069,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
       if(old && old.parentNode) old.parentNode.removeChild(old);
       const box = document.createElement('div');
       box.className = 'r327-celebrate' + (cancel ? ' r336-checkin-cancel' : '');
-      box.style.setProperty('--r328-dur', '1500ms');
+      box.style.setProperty('--r328-dur', '3400ms');
       box.style.setProperty('--r328-cc', cancel ? '#94a3b8' : '#2e9e5b');
       let bursts = '';
       if(!cancel){
@@ -41001,7 +41097,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
       setTimeout(function(){
         if(seq !== _r363FxSeq) return;
         if(box && box.parentNode) box.parentNode.removeChild(box);
-      }, 1500);
+      }, 3400);
     }catch(e){}
   }
   /* R364-全局1：旧提示语「打卡成功 +N⭐ / 已打卡 / 已取消打卡」不再以文字条出现，
@@ -41089,6 +41185,14 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     const b = document.querySelector('.r327-celebrate'); if(b && b.parentNode) b.parentNode.removeChild(b);
   };
   window.__r366FxRender = r366RenderFx;
+  /* R370-动画2：点击页面任意位置关闭打卡动画；创建当次点击加时间保护，避免刚出即关 */
+  document.addEventListener('click', function(){
+    try{
+      if(Date.now() - (_r363FxAt||0) < 220) return;
+      const box=document.querySelector('.r327-celebrate');
+      if(box && box.parentNode) box.parentNode.removeChild(box);
+    }catch(e){}
+  }, true);
   /* R352-全局1：测试钩子——设本次打卡预设奖励星数，供定向探针验证文案数值回退 */
 
   // 错题本「批改」判对后：同步当日快照与主面板该题（作答改为正确答案、标 ✓）
@@ -49604,6 +49708,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     const split = homeSplitTodayTasks(tasks);
     renderRateHalf('todayPieReq','todayBarsReq','必做', split.req, isDone);
     renderRateHalf('todayPieOpt','todayBarsOpt','选做', split.opt, isDone);
+    try{ r370HomeHighlight(st); }catch(e){}
   }
   function renderRateHalf(pieId, barsId, label, tasks, isDone){
     const pieEl = document.getElementById(pieId), barsEl = document.getElementById(barsId);
@@ -65447,11 +65552,11 @@ function init(){
         if(target) target.click();
         break;
       }
-      case 'open': open('tasks'); break;
+      case 'open': try{ if(window.__r370OpenFc) window.__r370OpenFc('task'); else open('tasks'); }catch(e){ open('tasks'); } break;
       case 'close': close(); break;
       /* R349-全局2 / R351-闪电3：设置中心入口直接打开置顶弹窗 */
-      case 'settings': go(()=>{ r351OpenSettings('direct'); }); break;
-      case 'tab': if(v === 'prefs'){ r351OpenSettings('tab'); break; } curTab = v; render(); break;
+      case 'settings': go(()=>{ if(window.__r370OpenFc) window.__r370OpenFc('system'); else r351OpenSettings('direct'); }); break;
+      case 'tab': if(v === 'prefs'){ if(window.__r370OpenFc) window.__r370OpenFc('system'); else r351OpenSettings('tab'); break; } curTab = v; render(); break;
       case 'r351-settings-back': go(()=>{ r351ReturnFromSettings(); }); break;
       case 'pomo': open('tools'); setTimeout(()=>{ try{ const el = q('#r271PomoBox'); if(el) el.scrollIntoView({block:'center'}); }catch(e){} }, 60); break;
       case 'top': scrollTop(); break;      /* 功能中心内仍保留此入口，仅托盘键按 R335-6.1 下线 */
@@ -66538,7 +66643,9 @@ function init(){
       { k:'firstCoin', ico:'💰', name:'第一桶金', cond:'获得金币' },
       { k:'firstHarvest', ico:'🧺', name:'丰收喜悦', cond:'采摘作物' },
       { k:'firstGift', ico:'🎁', name:'礼物初体验', cond:'兑换礼物' },
-      { k:'king500', ico:'👑', name:'打卡之王', cond:'500 成长星' }
+      { k:'king500', ico:'👑', name:'打卡之王', cond:'500 成长星' },
+      { k:'r370Streak7', ico:'🔥', name:'七日不熄', cond:'连续打卡满 7 天' },
+      { k:'r370Reader30', ico:'📚', name:'阅读小达人', cond:'累计阅读满 30 次' }
     ];
   }
 
@@ -66853,9 +66960,9 @@ function init(){
       box.innerHTML = '<span class="r314-hb-empty">🏅 完成打卡即可点亮徽章</span>';
       return;
     }
-    box.innerHTML = '<span class="r314-hb-title">徽章</span>' + list.slice(0, 6).map(x =>
+    box.innerHTML = '<span class="r314-hb-title">徽章</span>' + list.slice(0, 8).map(x =>
       '<span class="r314-hb" title="' + r314Esc(x.name) + '：' + r314Esc(x.cond) + '">' + x.ico + '</span>'
-    ).join('') + (list.length > 6 ? '<span class="r314-hb-more">+' + (list.length - 6) + '</span>' : '');
+    ).join('') + (list.length > 8 ? '<span class="r314-hb-more">+' + (list.length - 8) + '</span>' : '');
   }
 
   /* ---------- 星星商城（R315-E1 已整体下线） ----------
@@ -70111,7 +70218,7 @@ function init(){
     const detail = logs.slice(0, 10).map(function(x){
       return '<div class="r351-month-row"><b>' + esc(String(x.date || '').slice(5)) + '</b>'
         + '<span>《' + esc(x.title || '') + '》</span><em>' + r351ReadPageCount(x) + ' 页 · ' + (Number(x.minutes) || 0) + ' 分钟</em></div>';
-    }).join('') || '<div class="r342-empty">本月还没有读书打卡</div>';
+    }).join('') || '<div class="r342-empty">本月暂无阅读记录</div>';
     return '<div class="r351-month-card"><button class="r352-ym-btn" id="r352MonthYmBtn" type="button" title="点击选择年月">📈 每月统计 · ' + ym + ' <span class="r352-ym-caret">▾</span></button>'
       + '<div class="r351-month-kpis"><div><b>' + Object.keys(books).length + '</b><span>本月阅读书籍</span></div>'
       + '<div><b>' + pages + '</b><span>累计阅读页数</span></div></div>'
@@ -70248,7 +70355,7 @@ function init(){
       /* R355-书单2：统计事项还原，仅保持与读书明细一致的表格展示 */
       html += '<div class="r342-track-h">🕘 最近轨迹</div><div class="r342-table-wrap r354-recent-wrap">'
         + '<table class="r342-table r354-recent-table"><thead><tr><th>阅读日期</th><th>书名</th><th>起止页</th><th>阅读页数</th><th>阅读时间</th></tr></thead><tbody>'
-        + log.slice(0,12).map(function(x){
+        + log.slice(0,Math.max(3,Math.min(50,Number(r370Get('trackRows',12))||12))).map(function(x){
           const bk = r355FindBook(x);
           const stt = bk ? (statMap[bk.id] || statMap[bk.title]) : null;
           const readPages = stt ? stt.cumulative : (Number(x.page) || 0);
@@ -70510,11 +70617,241 @@ function init(){
     /* R349-全局2：设置中心已并入功能中心，对外入口由功能中心模块统一挂载（window.__r349OpenPrefs） */
   }
 
+
+  /* ============================================================
+     R370 功能中心：独立页面 + 四大分组
+     只写独立 kv 与现有 archive 字段，不覆盖用户业务数据。
+     ============================================================ */
+  const R370_FC = 'nick_checkin_r370_fc';
+  function r370Get(k, dft){
+    try{ const St=window.Store||S, v=St.kvGet(R370_FC+'_'+k); return (v==null||v==='')?dft:v; }
+    catch(e){ return dft; }
+  }
+  function r370Set(k, v){
+    try{ const St=window.Store||S; return St.kvSet(R370_FC+'_'+k, (typeof v==='string')?v:JSON.stringify(v)); }
+    catch(e){ return false; }
+  }
+  function r370On(k, dft){ return String(r370Get(k, dft?'1':'0')) !== '0'; }
+  function r370Json(k, dft){ try{ const v=JSON.parse(r370Get(k,'null')); return v==null?dft:v; }catch(e){ return dft; } }
+  function r370Card(ico, title, desc, ctrl){
+    return '<div class="r370-card"><div class="r370-card-ico">'+ico+'</div>'
+      + '<div class="r370-card-main"><div class="r370-card-title">'+esc(title)+'</div>'
+      + '<div class="r370-card-desc">'+esc(desc)+'</div><div class="r370-card-ctrl">'+ctrl+'</div></div></div>';
+  }
+  function r370Chk(key, label, dft, hint){
+    const extra=hint?' data-r370-hint="'+esc(hint)+'"':'';
+    return '<label class="r370-switch"'+extra+'><input type="checkbox" data-r370-key="'+key+'"'+(r370On(key,dft)?' checked':'')+'/>'
+      + '<span>'+esc(label)+'</span></label>';
+  }
+  function r370Num(key, dft, min, max, unit){
+    return '<span class="r370-num"><input type="number" data-r370-key="'+key+'" value="'+esc(r370Get(key,dft))+'" min="'+min+'" max="'+max+'"/> '+esc(unit)+'</span>';
+  }
+  function r370Apply(){
+    const b=document.body; if(!b) return;
+    const cls={
+      taskOpt:!r370On('taskOpt',true), taskReq:!r370On('taskReq',true),
+      zhtsOn:!r370On('zhtsOn',true), baikeOn:!r370On('baikeOn',true), readingOn:!r370On('readingOn',true),
+      historyOn:!r370On('historyOn',true), calStats:!r370On('calStats',true)
+    };
+    Object.keys(cls).forEach(k=>b.classList.toggle('r370-hide-'+k, cls[k]));
+    const mods=r370Json('xsModules',{});
+    ['words','ket','grammar','notes','pretest','daily','practice'].forEach(k=>{
+      b.classList.toggle('r370-hide-xs-'+k, mods[k]===false);
+    });
+    const nm=r370Get('nickName','');
+    if(nm){ $$('.wp-bt-l1').forEach(el=>{ el.textContent=nm; }); }
+    const th=r370Get('theme',''); if(th){ try{ setTheme(th); }catch(e){} }
+    const fs=Number(r370Get('font','')); if(fs>0){ try{ setFontScale(fs); }catch(e){} }
+  }
+  function r370Groups(){
+    const xs=r370Json('xsModules',{});
+    const xsKeys=[['words','词汇'],['ket','KET词组'],['grammar','语法'],['notes','课堂笔记'],['pretest','课前测'],['daily','每日巩固'],['practice','学而思练习']];
+    return {
+      task:{ico:'🗂️',name:'学习任务配置',cards:[
+        r370Card('⭐','打卡星星分值自定义','为每项任务设置可得 ⭐ 数（改动即时写主档）',
+          '<button class="r271-btn" data-r370-act="stars">打开星值设置</button>'),
+        r370Card('✅','每日必做 / 选做任务开关','关闭后对应卡片不再出现在首页；任务本身不删除',
+          r370Chk('taskReq','显示必做任务',true)+r370Chk('taskOpt','显示选做任务',true)),
+        r370Card('📖','阅读模块参数设置','设置每日阅读目标分钟数，打卡提示按目标校验',
+          r370Num('readGoal',20,5,240,'分钟 / 天')),
+        r370Card('🧭','板块开关','时光长河 / 百科讲堂 / 大阅读独立开关，关闭仅隐藏入口',
+          r370Chk('zhtsOn','时光长河',true)+r370Chk('baikeOn','百科讲堂',true)+r370Chk('readingOn','大阅读',true)),
+        r370Card('🗃️','任务模板快捷切换','保存日常 / 周末 / 寒暑假三套任务配置并一键切换',
+          '<select data-r370-key="tplSlot">'+[['daily','日常模板'],['weekend','周末模板'],['holiday','寒暑假模板']].map(function(o){ return '<option value="'+o[0]+'">'+o[1]+'</option>'; }).join('')+'</select>'
+          +'<button class="r271-btn" data-r370-act="tpl-slot">切换模板</button><button class="r271-btn" data-r370-act="tpl-save-slot">保存当前</button>'),
+        r370Card('🔤','学而思英语子模块开关','按子模块隐藏页签，数据完整保留',
+          xsKeys.map(function(x){ const k=x[0]; return '<label class="r370-mini"><input type="checkbox" data-r370-key="xs:'+k+'"'+(xs[k]===false?'':' checked')+'/>'+esc(x[1])+'</label>'; }).join(''))
+      ]},
+      data:{ico:'📊',name:'数据与统计',cards:[
+        r370Card('📈','读书轨迹展示参数','最近轨迹显示条数（最多 50 条）',r370Num('trackRows',12,3,50,'条')),
+        r370Card('🧾','按月导出阅读报告 PDF','按当前月份打印阅读明细（零外部依赖，系统打印可选存为 PDF）',
+          '<button class="r271-btn" data-r370-act="month-pdf">导出本月报告</button>'),
+        r370Card('🗓️','日历月度统计显示项','控制首页月度统计中「全勤 / 连续」显示',
+          r370Chk('calStats','显示月度统计',true)),
+        r370Card('📤','打卡数据导入导出','导出或合并导入打卡记录（不覆盖现有数据）',
+          '<button class="r271-btn" data-r370-act="export">导出 JSON</button><button class="r271-btn" data-r370-act="import">导入 JSON</button>'),
+        r370Card('☁️','云同步','配置 CloudBase 环境变量并测试连接',
+          '<button class="r271-btn" data-r370-act="cloud">打开云同步</button>'),
+        r370Card('🧹','数据净化','扫描重复、修复损坏数据（高危操作二次确认）',
+          '<button class="r271-btn danger" data-r370-act="clean">进入数据净化</button>'),
+        r370Card('🗄️','数据备份恢复','手动下载 JSON 备份 / 从备份恢复',
+          '<button class="r271-btn" data-r370-act="backup">下载备份</button><button class="r271-btn" data-r370-act="restore">恢复备份</button>')
+      ]},
+      ui:{ico:'🎨',name:'界面与动画',cards:[
+        r370Card('✨','打卡弹窗动画总开关','一键关闭 / 打开全平台打卡弹窗动画（不影响打卡数据）',
+          r370Chk('fxOn','显示打卡动画',true)),
+        r370Card('🌈','卡片色系主题切换','切换全局蓝阶 / 简约主题，不改业务数据',
+          '<select data-r370-key="theme"><option value="zoo"'+(r370Get('theme','zoo')==='zoo'?' selected':'')+'>疯狂动物城</option><option value="light"'+(r370Get('theme','')==='light'?' selected':'')+'>简约浅色</option></select>'),
+        r370Card('🔠','全局字体大小调节','按扁平档位整体缩放界面',
+          '<select data-r370-key="font">'+[[0.9,'小'],[1,'标准'],[1.1,'大'],[1.2,'超大']].map(function(o){ return '<option value="'+o[0]+'"'+(Number(r370Get('font',1))===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select>'),
+        r370Card('🎨','时光长河主题按键颜色重置','一键恢复十段默认按键色，用户事件与打卡身份不变',
+          '<button class="r271-btn" data-r370-act="zhts-color">一键重置颜色</button>'),
+        r370Card('📜','历史上的今天开关','隐藏 / 显示首页「历史上的今天」板块',r370Chk('historyOn','显示历史上的今天',true))
+      ]},
+      system:{ico:'⚙️',name:'系统通用设置',low:true,cards:[
+        r370Card('🏰','学习乐园名称修改','修改首页横幅主标题（仅显示文案）',
+          '<input type="text" data-r370-key="nickName" value="'+esc(r370Get('nickName',''))+'" placeholder="疯狂动物城"/>'),
+        r370Card('🔁','连续打卡重置','清零连续天数（高危，二次确认）',
+          '<button class="r271-btn danger" data-r370-act="reset-streak">重置连续打卡</button>'),
+        r370Card('🏅','全勤记录重置','清零本月全勤计数（高危，二次确认）',
+          '<button class="r271-btn danger" data-r370-act="reset-full">重置全勤记录</button>'),
+        r370Card('🛡️','连续打卡补签保护','断签当天只要有打卡记录，自动沿用上次连续天数（每月仅一次）',
+          r370Chk('makeupOn','启用补签保护',true)),
+        r370Card('📖','帮助说明','查看全平台使用说明与交互规则',
+          '<button class="r271-btn" data-r370-act="help">查看帮助</button>')
+      ]}
+    };
+  }
+  function r370RenderFc(group){
+    const body=document.querySelector('#r370FcBody'); if(!body) return;
+    const groups=r370Groups(); const key=groups[group]?group:'task';
+    const nav=Object.keys(groups).map(function(k){
+      const g=groups[k];
+      return '<button class="r370-group'+(k===key?' on':'')+'" data-r370-act="group" data-v="'+k+'">'+g.ico+' '+esc(g.name)+'</button>';
+    }).join('');
+    let cards=groups[key].cards.join('');
+    if(groups[key].low){
+      cards='<details class="r370-fold"'+(r370On('lowFreq',true)?'':' open')+'><summary>低频设置（点击展开）</summary>'+cards+'</details>';
+    }
+    body.innerHTML='<div class="r370-groups">'+nav+'</div><div class="r370-grid">'+cards+'</div>';
+    try{ r370Apply(); }catch(e){}
+  }
+  function r370ResetZhts(){
+    try{
+      const f=document.getElementById('zhtsFrame'), w=f&&f.contentWindow;
+      if(w&&typeof w.r370ResetChipColors==='function'){ w.r370ResetChipColors(); tip('时光长河按键颜色已重置'); return; }
+    }catch(e){}
+    try{
+      const k='zhts_timeline_edits_v1', raw=S.kvGet(k,'{}'), o=JSON.parse(raw||'{}');
+      Object.keys(o.periods||{}).forEach(function(p){ if(o.periods[p].r350Custom!==1) delete o.periods[p].color; });
+      delete o.r358Chip; S.kvSet(k,JSON.stringify(o));
+    }catch(e){}
+    const f=document.getElementById('zhtsFrame');
+    if(f){ try{ f.setAttribute('srcdoc', f.getAttribute('srcdoc')); }catch(e){} }
+    tip('时光长河按键颜色已重置');
+  }
+  window.__r370OpenFc=function(g){
+    try{ goPage('function-center'); }catch(e){}
+    try{ r370RenderFc(g||'task'); }catch(e){}
+  };
+  window.__r370Get=r370Get; window.__r370Set=r370Set; window.__r370On=r370On;
+  window.__r370Render=r370RenderFc; window.__r370Apply=r370Apply; window.__r370FxEnabled=r370FxEnabled;
+  window.__r370ResetZhts=r370ResetZhts;
+
+  function r370Bind(){
+    const body=document.querySelector('#r370FcBody'); if(!body || body._r370Bound) return;
+    body._r370Bound=true;
+    body.addEventListener('click', function(e){
+      const act=e.target.closest('[data-r370-act]');
+      if(act){
+        const a=act.dataset.r370Act, v=act.dataset.v;
+        if(a==='home'){ goPage('home'); return; }
+        if(a==='group'){ r370RenderFc(v); return; }
+        if(a==='stars'){ try{ showModal('#modalTaskSettings'); renderTaskStarSettings(); }catch(err){} return; }
+        if(a==='export'){ const b=document.querySelector('#btnExportJson'); if(b) b.click(); return; }
+        if(a==='import'){ const b=document.querySelector('#btnImportJson'); if(b) b.click(); return; }
+        if(a==='cloud'){ try{ showModal('#modalSyncSettings'); }catch(err){} return; }
+        if(a==='clean'){ r370RenderFc('data'); tip('请在下方「数据净化」入口执行'); return; }
+        if(a==='backup'){ const b=document.querySelector('#btnLocalBackup'); if(b) b.click(); return; }
+        if(a==='restore'){ const b=document.querySelector('#btnLocalRestore'); if(b) b.click(); return; }
+        if(a==='help'){ try{ showHelp(); }catch(err){} return; }
+        if(a==='month-pdf'){ try{ r370PrintMonthReport(); }catch(err){} return; }
+        if(a==='tpl-slot'){ try{ const slot=r370Get('tplSlot','daily'); const id=r370Get('tpl:'+slot,''); if(id) applyTemplate(id,'switch'); else tip('请先保存该模板'); }catch(err){} return; }
+        if(a==='tpl-save-slot'){ try{ const slot=r370Get('tplSlot','daily'); saveCurrentAsTemplate('自动化·'+slot); const t=allTemplates().filter(function(x){ return !x.builtin; }).slice(-1)[0]; if(t) r370Set('tpl:'+slot,t.id); tip('模板已保存'); }catch(err){} return; }
+        if(a==='zhts-color'){ r370ResetZhts(); return; }
+        if(a==='reset-streak'){ r307DangerConfirm('确定清零连续打卡天数？该操作不可撤销。', function(){
+          const st=S.load(); st.archive=st.archive||{}; st.archive.consecutiveDays=0; st.archive.r370MaxStreak=0; S.save(st); renderHome(); tip('连续打卡已重置');
+        }); return; }
+        if(a==='reset-full'){ r307DangerConfirm('确定清零本月全勤记录？该操作不可撤销。', function(){
+          const st=S.load(); st.archive=st.archive||{}; st.archive.monthDone=0; S.save(st); renderHome(); tip('全勤记录已重置');
+        }); return; }
+      }
+      const legacy=e.target.closest('[data-act]');
+      if(legacy && body.contains(legacy)){ try{ onAct(e); }catch(err){} }
+    });
+    body.addEventListener('change', function(e){
+      const el=e.target.closest('[data-r370-key]'); if(!el) return;
+      const k=el.dataset.r370Key;
+      if(k.indexOf('xs:')===0){
+        const mods=r370Json('xsModules',{}); mods[k.slice(3)]=!!el.checked; r370Set('xsModules',mods);
+      }else if(el.type==='checkbox'){
+        r370Set(k, el.checked?'1':'0');
+        if(k==='fxOn') r370Set('nick_checkin_r370_fx_enabled', el.checked?'1':'0');
+      }else{ r370Set(k, el.value); }
+      try{ r370Apply(); }catch(err){}
+    });
+  }
+  function r370PrintMonthReport(){
+    const ym=(typeof r352StatYM==='function')?r352StatYM():S.todayStr().slice(0,7);
+    const logs=((typeof r342R314==='function'?r342R314():{}).bookLog)||[];
+    const rows=logs.filter(function(x){ return String(x.date||'').slice(0,7)===ym; })
+      .sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); })
+      .map(function(x){ return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.title||'')+'</td><td>'+esc(x.minutes||0)+'</td><td>'+esc(x.startPage||'')+'–'+esc(x.endPage||'')+'</td><td>'+esc(x.note||'')+'</td></tr>'; }).join('');
+    const html='<div class="r370-report"><h1>Nick 阅读月报 · '+esc(ym)+'</h1>'
+      + '<p>共 '+logs.filter(function(x){ return String(x.date||'').slice(0,7)===ym; }).length+' 条阅读记录</p>'
+      + '<table border="1" cellpadding="6" cellspacing="0"><thead><tr><th>日期</th><th>书名</th><th>分钟</th><th>页码</th><th>备注</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    const area=document.getElementById('r326PrintArea');
+    if(area){ area.className='r326-print'; area.innerHTML=html; document.body.classList.add('r326-printing');
+      try{ window.print(); }finally{ document.body.classList.remove('r326-printing'); }
+    }else if(typeof printHtml==='function'){ printHtml(html); }
+    else { tip('请使用浏览器打印并另存为 PDF'); }
+  }
+  window.__r370PrintMonthReport=r370PrintMonthReport;
+
+  /* 首页：今日剩余任务高亮 + 连续打卡补签保护（只补断签，不重复发星） */
+  function r370MakeupGuard(st){
+    try{
+      if(!r370On('makeupOn',true)) return;
+      const a=st.archive=st.archive||{}, today=S.todayStr();
+      if((a.consecutiveDays||0)>0){ a.r370MaxStreak=Math.max(a.r370MaxStreak||0,a.consecutiveDays); return; }
+      if(a.r370MakeupDay===today || !(a.r370MaxStreak>0)) return;
+      const hasToday=(st.records||[]).some(function(r){ return r.date===today && r.completed; });
+      if(!hasToday) return;
+      a.consecutiveDays=a.r370MaxStreak; a.r370MakeupDay=today;
+      S.save(st);
+    }catch(e){}
+  }
+  function r370HomeHighlight(st){
+    const tipEl=document.querySelector('#r370RemainTip'); if(!tipEl) return;
+    r370MakeupGuard(st);
+    const tasks=S.tasksForDate(S.todayStr()), done=(st.records||[]).filter(function(r){ return r.date===S.todayStr()&&r.completed; }).length;
+    const remain=Math.max(0,tasks.length-done);
+    tipEl.hidden=!remain;
+    tipEl.textContent=remain?('🔥 今日还剩 '+remain+' 项待完成'):'✅ 今日任务已全部完成';
+    tipEl.classList.toggle('all-done',!remain);
+    try{ $$('#wpCardRequired .wp-task-item, #wpCardOptional .wp-task-item').forEach(function(el){
+      el.classList.add(el.classList.contains('done')?'r370-done':'r370-pending');
+    }); }catch(e){}
+  }
+  window.__r370HomeHighlight=r370HomeHighlight;
+
   function r272BootInit(){
     const _P = window.R272P;
     const _boot = function(){
       try{ init(); }catch(e){}
       try{ r342Init(); }catch(e){}
+      /* R370：功能中心独立页挂载与全局设置落地 */
+      try{ r370Bind(); r370Apply(); r370RenderFc('task'); }catch(e){}
       /* R326：启动后汇总一次存量错题（计算小超市 / 新世界 / 学而思）并刷新导航角标 */
       try{ setTimeout(function(){ try{ r326Sync(); }catch(e){} try{ r326Badge(); }catch(e){} }, 700); }catch(e){}
     };
