@@ -21340,6 +21340,11 @@ window.XS_A2_VOCAB = [
      这里只在「保存设置」真正提交（或非暂存态直接修改）时写一份，load() 仅在副本
      比主档的 __openTimeAt 更新时回填，绝不反向覆盖用户的其它修改，也不进任何快照白名单。 */
   const KEY_OPENTIME = KEY + '_opentime';
+  /* R374：「最后一次添加/上传书籍后的书单」独立快照。
+     主档 / IDB / 轻档任一层回滚都可能让书本数变少；这里只留书单对象（不含图片），
+     体积远小于 50KB 桥梁预算，专门用来把书本数恢复到最后一次成功提交的状态。 */
+  const KEY_BOOKS = KEY + '_r374_books';
+  const R374_BOOK_SNAP_BUDGET = 48 * 1024;
   function _openTimeSidecar(){
     try{
       const o = JSON.parse(_safeGet(KEY_OPENTIME) || 'null');
@@ -21837,6 +21842,121 @@ window.XS_A2_VOCAB = [
   }
   function kvJson(key, dft){
     try{ const s = _safeGet(key); if(s == null) return dft; const o = JSON.parse(s); return (o == null) ? dft : o; }catch(e){ return dft; }
+  }
+
+  /* ===== R374：书单「最后上传数」快照 =====
+     写入时机：① 书单增删改（_r319WriteBookList）显式提交，删除也同步，避免误复活；
+               ② save() 里发现书本数比快照更多（整份备份导入 / 直接改主档）时自动补记。
+     读取时机：load() 完成多层对账后，若当前书本数少于快照，按 id / 书名只补缺失书，
+               绝不覆盖用户已改过的同名书。 */
+  function _r374BookSnapRead(){
+    try{
+      const o = kvJson(KEY_BOOKS, null);
+      if(!o || typeof o !== 'object' || Array.isArray(o) || !Array.isArray(o.books)) return null;
+      if(!Array.isArray(o.cats)) o.cats = [];
+      return o;
+    }catch(e){ return null; }
+  }
+  function _r374BookSnapWrite(list, allowLower){
+    if(!list || !Array.isArray(list.books)) return false;
+    const cur = _r374BookSnapRead();
+    if(cur && !allowLower && list.books.length < (cur.books || []).length) return false;
+    const seen = {}, books = [];
+    list.books.forEach(function(b){
+      if(!b || typeof b !== 'object') return;
+      const k = b.id ? ('id:' + b.id) : (b.title ? ('t:' + b.title) : '');
+      if(!k || seen[k]) return;
+      seen[k] = 1;
+      try{ books.push(JSON.parse(JSON.stringify(b))); }catch(e){ books.push({id:b.id, title:b.title, cat:b.cat}); }
+    });
+    const cats = [];
+    (Array.isArray(list.cats) ? list.cats : []).forEach(function(c){
+      if(!c || typeof c !== 'object') return;
+      if(cats.some(function(x){ return x && x.name === c.name; })) return;
+      try{ cats.push(JSON.parse(JSON.stringify(c))); }catch(e){ cats.push({id:c.id, name:c.name}); }
+    });
+    let payload = { v:1, at:Date.now(), count:books.length, cats:cats, books:books };
+    let s = '';
+    try{ s = JSON.stringify(payload); }catch(e){ return false; }
+    /* 超大书单（极端情况）退化为精简字段，至少把书本数与书名保住 */
+    if(s.length > R374_BOOK_SNAP_BUDGET){
+      payload.books = books.map(function(b){
+        return { id:b.id, cat:b.cat, title:b.title, author:b.author, reason:(b.reason ? String(b.reason).slice(0,120) : ''),
+          read:!!b.read, stars:b.stars, ts:b.ts, age:b.age, totalPages:b.totalPages, progress:b.progress };
+      });
+      payload.compact = 1;
+      try{ s = JSON.stringify(payload); }catch(e){ return false; }
+      if(s.length > R374_BOOK_SNAP_BUDGET) return false;
+    }
+    return kvSet(KEY_BOOKS, payload);
+  }
+  function _r374BookSnapMaybeGrow(st){
+    const bl = st && st.r319BookList;
+    if(!bl || typeof bl !== 'object' || Array.isArray(bl) || !Array.isArray(bl.books)) return;
+    const snap = _r374BookSnapRead();
+    if(!snap || bl.books.length > (snap.books || []).length){
+      _r374BookSnapWrite({ cats:bl.cats || [], books:bl.books }, false);
+    }
+  }
+  function _r374BookRestore(st){
+    if(!st || typeof st !== 'object' || Array.isArray(st)) return;
+    if(!st.r319BookList || typeof st.r319BookList !== 'object' || Array.isArray(st.r319BookList)){
+      st.r319BookList = { cats:[], books:[] };
+    }
+    if(!Array.isArray(st.r319BookList.books)) st.r319BookList.books = [];
+    if(!Array.isArray(st.r319BookList.cats)) st.r319BookList.cats = [];
+    let snap = _r374BookSnapRead();
+    if(!snap){
+      /* 首次升级：R372 曾判定过书单丢失、或主档空而种子闸门已开，才从最丰富副本补建快照；
+         否则只把当前正常书单记为基线，绝不把用户主动删掉的书搬回来。 */
+      let best = null;
+      const hadSeed = !!st.__r319BookListSeedV1 || !!st.__r324BookImportV1 || !!st.__r332BookImportV1
+        || !!st.__r336BookImportV1 || !!st.__r339BookImportV1 || !!st.__r340BookImportV1;
+      if(st.__r372BookRestoreV1 === 1 || (!st.r319BookList.books.length && hadSeed)){
+        [KEY, KEY_BAK1, KEY_BAK2, KEY_LIGHT, KEY_PENDING].forEach(function(k){
+          try{
+            const o = JSON.parse(_safeGet(k) || 'null');
+            const l = o && o.r319BookList;
+            if(l && Array.isArray(l.books) && l.books.length){
+              if(!best || l.books.length > best.books.length) best = l;
+            }
+          }catch(e){}
+        });
+      }
+      if(best && best.books.length > st.r319BookList.books.length){
+        snap = { v:1, at:Date.now(), count:best.books.length, cats:best.cats || [], books:best.books, bootstrap:1 };
+      }else{
+        _r374BookSnapWrite({ cats:st.r319BookList.cats, books:st.r319BookList.books }, true);
+        return;
+      }
+    }
+    const cur = st.r319BookList;
+    const seen = {};
+    cur.books.forEach(function(b){
+      if(!b) return;
+      if(b.id) seen['id:' + b.id] = 1;
+      if(b.title) seen['t:' + b.title] = 1;
+    });
+    let added = 0;
+    (snap.books || []).forEach(function(b){
+      if(!b || typeof b !== 'object') return;
+      const k = b.id ? ('id:' + b.id) : (b.title ? ('t:' + b.title) : '');
+      if(!k || seen[k]) return;
+      seen[k] = 1;
+      try{ cur.books.push(JSON.parse(JSON.stringify(b))); }catch(e){ cur.books.push({ id:b.id, title:b.title, cat:b.cat }); }
+      added++;
+    });
+    (snap.cats || []).forEach(function(c){
+      if(c && c.name && !cur.cats.some(function(x){ return x && x.name === c.name; })){
+        try{ cur.cats.push(JSON.parse(JSON.stringify(c))); }catch(e){ cur.cats.push({ id:c.id, name:c.name }); }
+      }
+    });
+    if(added){
+      st.__r374BookRestored = (st.__r374BookRestored || 0) + added;
+      /* 快照仍停在最后一次上传数，后续启动可继续校验，不会被「已恢复」标记封死 */
+      _r374BookSnapWrite({ cats:snap.cats || [], books:snap.books }, true);
+    }
+    st.__r374BookRestoreV1 = 1;
   }
 
   /* --- 诊断口：家长端自检与探针统一从这里读内核状态 --- */  function r318TombCount(){
@@ -23829,6 +23949,8 @@ window.XS_A2_VOCAB = [
       /* 书单标记只在真正找回后置位：若当时所有副本也空，允许下次启动继续尝试 */
       if(st.__r372BookRestored) st.__r372BookRestoreV1 = 1;
     }
+    /* R374：书单最后上传数快照回捞。放在 R372 之后，补上「一次性标记已置位但书仍少」的断链。 */
+    try{ _r374BookRestore(st); }catch(e){}
     /* ===== R373：KET 词组 / 重点知识 数据自愈（只增不减，绝不覆盖用户现有内容）=====
        根因：① KET 词组空数组 + __r354KetPhrasesV1 已 true → 一次性导入闸门被封死，204 组永不重播；
              ② 重点知识 enKeyPoints 未纳入保护副本，主档被轻档/旧档覆盖后图文丢失。
@@ -26020,6 +26142,9 @@ window.XS_A2_VOCAB = [
        任何时刻刷新 / 重载都不丢；写不进时由 R261 的 _pending 补丁兜底。 */
     if(_staging){ _staged = st; st = _settingsRollback(st); }
     st = _guardBeforeSave(st);                 // R259/R318：写盘闸 —— 只有整体清空才回填
+    /* R374：整份备份导入 / 直接改主档导致书本数变多时，快照同步跟上；
+       变少不在这里改（那是显式删除，由 _r319WriteBookList 同步快照）。 */
+    try{ _r374BookSnapMaybeGrow(st); }catch(e){}
     /* R318：落库前先记录「本次删掉了哪些元素」，再自增提交序号。
        顺序不能颠倒 —— 墓碑必须写进状态，才能随这一份存档落到所有介质，
        下一次无论是备份回填、迁移闸还是小账本叠加，都能守住「删了就是删了」。 */
@@ -26829,6 +26954,8 @@ window.XS_A2_VOCAB = [
     // 分类 / 书籍删空属于用户合法操作，放行 shrink 防回填
     allowShrinkOnce(['r319BookList']);
     save(st);
+    /* R374：显式书单操作（含删除）同步快照，确保「最后一次上传/添加后的书本数」是最新基线 */
+    try{ _r374BookSnapWrite({ cats:st.r319BookList.cats, books:st.r319BookList.books }, true); }catch(e){}
     return getR319BookList();
   }
   function r319AddCat(name){
@@ -28406,7 +28533,7 @@ window.XS_A2_VOCAB = [
     /* R318：KEY_LIGHT 也是「完整状态」的一份副本，清空数据时必须一起删 ——
        否则 _r318Pick() 会挑中这份序号更高的轻档，把刚清空的数据整体复活回来。 */
     [KEY, KEY_PENDING, KEY_SNAPSHOT, KEY_META, KEY_BAK1, KEY_BAK2, KEY_PRE_UPDATE, KEY_JOURNAL,
-     KEY_REMIND, KEY_LIGHT]
+     KEY_REMIND, KEY_LIGHT, KEY_BOOKS]
       .forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
     /* R318：内核计数器与元素快照一并归零，新会话从第 1 代重新开始 */
     _r318Seq = 0; _r318Seen = null; _r318SeenShape = {};
@@ -35499,6 +35626,8 @@ be 动词：am / is → was；are → were
     KEY, KEY_BAK1, KEY_BAK2, KEY_META, KEY_SNAPSHOT, KEY_PRE_UPDATE, KEY_JOURNAL, KEY_REMIND, SCHEMA_VERSION,
     /* R318：持久化内核诊断 —— 提交序号 / 轻档 / 元素墓碑 / 写入去重状态 */
     KEY_LIGHT, r318Info, r318TombCount, allowShrinkOnce, kvSet, kvGet, kvJson,
+    // R374：书单最后上传数快照（探针 / 自检可直接读写验证）
+    KEY_BOOKS, __r374BookSnapRead:_r374BookSnapRead, __r374BookSnapWrite:_r374BookSnapWrite,
     hasSettingsSnapshot, PROTECT_KEYS, allowUserClear, protectBeforeUpdate, hasPreUpdateBackup, dataGuardInfo, SUBJECTS, PLOT_COUNT, STAGE_NEED, todayStr, weekRange, uid,
     load, save, resetData,
     // R254-1/2：数据保护 —— 备份信息 / 强制刷盘
