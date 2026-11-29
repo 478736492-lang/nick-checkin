@@ -13291,6 +13291,34 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
   .r373-mod{padding:10px 12px}
 }
 
+/* ============================================================
+   R375：乐读数据板块（左：乐读数学 / 右：计算小超市）
+   R375：大阅读四大板块（书籍阅读 / 每日阅读 / 积累摘抄 / 收录书屋）
+   ============================================================ */
+.leidu-boards{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
+.leidu-board{min-width:0;border-radius:16px;border:1px solid var(--tone-200);background:var(--tone-50);padding:12px 14px}
+.leidu-board-head{font-size:16px;font-weight:800;color:var(--tone-800);margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.leidu-board-calc{background:none;border:0;padding:0}
+.leidu-board-calc .calc-board{margin-top:0}
+.leidu-board .leidu-switch{margin-top:0}
+.leidu-board .leidu-pane{margin-top:10px}
+@media (max-width:900px){
+  .leidu-boards{grid-template-columns:1fr}
+}
+
+.r375-board{margin-top:12px}
+.r375-subs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:7px 10px;border-radius:12px;background:var(--tone-50);border:1px solid var(--tone-200)}
+.r375-sub-tab{background:#fff;border:1px solid var(--tone-300);color:var(--tone-700);padding:6px 15px;border-radius:16px;font-size:13.5px;font-weight:800;cursor:pointer;transition:.15s;box-shadow:0 2px 5px rgba(30,58,138,.08)}
+.r375-sub-tab:hover{transform:translateY(-1px);border-color:var(--tone-500)}
+.r375-sub-tab.is-active{background:linear-gradient(135deg,var(--tone-500),var(--tone-700));color:#fff;border-color:var(--tone-700);box-shadow:0 3px 9px rgba(30,58,138,.22)}
+.r375-pane[hidden]{display:none!important}
+.r375-host{min-width:0}
+.r375-board .rd-panel{margin-top:0}
+.r375-board .r339-bl,.r375-board .ktxs-slot-wrap{background:transparent}
+/* R375：打卡日历并入「题库 / 已做本 / 错题本」工具组，靠右对齐 */
+.calc-head .calc-head-tools{justify-content:flex-end;margin-left:auto}
+.calc-cal-inline{flex:0 0 auto;margin:0}
+
 </style>
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
@@ -14409,19 +14437,15 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
          题目固定全量展示(R93)。权限：仅【＋ 新增题型】全局常驻；其余新增/删除按键统一加 hidden-in-child（仅家长模式可见）。 -->
     <!-- R227：乐读数学页「计算小超市 / 乐读数学笔记」切换按键（位于板块和题型卡片上端）
          R234-3：进入乐读数学默认落在「计算小超市」 -->
-    <div class="leidu-switch" data-leidu-switch>
-      <!-- R260-5.1：「计算小超市」与「乐读数学笔记」按键位置互换（笔记在前、小超市在后），默认仍落在计算小超市 -->
-      <button type="button" class="leidu-tab" data-leidu-tab="note" aria-pressed="false">📒 乐读数学笔记</button>
-      <!-- R249-1：练习题按键移至「计算小超市」与「乐读数学笔记」之间 -->
-      <button type="button" class="leidu-tab" data-leidu-tab="exercise" aria-pressed="false">✏️ 乐读练习题</button>
-      <button type="button" class="leidu-tab active" data-leidu-tab="calc" aria-pressed="true">🧮 计算小超市</button>
-    </div>
-    <!-- 计算小超市 内容卡（R227：从新世界·数学专区·错题本整体移入） -->
-    <div class="leidu-pane" data-leidu-pane="calc" id="leiduCalcPane"></div>
-    <!-- R249-1：练习题 内容卡（R312-7 起：只展示题目 → 提交 → 右侧「正确答案」弹窗） -->
-    <div class="leidu-pane" data-leidu-pane="exercise" id="leiduExercisePane" hidden></div>
-    <!-- 乐读数学笔记 内容卡（= 原 板块和题型 卡片） -->
-    <div class="leidu-pane" data-leidu-pane="note" id="leiduNotePane" hidden>
+    <!-- R375-乐读1：左侧「乐读数学」板块（内含 乐读数学笔记 / 乐读练习题 两个次级板块），右侧「计算小超市」 -->
+    <div class="leidu-boards">
+      <section class="leidu-board leidu-board-math" id="leiduMathBoard">
+        <div class="leidu-board-head">🧮 乐读数学</div>
+        <div class="leidu-switch" data-leidu-switch>
+          <button type="button" class="leidu-tab active" data-leidu-tab="note" aria-pressed="true">📒 乐读数学笔记</button>
+          <button type="button" class="leidu-tab" data-leidu-tab="exercise" aria-pressed="false">✏️ 乐读练习题</button>
+        </div>
+        <div class="leidu-pane" data-leidu-pane="note" id="leiduNotePane">
     <div class="math-sub-region" data-page-node-id="R91mathSubRegion">
       <div class="math-filter-bar" data-page-node-id="R103mathFilterBar">
         <!-- 筛选按键 1：板块 -->
@@ -14462,7 +14486,14 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
       <!-- 内容展示区：内联展示选中题型全部题目（取代原弹窗） -->
       <div class="math-content-area" id="mathContentArea" data-page-node-id="R102mathContentArea"></div>
     </div>
-    </div><!-- /leiduNotePane -->
+        </div><!-- /leiduNotePane -->
+        <div class="leidu-pane" data-leidu-pane="exercise" id="leiduExercisePane" hidden></div>
+      </section>
+      <section class="leidu-board leidu-board-calc" id="leiduCalcBoard">
+        <div class="leidu-pane" data-leidu-pane="calc" id="leiduCalcPane"></div>
+      </section>
+    </div>
+    <!-- /R375-乐读1 -->
   </div></section>
 
   <!-- R102：原「题型列表页」独立页与原题目详情弹窗均已删除。
@@ -14522,17 +14553,36 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
   <section class="page page-reading" data-page="reading" data-zone="reading" hidden data-page-node-id="s9KPFN8u9W4C3eWreSQHUm">
     <div class="page-title" data-page-node-id="xJsIGaFSq9b0WBJspufwPo"><h2 data-page-node-id="p9agOICDSmhdCi6BeZS35u"></h2></div><div class="page-content">
     <!-- R56-6：回退 R53-6 —— 收录书屋退回为独立页面（点按钮切换），主视图恢复「语文三栏 + 英语两栏」并列 -->
-    <div class="reading-bs-bar" data-page-node-id="8oC8cVF52ObGALl22uflj2">
-      <!-- R298-4.1：收录书屋左侧新增「语文阅读 / 英语阅读」按键，原内容卡分别迁入对应面板 -->
-      <button class="rd-panel-btn is-active" id="rdTabCn" data-rd-tab="cn" type="button">📖 语文阅读</button>
-      <button class="rd-panel-btn" id="rdTabEn" data-rd-tab="en" type="button">🌐 英语阅读</button>
-      <button class="bs-main-btn" id="bsMainToggle" data-page-node-id="ZFEhv0eT1vHraLOzEJQET1">📚 收录书屋</button>
-      <!-- R343-1：图书馆书打卡 / 读书轨迹已迁至新世界「我的书单」板块 -->
-      <span class="bs-main-hint" data-page-node-id="4kJiSyiT0q0MszABg2nIrq">语文 / 英语阅读每日轮换 · 点「收录书屋」查看全部收藏</span>
-      <!-- R59-5：「📥 收录今日」按键已移除 —— 收录统一由每日 23:30 定时自动归档完成 -->
-      <!-- R61-3：归档状态标记文字已按需求删除 -->
+    <!-- R375-大阅读：四大板块 —— 书籍阅读 / 每日阅读 / 积累摘抄 / 收录书屋（前三块新建于收录书屋左侧） -->
+    <div class="reading-bs-bar r375-board-bar" data-page-node-id="8oC8cVF52ObGALl22uflj2">
+      <button class="rd-panel-btn r375-board-btn" data-rd-board="books" type="button">📚 书籍阅读</button>
+      <button class="rd-panel-btn r375-board-btn is-active" data-rd-board="daily" type="button">📖 每日阅读</button>
+      <button class="rd-panel-btn r375-board-btn" data-rd-board="excerpt" type="button">✍️ 积累摘抄</button>
+      <button class="rd-panel-btn r375-board-btn" data-rd-board="bs" id="bsMainToggle" data-page-node-id="ZFEhv0eT1vHraLOzEJQET1" type="button">🏠 收录书屋</button>
+      <span class="bs-main-hint" data-page-node-id="4kJiSyiT0q0MszABg2nIrq">书籍阅读 / 每日阅读 / 积累摘抄 / 收录书屋 · 点上方板块切换</span>
     </div>
 
+    <!-- R375-大阅读1：书籍阅读板块（我的书架 / 书籍online） -->
+    <div class="r375-board" id="rdBoardBooks" data-rd-board-panel="books" hidden>
+      <div class="r375-subs">
+        <button type="button" class="r375-sub-tab is-active" data-rd-sub-books="shelf">📖 我的书架</button>
+        <button type="button" class="r375-sub-tab" data-rd-sub-books="online">🌟 书籍online</button>
+      </div>
+      <div class="r375-pane" id="rdPaneShelf" data-r375-bookpane="shelf">
+        <div class="r375-host" id="r375ShelfHost"></div>
+      </div>
+      <div class="r375-pane" id="rdPaneOnline" data-r375-bookpane="online" hidden>
+        <div class="r375-host" id="r375OnlineHost"></div>
+      </div>
+    </div>
+    <!-- /#rdBoardBooks -->
+
+    <!-- R375-大阅读2：每日阅读板块（语文阅读 / 英语阅读） -->
+    <div class="r375-board" id="rdBoardDaily" data-rd-board-panel="daily">
+      <div class="r375-subs">
+        <button type="button" class="r375-sub-tab is-active" data-rd-tab="cn" id="rdTabCn">📖 语文阅读</button>
+        <button type="button" class="r375-sub-tab" data-rd-tab="en" id="rdTabEn">🌐 英语阅读</button>
+      </div>
     <!-- R298-4.1：语文阅读面板（由原页面内容卡整体迁入） -->
     <div class="rd-panel" id="rdPanelCn">
     <!-- 语文：好词好句 / 古诗词鉴赏 / 优秀作文 三栏并列 -->
@@ -14592,7 +14642,19 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
       </div>
     </div>
     </div><!-- /#rdPanelEn -->
+    </div><!-- /#rdBoardDaily -->
 
+    <!-- R375-大阅读3：积累摘抄板块（摘抄本 / 精读仿写 / 作文素材） -->
+    <div class="r375-board" id="rdBoardExcerpt" data-rd-board-panel="excerpt" hidden>
+      <div class="r375-subs">
+        <button type="button" class="r375-sub-tab is-active" data-rd-sub-ex="jcb">📝 摘抄本</button>
+        <button type="button" class="r375-sub-tab" data-rd-sub-ex="jingdu">✍️ 精读仿写</button>
+        <button type="button" class="r375-sub-tab" data-rd-sub-ex="sucai">💡 作文素材</button>
+      </div>
+      <div class="r375-pane" id="rdPaneJcb" data-r375-expane="jcb" data-r375-exhost></div>
+      <div class="r375-pane" id="rdPaneJingdu" data-r375-expane="jingdu" hidden></div>
+      <div class="r375-pane" id="rdPaneSucai" data-r375-expane="sucai" hidden></div>
+    </div>
     <!-- R56-6：收录书屋独立页面（默认隐藏；点顶部「📚 收录书屋」按钮切换显示，5 类收藏夹并列） -->
     <div class="bookstore-page" id="bsMerged" hidden data-page-node-id="ACM7qq5UTMprgv3pRfUlzH">
       <div class="bs-page-bar" data-page-node-id="ZeoZ6Y1rrXf3mG2kLurJDt">
@@ -21766,7 +21828,7 @@ window.XS_A2_VOCAB = [
     'userReading','readingPanelDone','mathProblems','mathNotes','mathNoteStatus','mathGroups',
     'mathGallery','mathExerciseBank','plots','inventory','gifts','shop','stage','km','farmOpen',
     'music','farmLayout','en3500Marks','r314','nwWrong','homeGreets','homeBanner','sectionTitleTexts',
-    'schedule','memos','weekPlanColors','r319BookList','__r319BookListSeedV1','__r324BookImportV1','__r327BookCatsV1','__r328OtherCatV1','__r332BookImportV1','__r334BookCatsV1','__r336BookImportV1','__r339BookImportV1','__r340BookImportV1','__r341BookOrderV1','__r354KetPhrasesV1','readCursor','r326','__schema','__seq','__commitAt','__tomb'];
+    'schedule','memos','weekPlanColors','r319BookList','__r319BookListSeedV1','__r324BookImportV1','__r327BookCatsV1','__r328OtherCatV1','__r332BookImportV1','__r334BookCatsV1','__r336BookImportV1','__r339BookImportV1','__r340BookImportV1','__r341BookOrderV1','__r375BookReseedV1','__r354KetPhrasesV1','readCursor','r326','__schema','__seq','__commitAt','__tomb'];
   /* 轻档超预算时的「可牺牲顺序」：从体积最大且可再生 / 有主档兜底的字段开始丢 */
   const LIGHT_DROP_ORDER = ['calcBank','mathProblems','mathGallery','xueersiWordBank','km','calcWrongBook'];
   let _r318XsSrc = null, _r318XsDelta = null;
@@ -24050,6 +24112,23 @@ window.XS_A2_VOCAB = [
     if(!st.bookBookmarks) st.bookBookmarks = {};
     // R178：目录 { 书名: [ {t:'目录标题', page:页号, ts} ] }
     if(!st.bookToc) st.bookToc = {};
+    /* ===== R375：书单内置书目一次性补齐 =====
+       目标：把「我的书架」的书本数量恢复到 R362 的内置书目状态。
+       做法：仅在本机首次升级到 R375 时，把下列一次性导入闸临时置为 false，
+       让 R319 种子 + R324 / R332 / R336 / R339 / R340 导入各跑一遍；
+       各批次均按书名去重、只补缺失书与空字段，绝不删除或覆盖用户书籍、
+       已读 / ⭐ / 借阅 / 自建分类等业务数据。跑完统一置 __r375BookReseedV1。 */
+    var _r375BookReseed = !st.__r375BookReseedV1;
+    if(_r375BookReseed){
+      st.__r319BookListSeedV1 = false;
+      st.__r324BookImportV1 = false;
+      /* R327 一并重跑：R324 的书会重新落到「精选书单」，由 R327 按题材归入历史 / 文学并下线该分类 */
+      st.__r327BookCatsV1 = false;
+      st.__r332BookImportV1 = false;
+      st.__r336BookImportV1 = false;
+      st.__r339BookImportV1 = false;
+      st.__r340BookImportV1 = false;
+    }
     /* ===== R319-1：我的书单（新世界·拓展素养·推荐书籍）=====
        一次性种子：6 个预设分类 + 26 本推荐书（自动匹配分类）。
        🔴 只在首次（__r319BookListSeedV1 未置位）注入；按书名 / 分类名去重补齐，
@@ -24490,6 +24569,8 @@ window.XS_A2_VOCAB = [
       st.__r340BookImportV1 = true;
       save(st);
     }
+    /* R375：内置书目补齐完成 —— 只记录一次，后续启动不再重跑各导入批次 */
+    if(_r375BookReseed){ st.__r375BookReseedV1 = true; }
     /* ===== R341-1.1：书单顺序调整 =====
        一次性闸 __r341BookOrderV1：把「漫画绘本」「科学」「地理」三个书单移到「纪录片」之后，
        最终顺序 童话 → 散文 → 文学 → 小说 → 历史 → 英文书籍 → 纪录片 → 漫画绘本 → 科学 → 地理 → 其他。
@@ -36848,21 +36929,22 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
   }
   // R234-3：乐读数学「计算小超市 / 乐读数学笔记」页签切换（进入页面恢复上次页签）
   function setLeiduTab(which){
-    _uiMem('leiduTab', which || 'calc');
+    /* R375：计算小超市与乐读数学左右并列常驻；页签只切换左板块内的两个次级板块。 */
+    const w = which || 'calc';
+    _uiMem('leiduTab', w);
+    const sub = (w === 'exercise') ? 'exercise' : 'note';
     const box = document.querySelector('[data-leidu-switch]');
     if(box){
       box.querySelectorAll('[data-leidu-tab]').forEach(b=>{
-        const on = b.getAttribute('data-leidu-tab') === which;
+        const on = b.getAttribute('data-leidu-tab') === sub;
         b.classList.toggle('active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
     }
-    const calc = document.getElementById('leiduCalcPane');
     const note = document.getElementById('leiduNotePane');
     const exercise = document.getElementById('leiduExercisePane');
-    if(calc) calc.hidden = (which !== 'calc');
-    if(note) note.hidden = (which !== 'note');
-    if(exercise) exercise.hidden = (which !== 'exercise'); // R247-4：练习题模块
+    if(note) note.hidden = (sub !== 'note');
+    if(exercise) exercise.hidden = (sub !== 'exercise'); // R247-4：练习题模块
   }
   let _curPageName = '';
   /* R301-3.1：板块次级页跳转 —— 「板块:子页」形式（math:calc / xueersi:checkin …）
@@ -37187,7 +37269,6 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
       ] },
     { page:'newworld-suzhi',    tag:'拓展素养', corner:'素养', icon:'🎧', color:'green', wide:true,
       mods:[
-        {t:'拓展阅读',   icon:'📚', items:['推荐书籍','我的书单']},
         {t:'人文拓展', icon:'🏛️', items:['红色上海','华夏五千年']},
         {t:'综合素养',     icon:'🔬', items:['科学小知识','道法小课堂']}
       ] }
@@ -38443,14 +38524,8 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     { title:'小学古诗文', icon:'📜', items:[
       { key:'gushi',    icon:'🌿', label:'古诗词' },
       { key:'wenyan',   icon:'📜', label:'文言文' }
-    ] },
-    { title:'作文专项', icon:'✏️', items:[
-      /* R313-6：作文素材与精读仿写位置互换 —— 精读仿写在前，作文素材在后 */
-      { key:'jingdu',   icon:'✍️', label:'精读仿写' },
-      /* R317-2：成长档案「摘抄本」迁移至此，紧邻精读仿写右侧展示 */
-      { key:'jcb',      icon:'📝', label:'摘抄本' },
-      { key:'sucai',    icon:'💡', label:'作文素材' }
     ] }
+    /* R375：作文专项（精读仿写 / 摘抄本 / 作文素材）已整体迁入大阅读「积累摘抄」板块，原处不再展示 */
   ];
 
   /* ===== R312-6：作文专项「精读仿写」=====
@@ -38771,7 +38846,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
       const goCollect = slotBody.querySelector('[data-jd-gocollect]');
       if(goCollect && !goCollect._r343Bound){
         goCollect._r343Bound = true;
-        goCollect.onclick = function(){ renderYuwenSlot('jdfx', '仿写收录', document.getElementById('ywSlotBody')); };
+        goCollect.onclick = function(){ renderYuwenSlot('jdfx', '仿写收录', slotBody); };
       }
       slotBody.querySelectorAll('[data-jd-checkin]').forEach(btn=>{
         if(btn._jdCkBound) return; btn._jdCkBound = true;
@@ -38802,7 +38877,8 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     }
     // R317-2：摘抄本迁入语文专区 —— 在插槽范围内绑定（新增/删除/同步大阅读）
     if(key === 'jcb'){
-      try{ r314BindExcerpt('#ywSlotBody', ()=> renderYuwenSlot('jcb', label, slotBody)); }catch(e){}
+      const _r375Scope = slotBody.id ? ('#' + slotBody.id) : '#ywSlotBody';
+      try{ r314BindExcerpt(_r375Scope, ()=> renderYuwenSlot('jcb', label, slotBody)); }catch(e){}
     }
     // R62-3：必背知识 · 子板块（第N课/语文园地）切换
     if(key === 'ciyu'){
@@ -40804,6 +40880,16 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
         } else {
           def.click();
         }
+      } else {
+        /* R375：上次浏览的次级板块已迁走（如推荐书籍 / 我的书单）→ 落到当前首项 */
+        const _first = top.querySelector('.yw-round-btn');
+        if(_first){
+          if(_NW_REAL && typeof requestAnimationFrame === 'function'){
+            requestAnimationFrame(()=>{ try{ _first.click(); }catch(e){} });
+          } else {
+            _first.click();
+          }
+        }
       }
       if(_defKey === 'kbtb') refreshKbSlotComplete();
     }
@@ -41596,12 +41682,11 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     let checkedDays = 0; try{ checkedDays = (window.Store && window.Store.getCalcCheckedDays) ? window.Store.getCalcCheckedDays() : 0; }catch(e){}
     const probs = genCalcProblems(_CALC_N);
     const dateLabel = today.slice(5).replace('-','-');
-    // R257-4.1 / R298-3.2：每日一练说明 / 已打卡天数 / 连续打卡统计 / 打卡日历 —— 同一行排布，整组靠左
+    // R375：打卡日历移到「题库 / 已做本 / 错题本」右侧并靠右对齐
     const streakLine = `<div class="calc-stat-row">
       <div class="calc-daily-hint">每日一练 · ${dateLabel}</div>
       <div class="calc-total-days">✅ 已打卡天数 <b>${checkedDays}</b> 天</div>
       <div class="calc-streak">🔥 连续打卡 <b>${streak}</b> 天</div>
-      <button type="button" class="calc-cal-btn" data-calc-cal title="打开打卡日历：按年月查看每天 正确题数 / 总题数">📅 打卡日历</button>
     </div>`;
     const dm = _calcDrillMap();
     const ws0 = (window.Store && window.Store.getCalcWrongs) ? window.Store.getCalcWrongs() : [];
@@ -41670,6 +41755,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
             <button type="button" class="calc-bank-btn calc-bank-inline-btn" data-calc-bank title="题库：编辑 · 添加 · 删除计算题（可按题号搜索）">📚 题库（${bankCount} 题）</button>
             <button type="button" class="calc-bank-btn calc-bank-inline-btn" data-calc-book title="已做本：手动加入答对题与已订正错题（已取消定时收录）">📒 已做本（今日 ${bookToday}）</button>
             <button type="button" class="calc-bank-btn calc-bank-inline-btn" data-calc-wrong title="错题本：批改答错的题自动收进来，重新作答批改正确即标记已订正">📕 错题本（${wrongCount}）</button>
+            <button type="button" class="calc-cal-btn calc-cal-inline" data-calc-cal title="打开打卡日历：按年月查看每天 正确题数 / 总题数">📅 打卡日历</button>
           </span>
         </div>
         ${streakLine}
@@ -44201,12 +44287,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
 
   // ---------- 拓展素养 ----------
   const SZ_TOP_CARDS = [
-    { title:'拓展阅读', items:[
-      { key:'ktxs', icon:'🌟', label:'推荐书籍' },
-      /* R339-3.1：原「美文摘选」板块下线，同一位置新建「我的书单」。
-         原美文摘选数据仍留在 st.nwZone 里，不删除、不清空。 */
-      { key:'wdsd', icon:'📖', label:'我的书单' }
-    ] },
+    /* R375：拓展阅读（推荐书籍 / 我的书单）已整体迁入大阅读「书籍阅读」板块，原处不再展示 */
     { title:'人文拓展', items:[
       { key:'hsx',  icon:'🚩', label:'红色上海' },
       { key:'jnh',  icon:'🌊', label:'华夏五千年' }
@@ -44252,7 +44333,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     return `
       <div class="r339-bl" data-r339-bl>
         <div class="r339-bl-head">
-          <div class="yw-comp-head">📖 我的书单<span class="r319-bl-stat" id="r339BlStat"></span></div>
+          <div class="yw-comp-head">📖 我的书架<span class="r319-bl-stat" id="r339BlStat"></span></div>
           <div class="r339-bl-acts">
             <button type="button" class="pbtn" id="btnR342Track" title="查看图书阅读轨迹统计">📈 读书轨迹</button>
             <button type="button" class="pbtn" id="btnR339Edit">✏️ 编辑书单</button>
@@ -45718,8 +45799,8 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     if(!mask || !fields || !confirm) return;
     const isEdit = !!editTitle;
     const bk = isEdit ? (ktxsBooksAll().find(b=>b.title === editTitle) || null) : null;
-    if(titleEl) titleEl.textContent = isEdit ? '编辑：推荐书籍' : '添加：推荐书籍';
-    if(hintEl) hintEl.textContent = isEdit ? '修改书名、作者或简介，保存后同步更新本书全部内容' : '填写书名、作者与一句话简介，添加后出现在推荐书籍列表末尾';
+    if(titleEl) titleEl.textContent = isEdit ? '编辑：书籍online' : '添加：书籍online';
+    if(hintEl) hintEl.textContent = isEdit ? '修改书名、作者或简介，保存后同步更新本书全部内容' : '填写书名、作者与一句话简介，添加后出现在书籍online列表末尾';
     _ktxsPendingCover = '';
     const _coverPrev = document.getElementById('mwAddCoverPreview'); if(_coverPrev){ _coverPrev.style.backgroundImage=''; _coverPrev.classList.remove('has-img'); }
     if(isEdit){
@@ -46161,7 +46242,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#f4f9ff'; ctx.fillRect(0,0,c.width,c.height);
     ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 28px sans-serif';
-    ctx.fillText('📖 我的书单（' + rows.length + ' 本）', 36, 52);
+    ctx.fillText('📖 我的书架（' + rows.length + ' 本）', 36, 52);
     ctx.fillStyle = '#5a6b85'; ctx.font = '16px sans-serif';
     ctx.fillText('分类 / 书名 / 作者 / 阅读状态', 36, 86);
     ctx.font = '16px sans-serif';
@@ -46186,7 +46267,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     if(!_r322PngDataUrl){ toast('请先预览书单图片'); return; }
     try{
       const a = document.createElement('a');
-      a.href = _r322PngDataUrl; a.download = '我的书单.png'; a.click();
+      a.href = _r322PngDataUrl; a.download = '我的书架.png'; a.click();
       hideModal('#modalR322ExportPreview');
       toast('🖼 书单图片已导出');
     }catch(e){ toast('图片导出失败：' + (e && e.message ? e.message : '未知错误')); }
@@ -46199,7 +46280,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       rows.map(r=>'<tr><td>'+escX(r.cat)+'</td><td>'+escX(r.title)+'</td><td>'+escX(r.author)+'</td><td>'+escX(r.read)+'</td></tr>').join('') +
       '</table></body></html>';
     try{
-      downloadText('我的书单.xls', html, 'application/vnd.ms-excel;charset=utf-8');
+      downloadText('我的书架.xls', html, 'application/vnd.ms-excel;charset=utf-8');
       toast('📊 书单表格已导出');
     }catch(e){ toast('Excel 导出失败：' + (e && e.message ? e.message : '未知错误')); }
   }
@@ -46320,7 +46401,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     ctx.scale(SS, SS);
     ctx.fillStyle = '#f2f8ff'; ctx.fillRect(0, 0, W, h);
     ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 26px sans-serif';
-    ctx.fillText('📖 我的书单（' + rows.length + ' 本）', pad, 50);
+    ctx.fillText('📖 我的书架（' + rows.length + ' 本）', pad, 50);
     ctx.fillStyle = '#5a6b85'; ctx.font = '14px sans-serif';
     ctx.fillText('共 ' + rows.filter(function(r){ return r.first; }).length + ' 个书单 · 导出时间 ' + new Date().toLocaleDateString('zh-CN'), pad, 76);
     let y = 110;
@@ -46353,7 +46434,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         '<td>' + _R340_XESC(r.read) + '</td></tr>';
     }).join('');
     return '\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">' +
-      '<title>我的书单</title><style>' +
+      '<title>我的书架</title><style>' +
       'body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding:24px}' +
       'h1{font-size:22px;color:#1e3a8a;margin:0 0 4px}' +
       '.sub{font-size:12px;color:#5a6b85;margin-bottom:14px}' +
@@ -46362,7 +46443,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       'th{background:#e8f3ff;color:#1e3a8a}' +
       'tr.cat-start td{border-top:2px solid #1e3a8a;font-weight:700;color:#1e3a8a}' +
       '</style></head><body>' +
-      '<h1>📖 我的书单</h1><div class="sub">共 ' + rows.length + ' 本 · 导出时间 ' + new Date().toLocaleDateString('zh-CN') + '</div>' +
+      '<h1>📖 我的书架</h1><div class="sub">共 ' + rows.length + ' 本 · 导出时间 ' + new Date().toLocaleDateString('zh-CN') + '</div>' +
       '<table><tr><th>书单</th><th>书名</th><th>作者</th><th>阅读状态</th></tr>' + body + '</table></body></html>';
   }
   function r340BuildRowsExcelHtml(rows){
@@ -46389,7 +46470,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         const t = rows.slice(0, 400).map(function(r){
           return '<tr' + (r.first ? ' class="cat-start"' : '') + '><td>' + (r.first ? _R340_XESC(r.cat) : '') + '</td><td>《' + _R340_XESC(r.title) + '》</td><td>' + _R340_XESC(r.author) + '</td><td>' + _R340_XESC(r.read) + '</td></tr>';
         }).join('');
-        thumb.innerHTML = '<div class="r340-exp-doc"><div class="r340-exp-doc-top">📖 我的书单 · 共 ' + rows.length + ' 本</div>' +
+        thumb.innerHTML = '<div class="r340-exp-doc"><div class="r340-exp-doc-top">📖 我的书架 · 共 ' + rows.length + ' 本</div>' +
           '<table class="r340-exp-table"><tr><th>书单</th><th>书名</th><th>作者</th><th>阅读状态</th></tr>' + t + '</table></div>';
         if(tip) tip.textContent = (_r340Exp.fmt === 'word' ? 'Word' : 'Excel') + ' 预览：确认后按上表内容生成文件。';
       }
@@ -46404,11 +46485,11 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       if(_r340Exp.fmt === 'png'){
         const url = r340BuildRowsPng(rows);
         const a = document.createElement('a');
-        a.href = url; a.download = '我的书单.png'; a.click();
+        a.href = url; a.download = '我的书架.png'; a.click();
       } else if(_r340Exp.fmt === 'word'){
-        downloadText('我的书单.doc', r340BuildRowsWordHtml(rows), 'application/msword;charset=utf-8');
+        downloadText('我的书架.doc', r340BuildRowsWordHtml(rows), 'application/msword;charset=utf-8');
       } else {
-        downloadText('我的书单.xls', r340BuildRowsExcelHtml(rows), 'application/vnd.ms-excel;charset=utf-8');
+        downloadText('我的书架.xls', r340BuildRowsExcelHtml(rows), 'application/vnd.ms-excel;charset=utf-8');
       }
       hideModal('#modalR340ExportPreview');
       toast(_r340Exp.fmt === 'png' ? '🖼 书单图片已导出' : (_r340Exp.fmt === 'word' ? '📄 书单 Word 已导出' : '📊 书单表格已导出'));
@@ -46575,7 +46656,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         } else if(act === 'del'){
           const data = _r319Bl();
           const b = (data.books||[]).filter(x=>x.id === bid)[0];
-          r307DangerConfirm('将《'+((b&&b.title)||'这本书')+'》从我的书单中删除，删除后不可恢复。\n其它书籍与打卡记录不受影响。', ()=>{
+          r307DangerConfirm('将《'+((b&&b.title)||'这本书')+'》从我的书架中删除，删除后不可恢复。\n其它书籍与打卡记录不受影响。', ()=>{
             const r = S.r319DelBook(bid);
             if(r && r.ok){ toast('🗑 已删除《'+((b&&b.title)||'书籍')+'》'); r319RenderBookList(); }
             else toast((r&&r.msg)||'删除失败');
@@ -46691,7 +46772,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       <div class="mw-add-bar"><button class="nw-zone-add" data-meiwen-add="meiwen">＋ 添加美文摘选</button></div>
       ${list}`;
   }
-  function renderSuzhiPage(){ renderSlotPage('szTopCards','szSlotBody','szSlotHint', SZ_TOP_CARDS, szSlot, 'ktxs'); }
+  function renderSuzhiPage(){ renderSlotPage('szTopCards','szSlotBody','szSlotHint', SZ_TOP_CARDS, szSlot, 'hsx'); }
 
   // ---------- 科学素养大本营（V106-R3） ----------
   const SCI_TOP_CARDS = [
@@ -51939,6 +52020,83 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
   //        主视图恢复「语文三栏 + 英语两栏」并列（reading-cn / reading-en）。
   let _bsOpen = false;
   let _rdTab = 'cn';   // R298-4.1：今日阅读默认展示「语文阅读」面板
+  /* R375：大阅读四大板块状态 —— 书籍阅读 / 每日阅读 / 积累摘抄 / 收录书屋；
+     书籍阅读内含 我的书架 / 书籍online，积累摘抄内含 摘抄本 / 精读仿写 / 作文素材。 */
+  let _rdBoard = 'daily';
+  let _rdSubBooks = 'shelf';
+  let _rdSubEx = 'jcb';
+  function r375ExPaneId(k){ return k === 'jingdu' ? 'rdPaneJingdu' : (k === 'sucai' ? 'rdPaneSucai' : 'rdPaneJcb'); }
+  /* R375：摘抄本 / 精读仿写 / 素材本 / 仿写收录 共用的宿主定位 —— 优先停在当前次级板块内 */
+  function r375HostOf(el){
+    const pane = (el && el.closest) ? el.closest('[data-r375-expane]') : null;
+    if(pane) return pane;
+    return document.getElementById('ywSlotBody');
+  }
+  function r375RenderShelf(){
+    const host = document.getElementById('r375ShelfHost');
+    if(!host) return;
+    host.innerHTML = r339BookListSlot();
+    try{ r319RenderBookList(); r319BindBookList(); }catch(e){}
+  }
+  function r375RenderOnline(){
+    const host = document.getElementById('r375OnlineHost');
+    if(!host) return;
+    host.innerHTML = '<div class="yw-fade">' + ktxsSlot('书籍online') + '</div>';
+    try{ bindNwZone(host, function(){ r375RenderOnline(); }); }catch(e){}
+  }
+  function r375RenderExcerpt(kind){
+    const key = (['jcb','jingdu','sucai'].indexOf(kind) >= 0) ? kind : 'jcb';
+    const el = document.getElementById(r375ExPaneId(key));
+    if(!el) return;
+    const label = key === 'jcb' ? '摘抄本' : (key === 'jingdu' ? '精读仿写' : '作文素材');
+    renderYuwenSlot(key, label, el);
+  }
+  function r375ApplyReadingView(){
+    const map = { books:'rdBoardBooks', daily:'rdBoardDaily', excerpt:'rdBoardExcerpt' };
+    Object.keys(map).forEach(function(k){
+      const el = document.getElementById(map[k]);
+      if(el) el.hidden = (_rdBoard !== k);
+    });
+    const bs = document.getElementById('bsMerged');
+    if(bs) bs.hidden = (_rdBoard !== 'bs');
+    document.querySelectorAll('[data-rd-board]').forEach(function(b){
+      b.classList.toggle('is-active', b.getAttribute('data-rd-board') === _rdBoard);
+    });
+    document.querySelectorAll('[data-rd-sub-books]').forEach(function(b){
+      b.classList.toggle('is-active', b.getAttribute('data-rd-sub-books') === _rdSubBooks);
+    });
+    const shelf = document.getElementById('rdPaneShelf');
+    const online = document.getElementById('rdPaneOnline');
+    if(shelf) shelf.hidden = (_rdSubBooks !== 'shelf');
+    if(online) online.hidden = (_rdSubBooks !== 'online');
+    document.querySelectorAll('[data-rd-tab]').forEach(function(b){
+      b.classList.toggle('is-active', b.getAttribute('data-rd-tab') === _rdTab);
+    });
+    /* R375：语文/英语面板仅在「每日阅读」板块内可见；切到书籍阅读/积累摘抄/收录书屋时一并隐藏 */
+    const cn = document.getElementById('rdPanelCn');
+    const en = document.getElementById('rdPanelEn');
+    if(cn) cn.hidden = (_rdBoard !== 'daily') || (_rdTab !== 'cn');
+    if(en) en.hidden = (_rdBoard !== 'daily') || (_rdTab !== 'en');
+    document.querySelectorAll('[data-rd-sub-ex]').forEach(function(b){
+      b.classList.toggle('is-active', b.getAttribute('data-rd-sub-ex') === _rdSubEx);
+    });
+    ['jcb','jingdu','sucai'].forEach(function(k){
+      const el = document.getElementById(r375ExPaneId(k));
+      if(el) el.hidden = (_rdSubEx !== k);
+    });
+  }
+  function r375ShowReadingBoard(key){
+    const k = (key === 'books' || key === 'excerpt' || key === 'bs') ? key : 'daily';
+    _rdBoard = k;
+    if(k === 'books'){ if(_rdSubBooks === 'shelf') r375RenderShelf(); else r375RenderOnline(); }
+    if(k === 'excerpt') r375RenderExcerpt(_rdSubEx);
+    if(k === 'daily'){ try{ renderReading(); }catch(e){} }
+    r375ApplyReadingView();
+  }
+  if(typeof window !== 'undefined'){
+    window.__r375ReadingBoard = function(k){ r375ShowReadingBoard(k); };
+    window.__r375ReadingState = function(){ return { board:_rdBoard, subBooks:_rdSubBooks, subEx:_rdSubEx, tab:_rdTab }; };
+  }
   const BS_COLS = [
     {key:'cnWords',    sel:'#bsColWords'},
     {key:'cnWordUse',  sel:'#bsColWordUse'},
@@ -52048,24 +52206,9 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
   function renderBookstoreAll(){
     const page = document.getElementById('bsMerged');
     if(!page) return;
-    // R298-4.1：语文阅读 / 英语阅读两个面板与收录书屋三者互斥显示
-    const cnPanel = document.getElementById('rdPanelCn');
-    const enPanel = document.getElementById('rdPanelEn');
-    if(cnPanel) cnPanel.hidden = !!_bsOpen || _rdTab !== 'cn';
-    if(enPanel) enPanel.hidden = !!_bsOpen || _rdTab !== 'en';
-    page.hidden = !_bsOpen;
-    ['cn','en'].forEach(k=>{
-      /* R298-4.1 修正：'en'.toUpperCase() 得到 'EN'，会拼成不存在的 rdTabEN；
-         改为首字母大写（cn→rdTabCn / en→rdTabEn），英语阅读键才会高亮。 */
-      const b = document.getElementById('rdTab' + k.charAt(0).toUpperCase() + k.slice(1));
-      if(b) b.classList.toggle('is-active', !_bsOpen && _rdTab === k);
-    });
-    const btn = document.getElementById('bsMainToggle');
-    if(btn){
-      btn.classList.toggle('active', _bsOpen);
-      btn.textContent = _bsOpen ? '📖 返回今日阅读' : '📚 收录书屋';
-    }
-    // R61-3：归档状态标记（bsArchFlag/bsArchFlag2）已按需求删除，此处同步逻辑一并移除
+    /* R375：书籍阅读 / 每日阅读 / 积累摘抄 / 收录书屋 四板块互斥统一由 r375ApplyReadingView 处理 */
+    _bsOpen = (_rdBoard === 'bs');
+    r375ApplyReadingView();
     if(!_bsOpen) return;
     // R57-2：主题栏（按主题分类；点击切换当前主题）
     const tabsEl = document.getElementById('bsTabs');
@@ -52115,15 +52258,16 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         <button class="yw-page-btn" data-bs-page-step="1" ${page>=total-1?'disabled':''}>下一页 ›</button>
       </div>`;
   }
-  // V57-R4 / R56-6：点顶部「📚 收录书屋」按钮 → 在「今日阅读」与「收录书屋」之间切换
+  // V57-R4 / R56-6：点顶部「收录书屋」板块 → 在「每日阅读」与「收录书屋」之间切换
   function openBookstorePage(){
-    _bsOpen = !_bsOpen;
+    _rdBoard = (_rdBoard === 'bs') ? 'daily' : 'bs';
+    if(_rdBoard === 'daily'){ try{ renderReading(); }catch(e){} }
     renderBookstoreAll();
   }
-  // R298-4.1：点「语文阅读 / 英语阅读」→ 切到对应面板并自动退出收录书屋
+  // R298-4.1：点「语文阅读 / 英语阅读」→ 切到每日阅读板块的对应面板
   function rdSwitchPanel(kind){
     _rdTab = (kind === 'en') ? 'en' : 'cn';
-    _bsOpen = false;
+    _rdBoard = 'daily';
     renderBookstoreAll();
   }
   // R56-6：手动「📥 收录今日」—— 复用 23:30 自动归档的同一套逻辑
@@ -62521,16 +62665,47 @@ function renderKMAdmin(){
       openReadingAdd(scope);
       $('#rKind').value = wenkuKind; // 预选到当前文库对应类型
     }; }
-    // V56-Req8 / R56-6：主标题下「📚 收录书屋」按钮 —— 在「今日阅读三栏」与「收录书屋」之间切换
+    // V56-Req8 / R56-6：主标题下「收录书屋」按钮 —— 在「每日阅读」与「收录书屋」之间切换
     const bsMainToggle = document.getElementById('bsMainToggle');
     if(bsMainToggle && !bsMainToggle._bound){ bsMainToggle._bound = true; bsMainToggle.onclick = ()=>{
       openBookstorePage();
     }; }
-    // R298-4.1：收录书屋左侧的「语文阅读 / 英语阅读」按键
+    // R298-4.1：每日阅读板块内的「语文阅读 / 英语阅读」次级板块
     document.querySelectorAll('[data-rd-tab]').forEach(b=>{
       if(b._rdBound) return;
       b._rdBound = true;
       b.onclick = ()=> rdSwitchPanel(b.getAttribute('data-rd-tab'));
+    });
+    /* R375：大阅读板块 / 次级板块切换 —— 书籍阅读 / 每日阅读 / 积累摘抄 / 收录书屋 */
+    document.querySelectorAll('[data-rd-board]').forEach(b=>{
+      if(b._r375BoardBound) return;
+      b._r375BoardBound = true;
+      b.onclick = ()=>{
+        const k = b.getAttribute('data-rd-board');
+        if(k === 'bs'){ openBookstorePage(); return; }
+        r375ShowReadingBoard(k);
+      };
+    });
+    document.querySelectorAll('[data-rd-sub-books]').forEach(b=>{
+      if(b._r375SubBound) return;
+      b._r375SubBound = true;
+      b.onclick = ()=>{
+        _rdSubBooks = (b.getAttribute('data-rd-sub-books') === 'online') ? 'online' : 'shelf';
+        _rdBoard = 'books';
+        if(_rdSubBooks === 'online') r375RenderOnline(); else r375RenderShelf();
+        r375ApplyReadingView();
+      };
+    });
+    document.querySelectorAll('[data-rd-sub-ex]').forEach(b=>{
+      if(b._r375SubBound) return;
+      b._r375SubBound = true;
+      b.onclick = ()=>{
+        const k = b.getAttribute('data-rd-sub-ex');
+        _rdSubEx = (['jcb','jingdu','sucai'].indexOf(k) >= 0) ? k : 'jcb';
+        _rdBoard = 'excerpt';
+        r375RenderExcerpt(_rdSubEx);
+        r375ApplyReadingView();
+      };
     });
     // R298-4.4：视口变化后按当日最高卡重新对齐三张语文卡（rAF 合并，仅大阅读页可见时执行）
     if(!window._r298EqualizeBound){
@@ -67565,7 +67740,9 @@ function init(){
     /* R343-4：素材积累本入口迁入摘抄本，位于「编辑」左侧 */
     const matBtn = document.querySelector(scope + ' [data-r342-mat-open]');
     if(matBtn) matBtn.onclick = function(){
-      const host = document.getElementById('ywSlotBody');
+      /* R375：摘抄本迁入大阅读后，素材积累本就在当前摘抄板块内渲染，不再回跳新世界插槽 */
+      const localHost = matBtn.closest ? matBtn.closest('[data-r375-exhost]') : null;
+      const host = localHost || document.getElementById('ywSlotBody');
       if(host) renderYuwenSlot('r342mat', '素材积累本', host);
     };
     /* R324-1：修改单条摘抄 —— 复用现有新增表单，预填原内容，保存时替换而非新增 */
@@ -70169,7 +70346,7 @@ function init(){
     /* R317 探针钩子 */
     window.__r317HaociAll = haociAllGroups;
     window.__r317BsWordUseItems = function(){ return bsItemsOf('cnWordUse'); };
-    window.__r317GoYuwenJcb = function(){ if(typeof window.__r313GoPage==='function') window.__r313GoPage('newworld'); renderYuwenSlot('jcb','摘抄本',document.getElementById('ywSlotBody')); };
+    window.__r317GoYuwenJcb = function(){ if(typeof window.__r313GoPage==='function') window.__r313GoPage('reading'); _rdSubEx='jcb'; r375ShowReadingBoard('excerpt'); };
     window.__r317ChallengeDefs = r314ChallengeDefs;
     /* R319 探针钩子 */
     window.__r319OpenBookList = r319OpenBookList;
@@ -70537,7 +70714,7 @@ function init(){
   function r342BookCheckinSave(){
     const sel = document.getElementById('r342BookSel');
     const bid = sel ? sel.value : '';
-    if(!bid){ toast('请先把书加入我的书单'); return; }
+    if(!bid){ toast('请先把书加入我的书架'); return; }
     const st = S.load();
     const book = ((st.r319BookList||{}).books||[]).filter(function(b){ return b.id === bid; })[0];
     if(!book){ toast('书籍不存在'); return; }
@@ -70878,12 +71055,12 @@ function init(){
     const back = scope.querySelector('[data-r344-back]');
     if(back && !back._r344Bound){
       back._r344Bound = true;
-      back.onclick = function(){ renderYuwenSlot('jcb', '摘抄本', document.getElementById('ywSlotBody')); };
+      back.onclick = function(){ renderYuwenSlot('jcb', '摘抄本', r375HostOf(back)); };
     }
     scope.querySelectorAll('[data-r342-mat-type]').forEach(function(b){
       if(b._r342Bound) return; b._r342Bound = true;
       b.onclick = function(){ _r342MatType = b.getAttribute('data-r342-mat-type');
-        const host = document.getElementById('ywSlotBody'); if(host) host.innerHTML = '<div class="yw-fade">'+r342MaterialHtml()+'</div>';
+        const host = r375HostOf(b); if(host) host.innerHTML = '<div class="yw-fade">'+r342MaterialHtml()+'</div>';
         r342BindMaterial(host); };
     });
     scope.querySelectorAll('[data-r342-mat-copy]').forEach(function(b){
@@ -70903,7 +71080,7 @@ function init(){
         confirmDelete('这条素材', function(){
           const r = r342R314();
           r342SaveR314({ materials:(r.materials||[]).filter(function(x){ return x.id !== id; }) });
-          const host = document.getElementById('ywSlotBody'); if(host) host.innerHTML = '<div class="yw-fade">'+r342MaterialHtml()+'</div>';
+          const host = r375HostOf(b); if(host) host.innerHTML = '<div class="yw-fade">'+r342MaterialHtml()+'</div>';
           r342BindMaterial(host);
         });
       };
@@ -70952,7 +71129,7 @@ function init(){
     const back = scope.querySelector('[data-r344-back]');
     if(back && !back._r344Bound){
       back._r344Bound = true;
-      back.onclick = function(){ renderYuwenSlot('jingdu', '精读仿写', document.getElementById('ywSlotBody')); };
+      back.onclick = function(){ renderYuwenSlot('jingdu', '精读仿写', r375HostOf(back)); };
     }
     scope.querySelectorAll('[data-r342-col-del]').forEach(function(b){
       if(b._r342Bound) return; b._r342Bound = true;
@@ -70960,7 +71137,7 @@ function init(){
         const key = b.getAttribute('data-r342-col-del');
         confirmDelete('这条仿写收录', function(){
           r342SaveR314({ jingduCollected:r342Collected().filter(function(x){ return x.key !== key; }) });
-          const host = document.getElementById('ywSlotBody'); if(host) host.innerHTML = '<div class="yw-fade">'+r342CollectHtml()+'</div>';
+          const host = r375HostOf(b); if(host) host.innerHTML = '<div class="yw-fade">'+r342CollectHtml()+'</div>';
           r342BindCollect(host);
         });
       };
