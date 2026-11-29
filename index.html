@@ -13251,6 +13251,46 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
   .r370-adv-host .r271-body{padding:12px}
 }
 
+/* ================= R373：错例下拉详情独立卡片（题目内容 / 正确思路 / 错因分析 / 知识点 / 易错提醒） ================= */
+.r373-detail{background:#fff;border:1.5px solid var(--tone-150);border-radius:16px;overflow:hidden;margin-top:12px;
+  box-shadow:var(--card-sh-sm)}
+.r373-detail-head{display:flex;align-items:center;gap:8px;padding:11px 16px;font-size:15px;font-weight:900;color:var(--tone-900);
+  background:var(--tone-050);border-bottom:1.5px solid var(--tone-150)}
+.r373-detail-head span{font-size:17px;line-height:1}
+.r373-detail-grid{display:grid;grid-template-columns:1fr;gap:12px;padding:14px 16px 16px}
+@media (min-width:900px){.r373-detail-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}}
+.r373-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.r373-mod{border:1.5px solid var(--tone-150);border-radius:12px;background:#fff;padding:12px 14px;min-width:0}
+.r373-mod-h{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:13.5px;font-weight:800;color:var(--tone-900)}
+.r373-mod-h .r373-ico{font-size:15px;line-height:1;flex:none}
+.r373-mod-bd{font-size:13.5px;line-height:1.75;color:var(--tone-900);white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.r373-qtags{display:flex;gap:6px;flex-wrap:wrap}
+.r373-tag{font-size:12px;font-weight:700;color:var(--z-math-deep);background:var(--z-math-pale);border:1px solid #bcd8f5;
+  border-radius:999px;padding:3px 10px}
+.r373-stem{font-size:14px;line-height:1.8;color:var(--tone-900);white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.r373-myerr{background:#fff4f4;border-color:#f3c9c9}
+.r373-myerr .r373-mod-h{color:#b42318}
+.r373-myerr p{margin:5px 0;font-size:13.5px;line-height:1.7;color:#8a1c14;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.r373-myerr p:first-of-type{margin-top:0}
+.r373-right .r373-mod-h{color:var(--z-xs-deep)}
+.r373-link{margin-left:auto;flex:none;border:none;background:transparent;color:var(--tone-500);font-size:12.5px;font-weight:700;
+  cursor:pointer;font-family:inherit;padding:2px 4px}
+.r373-link:hover{color:var(--tone-700);text-decoration:underline}
+.r373-cause{background:#fff8ef;border-color:#f3d7ad}
+.r373-cause .r373-mod-h{color:#a35b06}
+.r373-cause .r373-mod-bd{color:#8a5209}
+.r373-kp-tags{display:flex;gap:7px;flex-wrap:wrap}
+.r373-kp-tag{font-size:12.5px;color:var(--tone-800);background:var(--tone-100);border:1.5px solid var(--tone-200);
+  border-radius:999px;padding:3px 11px}
+.r373-muted{font-size:12.5px;color:var(--tone-600)}
+.r373-warn{background:#fffbe9;border-color:#f0e2a8}
+.r373-warn .r373-mod-h{color:#8a6d0b}
+.r373-warn .r373-mod-bd{color:#7a6210}
+@media (max-width:560px){
+  .r373-detail-grid{padding:12px}
+  .r373-mod{padding:10px 12px}
+}
+
 </style>
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
@@ -23174,7 +23214,9 @@ window.XS_A2_VOCAB = [
     'xueersiChecked','xueersiCheckin','baikeViewed','baikeFlags','baikeCounts','lastBaikeDate',
     'plots','inventory','gifts','shop','km',
     // R372：书单与成长中心容器纳入保护副本（此前缺失导致丢失后无副本可回捞）
-    'r319BookList','r314'
+    'r319BookList','r314',
+    // R373：学而思 KET 词组容器 / 新世界英语重点知识图文纳入保护副本
+    'xueersiContent','enKeyPoints'
   ];
   /* 只做「原先有 → 现在空」拦截的字段：这些都属于只增不减的记录，
      正常业务里不存在「整份变成空」的合法路径；用户主动清空会先 allowUserClear() 放行。 */
@@ -23786,6 +23828,48 @@ window.XS_A2_VOCAB = [
       }
       /* 书单标记只在真正找回后置位：若当时所有副本也空，允许下次启动继续尝试 */
       if(st.__r372BookRestored) st.__r372BookRestoreV1 = 1;
+    }
+    /* ===== R373：KET 词组 / 重点知识 数据自愈（只增不减，绝不覆盖用户现有内容）=====
+       根因：① KET 词组空数组 + __r354KetPhrasesV1 已 true → 一次性导入闸门被封死，204 组永不重播；
+             ② 重点知识 enKeyPoints 未纳入保护副本，主档被轻档/旧档覆盖后图文丢失。
+       KET 从静态种子按 id 去重补回；重点知识从 5 层副本按单元合并回捞。 */
+    if(!st.__r373KetRestoreV1){
+      const _ket = (st.xueersiContent && Array.isArray(st.xueersiContent.ket)) ? st.xueersiContent.ket : [];
+      const _hadKet = !!st.__r354KetPhrasesV1 || _ket.length > 0;
+      if(_hadKet && !_ket.length){
+        const seed = (typeof window !== 'undefined' && Array.isArray(window.KET_PHRASES_SEED)) ? window.KET_PHRASES_SEED : [];
+        if(seed.length){
+          if(!st.xueersiContent || typeof st.xueersiContent !== 'object') st.xueersiContent = {};
+          st.xueersiContent.ket = seed.map(function(v){ return JSON.parse(JSON.stringify(v)); });
+          st.__r373KetRestored = 1;
+        }
+      }
+      /* 种子只在 KET 确实为空且已有导入标记时补回；标记只在真正找回后置位 */
+      if(st.__r373KetRestored) st.__r373KetRestoreV1 = 1;
+    }
+    if(!st.__r373KpRestoreV1){
+      const _kp = (st.enKeyPoints && typeof st.enKeyPoints === 'object' && !Array.isArray(st.enKeyPoints)) ? st.enKeyPoints : null;
+      let _kpN = 0;
+      if(_kp) Object.keys(_kp).forEach(function(u){ if(Array.isArray(_kp[u])) _kpN += _kp[u].length; });
+      if(!_kpN){
+        let _bestKp = null, _bestN = 0;
+        [KEY, KEY_BAK1, KEY_BAK2, KEY_LIGHT, KEY_PENDING].forEach(function(k){
+          try{
+            const o = JSON.parse(_safeGet(k) || 'null');
+            const mp = o && o.enKeyPoints;
+            if(mp && typeof mp === 'object' && !Array.isArray(mp)){
+              let n = 0;
+              Object.keys(mp).forEach(function(u){ if(Array.isArray(mp[u])) n += mp[u].length; });
+              if(n > _bestN){ _bestN = n; _bestKp = mp; }
+            }
+          }catch(e){}
+        });
+        if(_bestKp){
+          st.enKeyPoints = JSON.parse(JSON.stringify(_bestKp));
+          st.__r373KpRestored = 1;
+        }
+      }
+      if(st.__r373KpRestored) st.__r373KpRestoreV1 = 1;
     }
     // R236：连续打卡（计算小超市）天数清零 + 7 天连打卡奖励初始化（一次性）
     // R259：这条一次性迁移原会无条件把连续打卡清零。若设备上已经有计算小超市数据
@@ -69063,10 +69147,10 @@ function init(){
   function r330CardHtml(it){
     const col = r330Color(it.subject);
     const open = _r330Expanded === it.id;
-    const tags = r330TagList(it).map(function(t){ return '<span>' + esc(t) + '</span>'; }).join('');
+    const tags = r330TagList(it);
     const imgs = (it.imgs || []).map(function(ref, i){
-      const src = r326ImgSrc(ref);
-      return src ? '<img class="r330-q-img" src="' + src + '" alt="错题凭证' + (i + 1) + '">' : '';
+      const srcv = r326ImgSrc(ref);
+      return srcv ? '<img class="r330-q-img" src="' + srcv + '" alt="错题凭证' + (i + 1) + '">' : '';
     }).join('');
     const ansOps = it.status === 'pending'
       ? (it.rightAnswer
@@ -69076,34 +69160,80 @@ function init(){
           '<button type="button" class="pbtn" data-r330-mark="' + esc(it.id) + '" data-ok="1">我答对了</button>' +
           '<button type="button" class="pbtn" data-r330-mark="' + esc(it.id) + '" data-ok="0">我答错了</button></div>')
       : '';
+    /* R373：错题详情独立圆角卡片（顶部标题栏 + 大屏左右两栏）。字段全部沿用既有数据，不新增字段。 */
+    const eid = esc(it.id);
+    const qSubject = esc(it.subject || '未分科');
+    const qType = esc(it.type || '未分类');
+    const qSource = esc(r326SrcLabel(it.source));
+    const qTitle = esc(it.title || '（未填写题干）');
+    const qMyAns = esc(it.myAnswer || '（未填写）');
+    const qWrong = esc(it.wrongNote || it.reason || '（未填写）');
+    const qRight = esc(it.fixNote || it.rightAnswer || '（未填写）');
+    const qReason = esc(it.reason || it.wrongNote || '（未填写）');
+    const qTip = esc(it.tip || it.warn || '结合错因复盘，注意同类题的审题与步骤规范。');
+    const kpTags = tags.length ? tags.map(function(t){ return '<span class="r373-kp-tag">' + esc(t) + '</span>'; }).join('')
+      : '<span class="r373-muted">未标注知识点</span>';
     return '<div class="r330-q-item' + (open ? ' open' : '') + '">' +
-      '<button type="button" class="r330-q-head" data-r330-toggle="' + esc(it.id) + '" aria-expanded="' + open + '">' +
-        '<label class="r330-pick"><input type="checkbox" data-r330-pick="' + esc(it.id) + '"' + (_r330Picked[it.id] ? ' checked' : '') + '></label>' +
-        '<span class="r330-tag" style="background:' + col[0] + ';color:' + col[1] + '">' + esc(it.subject) + '</span>' +
-        '<span class="r330-q-title">' + esc(it.title) + '</span>' +
+      '<button type="button" class="r330-q-head" data-r330-toggle="' + eid + '" aria-expanded="' + open + '">' +
+        '<label class="r330-pick"><input type="checkbox" data-r330-pick="' + eid + '"' + (_r330Picked[it.id] ? ' checked' : '') + '></label>' +
+        '<span class="r330-tag" style="background:' + col[0] + ';color:' + col[1] + '">' + qSubject + '</span>' +
+        '<span class="r330-q-title">' + qTitle + '</span>' +
         '<time class="r330-q-date">' + esc(r330Date(it.createdAt)) + '</time>' +
         '<span class="r330-status ' + r330Status(it) + '">' + r330StatusText(it) + '</span>' +
         '<span class="r330-caret" aria-hidden="true">›</span>' +
       '</button>' +
       '<div class="r330-q-body">' +
-        '<div class="r330-row"><h4>题型 · 录入时间</h4><p>' + esc(it.type || '未分类') + ' · ' + esc(r330Date(it.createdAt)) + '</p></div>' +
-        '<div class="r330-row"><h4>错误原因总结</h4><p>' + esc(it.wrongNote || it.reason || '未填写') + (it.reason ? '（' + esc(it.reason) + '）' : '') + '</p></div>' +
-        (tags ? '<div class="r330-row"><h4>知识点</h4><div class="r330-ktags">' + tags + '</div></div>' : '') +
-        (imgs ? '<div class="r330-row"><h4>题目照片</h4><div class="r330-q-imgs">' + imgs + '</div></div>' : '') +
-        (it.myAnswer ? '<div class="r330-row"><h4>错误答案</h4><p>' + esc(it.myAnswer) + '</p></div>' : '') +
-        /* R337-3.3：标准解法并入看答案区，原独立折叠行已移除 */
-        '<div class="r330-rightans" id="r330Right_' + esc(it.id) + '" hidden>标准解法：' + esc(it.fixNote || it.rightAnswer || '（未填写）') + '</div>' +
-        ansOps +
-        '<div class="r330-q-actions">' +
-          '<button type="button" class="pbtn" data-r330-goto="' + esc(it.id) + '">📖 复习原题</button>' +
-        '<button type="button" class="pbtn" data-r330-reveal="' + esc(it.id) + '">答案</button>' +
-          '<button type="button" class="pbtn" data-r330-set="' + esc(it.id) + '" data-status="' + (it.status === 'mastered' ? 'pending' : 'mastered') + '">' +
-            (it.status === 'mastered' ? '↩ 改回待复习' : '✓ 标记为已掌握') + '</button>' +
-          '<button type="button" class="pbtn" data-r330-edit="' + esc(it.id) + '">修改</button>' +
-          '<button type="button" class="pbtn danger" data-r330-del="' + esc(it.id) + '">删除</button>' +
-          '<button type="button" class="pbtn" data-r330-toggle="' + esc(it.id) + '">收起</button>' +
+        '<div class="r373-detail">' +
+          '<div class="r373-detail-head"><span>📕</span>错题详情</div>' +
+          '<div class="r373-detail-grid">' +
+            '<div class="r373-col r373-col-left">' +
+              '<section class="r373-mod">' +
+                '<h4 class="r373-mod-h"><span class="r373-ico">📖</span>题目内容</h4>' +
+                '<div class="r373-qtags"><span class="r373-tag">' + qSubject + '</span>' +
+                  '<span class="r373-tag">' + qType + '</span>' +
+                  '<span class="r373-tag">' + qSource + '</span></div>' +
+              '</section>' +
+              '<section class="r373-mod r373-stem">' + qTitle + '</section>' +
+              '<section class="r373-mod r373-myerr">' +
+                '<h4 class="r373-mod-h"><span class="r373-ico">❌</span>我的错误</h4>' +
+                '<p>所选答案：' + qMyAns + '</p>' +
+                '<p>当时想法 / 复盘：' + qWrong + '</p>' +
+              '</section>' +
+              (imgs ? '<section class="r373-mod"><h4 class="r373-mod-h"><span class="r373-ico">🖼</span>题目照片</h4>' +
+                '<div class="r330-q-imgs">' + imgs + '</div></section>' : '') +
+            '</div>' +
+            '<div class="r373-col r373-col-right">' +
+              '<section class="r373-mod r373-right">' +
+                '<div class="r373-mod-h"><span class="r373-ico">✅</span>正确思路' +
+                  '<button type="button" class="r373-link" data-r330-reveal="' + eid + '">查看解析 ›</button></div>' +
+                '<div class="r373-mod-bd">' + qRight + '</div>' +
+              '</section>' +
+              '<section class="r373-mod r373-cause">' +
+                '<h4 class="r373-mod-h"><span class="r373-ico">⚠️</span>错因分析</h4>' +
+                '<div class="r373-mod-bd">' + qReason + '</div>' +
+              '</section>' +
+              '<section class="r373-mod r373-kp">' +
+                '<div class="r373-mod-h"><span class="r373-ico">📖</span>对应知识点' +
+                  '<button type="button" class="r373-link" data-r330-goto="' + eid + '">去学习 ›</button></div>' +
+                '<div class="r373-kp-tags">' + kpTags + '</div>' +
+              '</section>' +
+              '<section class="r373-mod r373-warn">' +
+                '<h4 class="r373-mod-h"><span class="r373-ico">💡</span>易错提醒</h4>' +
+                '<div class="r373-mod-bd">' + qTip + '</div>' +
+              '</section>' +
+            '</div>' +
+          '</div>' +
+          '<div class="r330-rightans" id="r330Right_' + eid + '" hidden>标准解法：' + qRight + '</div>' +
+          ansOps +
+          '<div class="r330-q-actions">' +
+            '<button type="button" class="pbtn" data-r330-set="' + eid + '" data-status="' + (it.status === 'mastered' ? 'pending' : 'mastered') + '">' +
+              (it.status === 'mastered' ? '↩ 改回待复习' : '✓ 标记为已掌握') + '</button>' +
+            '<button type="button" class="pbtn" data-r330-edit="' + eid + '">修改</button>' +
+            '<button type="button" class="pbtn danger" data-r330-del="' + eid + '">删除</button>' +
+            '<button type="button" class="pbtn" data-r330-toggle="' + eid + '">收起</button>' +
+          '</div>' +
+          '<div class="r330-fb" id="r330Fb_' + eid + '" hidden></div>' +
         '</div>' +
-        '<div class="r330-fb" id="r330Fb_' + esc(it.id) + '" hidden></div>' +
       '</div>' +
     '</div>';
   }
