@@ -13319,6 +13319,32 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
 .calc-head .calc-head-tools{justify-content:flex-end;margin-left:auto}
 .calc-cal-inline{flex:0 0 auto;margin:0}
 
+/* ============================================================
+   R376
+   1) 乐读数学 / 计算小超市 两个分板块 —— 展示与交互同大阅读板块（顶部板块键互斥切换）
+   2) 我的书架「📊 数据统计」弹窗 —— 按书单分组展示全部书籍（只读）
+   ============================================================ */
+.leidu-board-bar{margin-top:16px}
+#leiduMathBoard,#leiduCalcBoard{margin-top:12px}
+#leiduMathBoard .leidu-switch{margin-top:0}
+#leiduMathBoard .leidu-pane{margin-top:10px}
+#leiduCalcBoard .leidu-pane{margin-top:0}
+#leiduCalcBoard .calc-board{margin-top:0}
+#modalR376BookStats .r376-bs-box{width:min(760px,94vw);max-width:min(760px,94vw);display:flex;flex-direction:column;max-height:88vh}
+#modalR376BookStats .r376-bs-body{padding:2px 4px 6px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.r376-bs-sum{padding:9px 12px;border-radius:12px;background:var(--tone-50);border:1px solid var(--tone-200);font-size:13.5px;color:var(--tone-800);font-weight:700}
+.r376-bs-sum b{color:var(--tone-900);font-size:15px}
+.r376-bs-empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:14px}
+.r376-bs-grp{border:1px solid var(--tone-200);border-radius:14px;overflow:hidden;background:#fff}
+.r376-bs-grp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:linear-gradient(135deg,var(--tone-50),var(--tone-100));border-bottom:1px solid var(--tone-200);font-size:14px;font-weight:800;color:var(--tone-900)}
+.r376-bs-cnt{font-size:12.5px;font-weight:700;color:var(--tone-700);white-space:nowrap}
+.r376-bs-list{list-style:none;margin:0;padding:6px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+.r376-bs-item{display:flex;align-items:baseline;gap:6px;min-width:0;padding:4px 6px;border-radius:8px;font-size:13.5px;color:var(--tone-800)}
+.r376-bs-item.is-read{color:var(--tone-600)}
+.r376-bs-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.r376-bs-a{flex:0 0 auto;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%}
+@media (max-width:900px){ .r376-bs-list{grid-template-columns:1fr} }
+
 </style>
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
@@ -14228,6 +14254,17 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
     </div>
   </div>
 
+  <!-- R376-书架1：我的书架「数据统计」—— 按书单分组展示全部书籍（只读，不改任何书籍数据） -->
+  <div class="modal-mask" id="modalR376BookStats" hidden>
+    <div class="modal-box r376-bs-box">
+      <div class="modal-head"><h3>📊 数据统计</h3><button class="modal-x" data-close>×</button></div>
+      <div class="modal-body r376-bs-body" id="r376BsBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="pbtn" data-close>关闭</button>
+      </div>
+    </div>
+  </div>
+
   <!-- R322-2：摘抄本新增入口 —— 先选类型，再进入与现有表单一致的新增页面 -->
   <div class="modal-mask" id="modalR322ExType" hidden>
     <div class="modal-box r322-ex-box">
@@ -14437,10 +14474,12 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
          题目固定全量展示(R93)。权限：仅【＋ 新增题型】全局常驻；其余新增/删除按键统一加 hidden-in-child（仅家长模式可见）。 -->
     <!-- R227：乐读数学页「计算小超市 / 乐读数学笔记」切换按键（位于板块和题型卡片上端）
          R234-3：进入乐读数学默认落在「计算小超市」 -->
-    <!-- R375-乐读1：左侧「乐读数学」板块（内含 乐读数学笔记 / 乐读练习题 两个次级板块），右侧「计算小超市」 -->
-    <div class="leidu-boards">
-      <section class="leidu-board leidu-board-math" id="leiduMathBoard">
-        <div class="leidu-board-head">🧮 乐读数学</div>
+    <!-- R376-乐读：展示方式与大阅读「书籍阅读/每日阅读」一致 —— 顶部两板块按钮互斥切换 -->
+    <div class="reading-bs-bar r375-board-bar leidu-board-bar" data-page-node-id="R376leiduBar">
+      <button class="rd-panel-btn" data-leidu-board="math" type="button">🧮 乐读数学</button>
+      <button class="rd-panel-btn is-active" data-leidu-board="calc" type="button">🛒 计算小超市</button>
+    </div>
+    <div class="r375-board" id="leiduMathBoard" data-leidu-board-panel="math" hidden>
         <div class="leidu-switch" data-leidu-switch>
           <button type="button" class="leidu-tab active" data-leidu-tab="note" aria-pressed="true">📒 乐读数学笔记</button>
           <button type="button" class="leidu-tab" data-leidu-tab="exercise" aria-pressed="false">✏️ 乐读练习题</button>
@@ -14488,10 +14527,9 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
     </div>
         </div><!-- /leiduNotePane -->
         <div class="leidu-pane" data-leidu-pane="exercise" id="leiduExercisePane" hidden></div>
-      </section>
-      <section class="leidu-board leidu-board-calc" id="leiduCalcBoard">
-        <div class="leidu-pane" data-leidu-pane="calc" id="leiduCalcPane"></div>
-      </section>
+    </div>
+    <div class="r375-board" id="leiduCalcBoard" data-leidu-board-panel="calc">
+      <div class="leidu-pane" data-leidu-pane="calc" id="leiduCalcPane"></div>
     </div>
     <!-- /R375-乐读1 -->
   </div></section>
@@ -14555,18 +14593,18 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
     <!-- R56-6：回退 R53-6 —— 收录书屋退回为独立页面（点按钮切换），主视图恢复「语文三栏 + 英语两栏」并列 -->
     <!-- R375-大阅读：四大板块 —— 书籍阅读 / 每日阅读 / 积累摘抄 / 收录书屋（前三块新建于收录书屋左侧） -->
     <div class="reading-bs-bar r375-board-bar" data-page-node-id="8oC8cVF52ObGALl22uflj2">
-      <button class="rd-panel-btn r375-board-btn" data-rd-board="books" type="button">📚 书籍阅读</button>
       <button class="rd-panel-btn r375-board-btn is-active" data-rd-board="daily" type="button">📖 每日阅读</button>
       <button class="rd-panel-btn r375-board-btn" data-rd-board="excerpt" type="button">✍️ 积累摘抄</button>
+      <button class="rd-panel-btn r375-board-btn" data-rd-board="books" type="button">📚 书籍阅读</button>
       <button class="rd-panel-btn r375-board-btn" data-rd-board="bs" id="bsMainToggle" data-page-node-id="ZFEhv0eT1vHraLOzEJQET1" type="button">🏠 收录书屋</button>
-      <span class="bs-main-hint" data-page-node-id="4kJiSyiT0q0MszABg2nIrq">书籍阅读 / 每日阅读 / 积累摘抄 / 收录书屋 · 点上方板块切换</span>
+      <span class="bs-main-hint" data-page-node-id="4kJiSyiT0q0MszABg2nIrq">每日阅读 / 积累摘抄 / 书籍阅读 / 收录书屋 · 点上方板块切换</span>
     </div>
 
     <!-- R375-大阅读1：书籍阅读板块（我的书架 / 书籍online） -->
     <div class="r375-board" id="rdBoardBooks" data-rd-board-panel="books" hidden>
       <div class="r375-subs">
-        <button type="button" class="r375-sub-tab is-active" data-rd-sub-books="shelf">📖 我的书架</button>
         <button type="button" class="r375-sub-tab" data-rd-sub-books="online">🌟 书籍online</button>
+        <button type="button" class="r375-sub-tab is-active" data-rd-sub-books="shelf">📖 我的书架</button>
       </div>
       <div class="r375-pane" id="rdPaneShelf" data-r375-bookpane="shelf">
         <div class="r375-host" id="r375ShelfHost"></div>
@@ -21779,6 +21817,35 @@ window.XS_A2_VOCAB = [
      读回来的仍是几个月前的空壳，iPad 上表现为「刷新后打卡全没了」。
      这里按提交序号判断：轻档序号严格更大 → 说明上一次主档写入失败而轻档写成功，
      就用轻档里那些「用户可修改字段」覆盖到赢家上，并让 load() 立即把主档修回最新。 */
+  /* R376-持久化：判定一份存档「内容有多完整」—— 用于在轻档兜底时挑 base。
+     旧实现把「序号赢家」当 base，但序号赢家可能是一份更旧 / 更瘦的备份，
+     轻档里不含的字段（xueersiContent / enKeyPoints / 被预算丢掉的字段）会被旧 base 拉回去，
+     这正是 iPad 上「刷新后某个板块的数据退回几个月前 / 变空」的最终根因。 */
+  const R376_RICH_KEYS = ['records','checkinLog','goRecords','readFlags','readLog','userReading',
+    'calcBook','calcDrill','calcDailyLog','calcWrongBook','calcBank','xueersiContent','enKeyPoints',
+    'xueersiWrongs','r319BookList','r326','mathProblems','mathNotes','mathGallery','customBaike',
+    'customList','plots','nwWrong','kewenLearned','music','schedule','memos'];
+  function _r376IsEmptyVal(v){
+    if(v === undefined || v === null) return true;
+    if(Array.isArray(v)) return v.length === 0;
+    if(typeof v === 'object') return Object.keys(v).length === 0;
+    return false;
+  }
+  function _r376Richness(raw){
+    try{
+      const o = JSON.parse(raw);
+      if(!o || typeof o !== 'object' || Array.isArray(o)) return 0;
+      let n = 0;
+      R376_RICH_KEYS.forEach(function(k){
+        const v = o[k];
+        if(v === undefined || v === null) return;
+        if(Array.isArray(v)) n += (v.length ? 1 : 0);
+        else if(typeof v === 'object') n += (Object.keys(v).length ? 1 : 0);
+      });
+      n += Math.min(20, Math.floor(raw.length / 50000));
+      return n;
+    }catch(e){ return 0; }
+  }
   function _r318LightMerge(picked){
     try{
       const lightRaw = _safeGet(KEY_LIGHT);
@@ -21788,25 +21855,31 @@ window.XS_A2_VOCAB = [
       const wh = _r318Head(picked && picked.raw);
       if(lh.seq <= wh.seq) return picked && picked.raw;   // 主档不落后 → 轻档没有新信息
       let base = null, light = null;
-      try{ base = JSON.parse(picked.raw || 'null'); }catch(e){ base = null; }
       try{ light = JSON.parse(lightRaw); }catch(e){ light = null; }
       if(!light || typeof light !== 'object') return picked && picked.raw;
+      /* R376：base 取「内容最完整」的一份，而不是序号赢家 */
+      const _cands = [];
+      const _pushC = function(raw){ if(_rawUsable(raw)) _cands.push(raw); };
+      try{ const _P = (typeof window !== 'undefined') ? window.R272P : null; if(_P && _P.recoveredRaw) _pushC(_P.recoveredRaw()); }catch(e){}
+      _pushC(_safeGet(KEY));
+      _pushC(_safeGet(KEY_BAK1));
+      _pushC(_safeGet(KEY_BAK2));
+      _pushC(picked && picked.raw);
+      if(_cands.length){
+        let _best = _cands[0], _bestScore = -1;
+        _cands.forEach(function(raw){
+          const sc = _r376Richness(raw);
+          if(sc > _bestScore){ _bestScore = sc; _best = raw; }
+        });
+        try{ base = JSON.parse(_best); }catch(e){ base = null; }
+      }
       if(!base || typeof base !== 'object') base = {};
       let n = 0;
       LIGHT_KEYS.forEach(function(k){
         if(light[k] === undefined) return;
-        /* R372：整份对象字段的「空值不覆盖非空」保护。
-           R369 后轻档被冻结，一旦旧轻档 seq 反超主档，空书单 / 空题库会整份抹掉用户数据。 */
-        if(k === 'r319BookList' || k === 'r314' || k === 'calcBank'){
-          const _lv = light[k], _bv = base[k];
-          const _lEmpty = !_lv || (Array.isArray(_lv) && !_lv.length)
-            || (k === 'r319BookList' && Array.isArray(_lv.books) && !_lv.books.length)
-            || (k === 'r314' && typeof _lv === 'object' && !Object.keys(_lv).length);
-          const _bFull = _bv && (Array.isArray(_bv) ? _bv.length > 0
-            : (k === 'r319BookList' && Array.isArray(_bv.books) ? _bv.books.length > 0
-            : (k === 'r314' && typeof _bv === 'object' ? Object.keys(_bv).length > 0 : true)));
-          if(_lEmpty && _bFull) return;
-        }
+        /* R372 / R376：空值绝不覆盖非空 —— 从 3 个字段推广到全部数组 / 对象字段。
+           旧轻档一次性把某个板块整份写成空，就会出现「打开就全没了」。 */
+        if(_r376IsEmptyVal(light[k]) && !_r376IsEmptyVal(base[k])) return;
         base[k] = light[k]; n++;
       });
       if(!n) return picked && picked.raw;
@@ -36928,10 +37001,40 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     }catch(e){ return null; }
   }
   // R234-3：乐读数学「计算小超市 / 乐读数学笔记」页签切换（进入页面恢复上次页签）
+  /* R376-乐读：乐读数学 / 计算小超市 两个分板块 —— 展示与交互同大阅读「每日阅读 / 积累摘抄」：
+     顶部板块键互斥切换，同时只展示一个板块。 */
+  let _leiduBoard = 'calc';
+  function r376ApplyLeiduView(){
+    const math = document.getElementById('leiduMathBoard');
+    const calc = document.getElementById('leiduCalcBoard');
+    if(math) math.hidden = (_leiduBoard !== 'math');
+    if(calc) calc.hidden = (_leiduBoard !== 'calc');
+    document.querySelectorAll('[data-leidu-board]').forEach(function(b){
+      b.classList.toggle('is-active', b.getAttribute('data-leidu-board') === _leiduBoard);
+    });
+  }
+  function r376ShowLeiduBoard(k){
+    if(k === 'calc'){
+      _leiduBoard = 'calc';
+      _uiMem('leiduTab', 'calc');
+    }else{
+      _leiduBoard = 'math';
+      const act = document.querySelector('[data-leidu-switch] [data-leidu-tab].active');
+      _uiMem('leiduTab', (act && act.getAttribute('data-leidu-tab')) || 'note');
+    }
+    _uiMem('leiduBoard', _leiduBoard);
+    r376ApplyLeiduView();
+  }
+  if(typeof window !== 'undefined'){
+    window.__r376LeiduBoard = function(k){ r376ShowLeiduBoard(k); };
+    window.__r376LeiduState = function(){ return { board:_leiduBoard }; };
+  }
   function setLeiduTab(which){
-    /* R375：计算小超市与乐读数学左右并列常驻；页签只切换左板块内的两个次级板块。 */
-    const w = which || 'calc';
+    /* R376：板块由顶部两键切换；页签只切换「乐读数学」板块内的两个次级板块。 */
+    const w = which || 'note';
     _uiMem('leiduTab', w);
+    if(w === 'calc'){ _leiduBoard = 'calc'; _uiMem('leiduBoard', 'calc'); }
+    else { _leiduBoard = 'math'; _uiMem('leiduBoard', 'math'); }
     const sub = (w === 'exercise') ? 'exercise' : 'note';
     const box = document.querySelector('[data-leidu-switch]');
     if(box){
@@ -36945,6 +37048,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     const exercise = document.getElementById('leiduExercisePane');
     if(note) note.hidden = (sub !== 'note');
     if(exercise) exercise.hidden = (sub !== 'exercise'); // R247-4：练习题模块
+    r376ApplyLeiduView();
   }
   let _curPageName = '';
   /* R301-3.1：板块次级页跳转 —— 「板块:子页」形式（math:calc / xueersi:checkin …）
@@ -37066,7 +37170,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     if(page==='newworld' || String(page).indexOf('newworld-')===0) renderNewWorldAll(page);
     // R234-3：从其他页面点进「乐读数学」→ 默认展示计算小超市（原页内切到笔记的停留态不重置）
     // R254-7：进入乐读数学时停在上次浏览的页签（计算小超市 / 乐读数学笔记 / 练习题）
-    if(page==='math'){ if(_fromPage !== 'math') setLeiduTab(_uiMem('leiduTab') || 'calc'); renderMath(); }
+    if(page==='math'){ if(_fromPage !== 'math') setLeiduTab(_uiMem('leiduTab') || 'calc'); renderMath(); try{ r376ApplyLeiduView(); }catch(e){} }
     if(page==='xueersi') renderXueersi();
     // R56-6：每次进入大阅读默认回到「今日阅读三栏」主视图（收录书屋需点按钮切换）
     if(page==='reading'){ _bsOpen = false; renderReading(); applyReadingJumpTab(); }
@@ -44337,6 +44441,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
           <div class="r339-bl-acts">
             <button type="button" class="pbtn" id="btnR342Track" title="查看图书阅读轨迹统计">📈 读书轨迹</button>
             <button type="button" class="pbtn" id="btnR339Edit">✏️ 编辑书单</button>
+            <button type="button" class="pbtn" id="btnR375BookStats" title="按书单分组查看全部书籍">📊 数据统计</button>
           </div>
         </div>
         <div class="r319-bl-head-ops" id="r339BookOps" hidden>
@@ -44347,6 +44452,47 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         <div class="r319-cat-grid" id="r339CatGrid"></div>
       </div>`;
   }
+  /* R376-书架1：我的书架「📊 数据统计」—— 弹窗按书单分组展示全部书籍（纯只读，不写任何书籍数据） */
+  function r376BookStatsHtml(){
+    const data = _r319Bl();
+    const cats = (data.cats || []).filter(function(c){ return !!c; });
+    const books = (data.books || []).filter(function(b){ return !!b; });
+    if(!books.length) return '<div class="r376-bs-empty">书架上还没有书籍，点「＋ 添加书籍」就可以开始啦～</div>';
+    const known = {};
+    cats.forEach(function(c){ if(c && c.id) known[c.id] = 1; });
+    const groups = cats.map(function(c){
+      return { key:c.id, name:c.name || '未命名书单',
+        items: books.filter(function(b){ return b.cat === c.id; }) };
+    });
+    const orphan = books.filter(function(b){ return !b.cat || !known[b.cat]; });
+    if(orphan.length) groups.push({ key:'__none', name:'未分组', items:orphan });
+    const total = books.length;
+    const readN = books.filter(function(b){ return b.read; }).length;
+    const used = groups.filter(function(g){ return g.items.length > 0; });
+    const head = '<div class="r376-bs-sum">共 <b>' + used.length + '</b> 个书单 · <b>' + total
+      + '</b> 本书 · 已读 <b>' + readN + '</b> 本</div>';
+    const body = used.map(function(g){
+      const done = g.items.filter(function(b){ return b.read; }).length;
+      const items = g.items.map(function(b){
+        return '<li class="r376-bs-item' + (b.read ? ' is-read' : '') + '">'
+          + '<span class="r376-bs-t">' + (b.read ? '✓ ' : '') + esc(b.title || '未命名') + '</span>'
+          + (b.author ? '<span class="r376-bs-a">' + esc(b.author) + '</span>' : '')
+          + '</li>';
+      }).join('');
+      return '<section class="r376-bs-grp">'
+        + '<div class="r376-bs-grp-head">📚 ' + esc(g.name)
+        + '<span class="r376-bs-cnt">' + g.items.length + ' 本' + (done ? ' · 已读 ' + done : '') + '</span></div>'
+        + '<ul class="r376-bs-list">' + items + '</ul></section>';
+    }).join('');
+    return head + body;
+  }
+  function r376OpenBookStats(){
+    const body = document.getElementById('r376BsBody');
+    if(!body) return;
+    body.innerHTML = r376BookStatsHtml();
+    showModal('#modalR376BookStats');
+  }
+  if(typeof window !== 'undefined'){ window.__r376BookStats = r376OpenBookStats; }
   function szSlot(key, label){
     /* R339-3.1：拓展素养「我的书单」板块 —— 全量复用我的书单数据与卡片 */
     if(key === 'wdsd') return r339BookListSlot();
@@ -46572,6 +46718,9 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       if(!b) return;
       if(b.id === 'btnR342BookIn') b.onclick = r342OpenBookCheckin; else r353BindTrackBtn();
     });
+    // R376-书架1：数据统计按键 —— 随书单重渲染补绑
+    const _bStats376 = document.getElementById('btnR375BookStats');
+    if(_bStats376) _bStats376.onclick = r376OpenBookStats;
     /* R334-3.4：书单弹窗内「书名 / 作者」检索 —— 输入即列候选，点候选打开书籍详情 */
     const blSearch = document.getElementById('r334BlSearch');
     const blSearchPop = document.getElementById('r334BlSearchPop');
@@ -62677,6 +62826,12 @@ function renderKMAdmin(){
       b.onclick = ()=> rdSwitchPanel(b.getAttribute('data-rd-tab'));
     });
     /* R375：大阅读板块 / 次级板块切换 —— 书籍阅读 / 每日阅读 / 积累摘抄 / 收录书屋 */
+    document.querySelectorAll('[data-leidu-board]').forEach(b=>{
+      if(b._r376LeiduBound) return;
+      b._r376LeiduBound = true;
+      b.onclick = ()=> r376ShowLeiduBoard(b.getAttribute('data-leidu-board'));
+    });
+    try{ r376ApplyLeiduView(); }catch(e){}
     document.querySelectorAll('[data-rd-board]').forEach(b=>{
       if(b._r375BoardBound) return;
       b._r375BoardBound = true;
