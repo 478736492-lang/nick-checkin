@@ -13419,6 +13419,35 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
   #modalR376BookStats .r376-bs-box{width:96vw}
 }
 
+/* ============================================================
+   R382：书单卡右上角「查看汇总」按键 + 单个书单全量书籍弹窗
+   弹窗内书籍行直接复用 .r319-book-row，与书单卡内排版一致；
+   全部书籍一页连续展示，弹窗主体纵向滚动，不分页、不截断。
+   ============================================================ */
+.r382-sum-btn{margin-left:auto;flex:0 0 auto;border:1px solid var(--tone-200);border-radius:8px;
+  background:var(--tone-050);color:var(--tone-700);font-size:11px;font-weight:800;
+  padding:2px 8px;line-height:1.5;white-space:nowrap;cursor:pointer;
+  font-family:inherit;transition:background .15s,border-color .15s}
+.r382-sum-btn:hover{background:var(--tone-100);border-color:var(--tone-400)}
+.r382-sum-btn:active{transform:scale(.97)}
+.r382-sum-btn:focus-visible{outline:2px solid var(--tone-500);outline-offset:2px}
+#modalR382CatSummary .r382-sum-box{width:min(920px,96vw);max-width:min(920px,96vw);
+  max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;padding:16px 18px}
+#modalR382CatSummary .r382-sum-body{flex:1 1 auto;min-height:0;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 4px 8px}
+#modalR382CatSummary .r382-sum-body::-webkit-scrollbar{width:8px}
+#modalR382CatSummary .r382-sum-body::-webkit-scrollbar-thumb{background:var(--tone-200);border-radius:8px}
+.r382-sum-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;
+  padding-bottom:8px;border-bottom:2px solid var(--tone-200);
+  font-size:13.5px;font-weight:900;color:var(--tone-900)}
+.r382-sum-head span+span{font-size:12px;font-weight:700;color:var(--tone-700)}
+.r382-sum-list{display:flex;flex-direction:column;gap:6px}
+.r382-sum-list .r319-book-row{padding:6px 9px}
+.r382-sum-empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:14px}
+@media (max-width:900px){
+  #modalR382CatSummary .r382-sum-box{width:96vw;max-width:96vw;max-height:92dvh}
+}
+
 </style>
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
@@ -14333,6 +14362,17 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
     <div class="modal-box r376-bs-box">
       <div class="modal-head"><h3>📚 书单与书籍</h3><button class="modal-x" data-close>×</button></div>
       <div class="modal-body r376-bs-body" id="r376BsBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="pbtn" data-close>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- R382-书架：书单卡右上角「查看汇总」—— 单个书单的全部书籍 / 作者一页展示（只读） -->
+  <div class="modal-mask" id="modalR382CatSummary" hidden>
+    <div class="modal-box r382-sum-box">
+      <div class="modal-head"><h3 id="r382SumTitle">📚 书单汇总</h3><button class="modal-x" data-close>×</button></div>
+      <div class="modal-body r382-sum-body" id="r382SumBody"></div>
       <div class="modal-foot">
         <button type="button" class="pbtn" data-close>关闭</button>
       </div>
@@ -44914,6 +44954,51 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     showModal('#modalR376BookStats');
   }
   if(typeof window !== 'undefined'){ window.__r376BookStats = r376OpenBookStats; }
+  /* R382-书架：书单卡右上角「查看汇总」—— 单个书单一页列出全部书籍与作者。
+     只读展示，不写任何书籍 / 打卡数据；书籍行模板与书单卡内的行完全一致。 */
+  const R382_BORROW_KEY = '__borrow__';
+  function r382CatSummaryData(cid){
+    const data = _r319Bl();
+    const all = (data.books || []).filter(function(b){ return !!b; });
+    if(cid === R382_BORROW_KEY){
+      return { name:'借阅书目', items:all.filter(function(b){ return !!b.borrow; }) };
+    }
+    const c = (data.cats || []).filter(function(x){ return x && x.id === cid; })[0];
+    if(!c) return { name:'未命名书单', items:[] };
+    return { name:c.name || '未命名书单', items:all.filter(function(b){ return b.cat === cid; }) };
+  }
+  function r382CatSummaryHtml(cid){
+    const o = r382CatSummaryData(cid);
+    const list = o.items.slice().sort(function(a, b){
+      const aa = Number(a.age != null ? a.age : 10), bb = Number(b.age != null ? b.age : 10);
+      if(aa !== bb) return aa - bb;
+      return String(a.title || '').localeCompare(String(b.title || ''), 'zh-CN');
+    });
+    if(!list.length) return '<div class="r382-sum-empty">这个书单还没有书籍。</div>';
+    return '<div class="r382-sum-head"><span>📚 ' + esc(o.name) + '</span>'
+      + '<span>' + list.length + ' 本 · 全部书籍一页展示</span></div>'
+      + '<div class="r382-sum-list">' + list.map(function(b, i){
+        return '<div class="r319-book-row' + (b.read ? ' is-read' : '') + '" data-r319-bid="' + esc(b.id) + '">'
+          + '<span class="r335-book-no">' + (i + 1) + '.</span>'
+          + '<span class="r319-book-title-wrap"><button type="button" class="r319-book-name" data-r319-act="detail" title="查看书本详情">《' + esc(b.title || '未命名') + '》</button>'
+          + (b.ageLabel ? '<span class="r319-book-age">' + esc(b.ageLabel) + '</span>' : '') + '</span>'
+          + '<span class="r319-book-author">' + (b.author ? esc(b.author) : '') + '</span>'
+          + '</div>';
+      }).join('') + '</div>';
+  }
+  function r382OpenCatSummary(cid){
+    const title = document.getElementById('r382SumTitle');
+    const body = document.getElementById('r382SumBody');
+    if(!title || !body) return;
+    const o = r382CatSummaryData(cid);
+    title.textContent = '📚 ' + (o.name || '书单') + ' · 全部书籍';
+    body.innerHTML = r382CatSummaryHtml(cid);
+    showModal('#modalR382CatSummary');
+  }
+  if(typeof window !== 'undefined'){
+    window.__r382OpenCatSummary = r382OpenCatSummary;
+    window.__r382CatSummaryHtml = r382CatSummaryHtml;
+  }
   function szSlot(key, label){
     /* R339-3.1：拓展素养「我的书单」板块 —— 全量复用我的书单数据与卡片 */
     if(key === 'wdsd') return r339BookListSlot();
@@ -46539,6 +46624,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     }).join('') || '<div class="r319-cat-empty">借阅书目还是空的 —— 在书籍详情里点「移入借阅书目」即可。</div>';
     const borrowCardHtml = '<div class="r319-cat-card r343-borrow-card r327-cat-c' + (cats.length % R327_CAT_COLORS) + '" data-r343-borrow-card>'
       + '<div class="r319-cat-head"><span class="r319-cat-name">📚 借阅书目</span>'
+      + '<button type="button" class="r382-sum-btn" data-r382-sum="__borrow__" title="查看借阅书目全部书籍">📋 查看汇总</button>'
       + '<button type="button" class="pbtn r343-borrow-finish" data-r343-borrow-finish title="移出书单内全部借阅书籍，打卡与阅读记录保留">✅ 本书单完成</button></div>'
       + '<div class="r319-book-list">' + borrowRows + '</div></div>';
     grid.innerHTML = borrowCardHtml + cats.map((c, ci)=>{
@@ -46583,6 +46669,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
           <div class="r319-cat-head">
             <span class="r319-cat-name">${esc(c.name)}</span>
             <span class="r319-cat-count">${list.length} 本</span>
+            <button type="button" class="r382-sum-btn" data-r382-sum="${esc(c.id)}" title="查看「${esc(c.name)}」全部书籍">📋 查看汇总</button>
             ${_r327BookEdit ? `<span class="r327-cat-ops">
               <button type="button" class="r319-row-btn" data-r319-catrename="${esc(c.id)}" title="重命名书单">✏️</button>
               <button type="button" class="r319-row-btn r319-del" data-r319-catdel="${esc(c.id)}" title="删除书单">🗑</button>
@@ -47190,11 +47277,31 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         if(!e.target.closest('.r334-bl-search')) closePop();
       });
     }
+    /* R382-汇总弹窗：点书名打开书籍详情（与书单卡一致）；详情弹窗置顶，关闭后汇总仍在 */
+    const r382Body = document.getElementById('r382SumBody');
+    if(r382Body && !r382Body._r382Bound){
+      r382Body._r382Bound = true;
+      r382Body.addEventListener('click', function(e){
+        const nameBtn = e.target.closest('[data-r319-act="detail"]');
+        if(!nameBtn) return;
+        const row = nameBtn.closest('[data-r319-bid]');
+        if(!row) return;
+        e.preventDefault(); e.stopPropagation();
+        r321OpenBookDetail(row.getAttribute('data-r319-bid'));
+      });
+    }
     // 弹窗 / 拓展素养新板块内书单卡与书籍行操作（事件委托；两个容器共用同一套逻辑）
     [document.getElementById('r339CatGrid'), document.getElementById('r319CatGrid')].forEach(function(grid){
       if(!grid || grid._r319Bound) return;
       grid._r319Bound = true;
       grid.addEventListener('click', e=>{
+        /* R382：书单卡右上角「查看汇总」—— 只读弹窗，不改任何书籍数据 */
+        const sumBtn = e.target.closest('[data-r382-sum]');
+        if(sumBtn){
+          e.preventDefault(); e.stopPropagation();
+          r382OpenCatSummary(sumBtn.getAttribute('data-r382-sum'));
+          return;
+        }
         const finishBtn = e.target.closest('[data-r343-borrow-finish]');
         if(finishBtn){ e.preventDefault(); e.stopPropagation(); r343FinishBorrow(); return; }
         const renameBtn = e.target.closest('[data-r319-catrename]');
