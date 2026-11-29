@@ -13315,8 +13315,7 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
 .r375-host{min-width:0}
 .r375-board .rd-panel{margin-top:0}
 .r375-board .r339-bl,.r375-board .ktxs-slot-wrap{background:transparent}
-/* R375：打卡日历并入「题库 / 已做本 / 错题本」工具组，靠右对齐 */
-.calc-head .calc-head-tools{justify-content:flex-end;margin-left:auto}
+/* R375：打卡日历并入「题库 / 已做本 / 错题本」工具组（R378 起改为靠左紧贴标题） */
 .calc-cal-inline{flex:0 0 auto;margin:0}
 
 /* ============================================================
@@ -13344,6 +13343,46 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
 .r376-bs-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .r376-bs-a{flex:0 0 auto;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%}
 @media (max-width:900px){ .r376-bs-list{grid-template-columns:1fr} }
+
+/* ============================================================
+   R378
+   1) 乐读数学 / 计算小超市：按键所在内容卡上移、周边留白收紧；工具键靠左
+   2) 书籍online 封面窗口：固定「高 4 : 宽 3」，尺寸随页面布局收敛
+   3) 我的书架统计胶囊 → 可点按键（点开「书单与书籍」页）
+   ============================================================ */
+/* 1-1 内容卡上移：标题卡与内容卡之间的空白收窄，内容卡内边距同步缩小 */
+.page.page-math > .page-title{margin-bottom:8px}
+.page.page-math > .page-content{margin-top:0;padding:10px 14px 12px}
+/* 1-2 板块键（乐读数学 / 计算小超市）所在栏贴顶，不再额外留 16px 上边距 */
+.leidu-board-bar{margin:0 0 8px;padding:6px 10px;gap:8px}
+.leidu-board-bar .rd-panel-btn{padding:6px 16px;font-size:14px}
+#leiduMathBoard,#leiduCalcBoard{margin-top:6px}
+#leiduMathBoard .leidu-pane{margin-top:6px}
+#leiduCalcBoard .leidu-pane{margin-top:0}
+#leiduCalcBoard .calc-board{margin-top:0;padding:12px 14px}
+#leiduCalcBoard .calc-board .yw-comp-head{margin-bottom:8px}
+/* 1-3 计算小超市标题右侧的「题库 / 已做本 / 错题本 / 打卡日历」改为靠左对齐 */
+.calc-head{gap:8px}
+.calc-head .calc-head-tools{justify-content:flex-start;margin-left:0}
+/* 1-4 计算小超市统计行与题目区之间的留白一并收紧 */
+#leiduCalcBoard .calc-stat-row{margin:2px 0 10px}
+
+/* 2 封面窗口：宽 3 · 高 4（竖版书封），宽度按页面收敛，信息栏保底可读 */
+.modal-book-cover{width:min(720px,92vw);max-width:min(720px,92vw)}
+.modal-book-cover .ktxs-cover-img{
+  width:clamp(200px,26vw,276px);height:auto;aspect-ratio:3/4;
+  min-height:0;max-height:none;
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  flex-direction:column;gap:6px;
+  box-shadow:0 10px 26px rgba(30,58,138,.18);
+}
+.modal-book-cover .ktxs-cover-info{min-width:240px}
+
+/* 3 书架统计胶囊改为按键：保留原胶囊外观 + 明确可点 */
+.r319-bl-stat-btn{margin-left:10px;border:1px solid var(--tone-200);background:var(--tone-050);cursor:pointer;font-family:inherit;line-height:1.2;transition:.15s}
+.r319-bl-stat-btn:hover{background:var(--tone-100);border-color:var(--tone-400);transform:translateY(-1px)}
+.r319-bl-stat-btn:active{transform:scale(.97)}
+.r319-bl-stat-btn:focus-visible{outline:2px solid var(--tone-500);outline-offset:2px}
 
 </style>
 </head>
@@ -14254,10 +14293,10 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
     </div>
   </div>
 
-  <!-- R376-书架1：我的书架「数据统计」—— 按书单分组展示全部书籍（只读，不改任何书籍数据） -->
+  <!-- R378-书架：原「📊 数据统计」弹窗改为「书单与书籍」页 —— 按书单分组展示全部书籍（只读，不改任何书籍数据） -->
   <div class="modal-mask" id="modalR376BookStats" hidden>
     <div class="modal-box r376-bs-box">
-      <div class="modal-head"><h3>📊 数据统计</h3><button class="modal-x" data-close>×</button></div>
+      <div class="modal-head"><h3>📚 书单与书籍</h3><button class="modal-x" data-close>×</button></div>
       <div class="modal-body r376-bs-body" id="r376BsBody"></div>
       <div class="modal-foot">
         <button type="button" class="pbtn" data-close>关闭</button>
@@ -14597,7 +14636,6 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
       <button class="rd-panel-btn r375-board-btn" data-rd-board="excerpt" type="button">✍️ 积累摘抄</button>
       <button class="rd-panel-btn r375-board-btn" data-rd-board="books" type="button">📚 书籍阅读</button>
       <button class="rd-panel-btn r375-board-btn" data-rd-board="bs" id="bsMainToggle" data-page-node-id="ZFEhv0eT1vHraLOzEJQET1" type="button">🏠 收录书屋</button>
-      <span class="bs-main-hint" data-page-node-id="4kJiSyiT0q0MszABg2nIrq">每日阅读 / 积累摘抄 / 书籍阅读 / 收录书屋 · 点上方板块切换</span>
     </div>
 
     <!-- R375-大阅读1：书籍阅读板块（我的书架 / 书籍online） -->
@@ -20356,6 +20394,9 @@ window.XS_A2_VOCAB = [
   var _openRetry = 0;
   var _degraded = false, _persisted = false, _migrated = false;
   var _primaryRaw = null, _primaryTs = 0;
+  /* R378：hydration 完成前不落主表。此标记只在 _hydrate() 真正 resolve 后置位；
+     启动屏障 1.6s 超时放行 UI 时它仍为 false —— 只有「读到真实主档」才算完成。 */
+  var _hydrated = false, _heldWrite = null;
   var _recoveredFrom = '';
   var _lastWrite = null;
   var _ready = false, _queue = [];
@@ -20599,9 +20640,26 @@ window.XS_A2_VOCAB = [
     var f = _idbFactory();
     if(!f){ _available = false; _degraded = true; return Promise.resolve(null); }
     _opening = new Promise(function(resolve){
+      /* R378：open 的 onsuccess/onerror/onblocked 在个别 Safari 版本上可能一次都不触发，
+         启动屏障随之永远等不到 hydration —— 写入会被永久暂缓。
+         这里加 4 秒看门狗：超时按「主库不可用」降级放行，写入走降级链路。 */
+      var _settled = false;
+      var _watch = setTimeout(function(){
+        if(_settled) return;
+        _settled = true; _opening = null;
+        _available = false; _degraded = true;
+        log('open-timeout', { ms:4000 });
+        resolve(null);
+      }, 4000);
+      function _done(db){
+        if(_settled){ _opening = null; return; }
+        _settled = true;
+        try{ clearTimeout(_watch); }catch(e){}
+        resolve(db);
+      }
       var req;
       try{ req = f.open(DB_NAME, DB_VER); }
-      catch(e){ _available = false; _degraded = true; _opening = null; resolve(null); return; }
+      catch(e){ _available = false; _degraded = true; _opening = null; _done(null); return; }
       req.onupgradeneeded = function(){
         try{
           var db = req.result;
@@ -20621,7 +20679,7 @@ window.XS_A2_VOCAB = [
         if(_db){
           try{ _db.onversionchange = function(){ try{ _db.close(); }catch(e){} _db = null; }; }catch(e){}
         }
-        resolve(_db);
+        _done(_db);
       };
       /* R274-1.1：启动瞬间旧标签页 / 旧 SW 可能还没释放连接，onblocked / onerror
          往往是「暂时性」的。直接判定不可用会让整页退化到 localStorage 镜像，
@@ -20630,10 +20688,10 @@ window.XS_A2_VOCAB = [
         _opening = null;
         if(_openRetry < 1){
           _openRetry++;
-          try{ setTimeout(function(){ resolve(_open()); }, 300); }catch(e){ resolve(null); }
+          try{ setTimeout(function(){ Promise.resolve(_open()).then(_done, function(){ _done(null); }); }, 300); }catch(e){ _done(null); }
           return;
         }
-        _available = false; _degraded = true; resolve(null);
+        _available = false; _degraded = true; _done(null);
       }
       req.onerror = function(){ _failOpen(); };
       req.onblocked = function(){ _failOpen(); };
@@ -20829,6 +20887,14 @@ window.XS_A2_VOCAB = [
   function write(raw, ts, opt){
     opt = opt || {};
     if(!raw || typeof raw !== 'string') return Promise.resolve({ ok:false, code:'empty' });
+    /* R378：hydration 完成前一律不落主表 —— 此刻 Store 可能只读到桥梁占位，
+       写进去就是空壳覆盖真实数据（刷新 / 版本更新后「全部清零」的根因之一）。
+       只保留最新一份，hydration 结束后按提交序号裁决是否补写。 */
+    if(!_hydrated && !_degraded){
+      _heldWrite = { raw:raw, ts:ts || _now(), opt:opt };
+      log('held', { bytes:raw.length, reason:opt.reason || 'save' });
+      return Promise.resolve({ ok:true, code:'held', seq:0 });
+    }
     /* 同步更新内存真相：上层 S.load() 立刻能读到，界面表现不变 */
     _primaryRaw = raw;
     _primaryTs = ts || _now();
@@ -21256,6 +21322,28 @@ window.XS_A2_VOCAB = [
     var p = Promise.resolve()
       .then(function(){ return _requestPersist(); })
       .then(function(){ return _hydrate(); })
+      .then(function(){
+        _hydrated = true;
+        try{ _flushHeldWrite(); }catch(e){}
+        /* R378：启动时只读到桥梁占位（Store 报告无基线）→ 主档此刻已恢复，
+           重载一次让 Store 用真实数据重建界面。sessionStorage 一次性闸防循环。 */
+        try{
+          var _ST = W.Store;
+          if(_ST && typeof _ST.noBase === 'function' && _ST.noBase() && !W.__r378NoReload
+             && !/jsdom/i.test(String((W.navigator && W.navigator.userAgent) || ''))){
+            var _k = '__r378HydrateReload', _done = false;
+            try{ _done = W.sessionStorage.getItem(_k) === '1'; }catch(e){}
+            if(!_done){
+              try{ W.sessionStorage.setItem(_k, '1'); }catch(e){}
+              try{ if(_ST.r272Invalidate) _ST.r272Invalidate(); }catch(e){}
+              log('reload-after-hydrate', {});
+              try{ W.location.reload(); }catch(e){}
+            }
+          } else {
+            try{ W.sessionStorage.removeItem('__r378HydrateReload'); }catch(e){}
+          }
+        }catch(e){}
+      })
       .then(function(){ return postUpdateVerify(_primaryRaw); })
       .then(function(v){
         if(v && v.rolledBack && v.raw){
@@ -21271,10 +21359,22 @@ window.XS_A2_VOCAB = [
         return true;
       }).catch(function(e){
         log('boot-fatal', { error:String((e && e.message) || e) });
+        _degraded = true;
         clearTimeout(_bootTimer); _bootTimer = null; _finish();
+        try{ _flushHeldWrite(); }catch(_e){}
         return false;
       });
     return p;
+  }
+  /* R378：hydration 完成后补写「被暂缓」的那一份。
+     裁决只用提交序号：暂存档序号不高于已恢复主档 → 说明它是用旧基线算出来的，丢弃。 */
+  function _flushHeldWrite(){
+    var h = _heldWrite; _heldWrite = null;
+    if(!h || !h.raw) return;
+    var hs = _seqOf(h.raw), ps = _seqOf(_primaryRaw || '');
+    if(_primaryRaw && hs <= ps){ log('held-drop', { heldSeq:hs, mainSeq:ps }); return; }
+    log('held-flush', { bytes:h.raw.length, seq:hs });
+    try{ write(h.raw, h.ts, h.opt || {}); }catch(e){}
   }
   function _finish(){
     if(_ready) return;
@@ -21423,6 +21523,10 @@ window.XS_A2_VOCAB = [
   // 刷新 / 点击版本更新后 load() 会先叠加补丁，再尝试写回主档，避免用户修改全部丢失。
   const KEY_PENDING = KEY + '_pending';
   const PENDING_BUDGET = 400 * 1024;
+  /* R378：没有可用基线时的「待并档」。IDB 主库 hydration 未完成 / 只读到 R369 桥梁占位时，
+     任何写主库的动作都会把空壳盖到真实数据上。此时只写这份暂存，等真实主档回来后
+     按「base 为空才补」的规则并回去。 */
+  const KEY_NOBASE = KEY + '_nobase_hold';
   /* R266：重要数据小账本 —— 最后一个「一定写得进去」的落点。
      iPad 配额满到连 200KB 补丁都写不下时，打卡记录就彻底没有落点；
      这里只装体积小、最不可再生的业务字段（≈100~300KB），几乎必定成功。 */
@@ -21891,6 +21995,39 @@ window.XS_A2_VOCAB = [
     }catch(e){ return picked && picked.raw; }
   }
 
+  /* R378：把「无基线期间」暂存的改动并回真实主档。
+     场景：刷新 / 版本更新时 IDB 主库还没 hydration 完，store 只读到 R369 桥梁占位，
+     此时用户仍可能操作（打卡、改书单）。这些改动先落 KEY_NOBASE，
+     等真实主档回来再合并。合并规则只有一条：**base 为空才补**，绝不用暂存覆盖主档已有值。 */
+  function _r378MergeHold(st){
+    const rawHold = _safeGet(KEY_NOBASE);
+    if(!rawHold || !st || typeof st !== 'object') return 0;
+    let hold = null;
+    try{ hold = JSON.parse(rawHold); }catch(e){ return 0; }
+    if(!hold || typeof hold !== 'object' || Array.isArray(hold) || hold.__r369Bridge) return 0;
+    let n = 0;
+    LIGHT_KEYS.forEach(function(k){
+      if(k === '__seq' || k === '__commitAt' || k === '__tomb' || k === '__schema') return;
+      if(hold[k] === undefined) return;
+      if(_r376IsEmptyVal(hold[k])) return;
+      if(_r376IsEmptyVal(st[k])){ st[k] = hold[k]; n++; return; }
+      /* 两边都是普通对象时按二级键逐项补空 —— 例如 userReading 有 5 个子数组，
+         整体永远「非空」，只有逐键判断才能把无基线期间新写的子项补回来。 */
+      const bv = st[k], hv = hold[k];
+      if(bv && hv && typeof bv === 'object' && typeof hv === 'object'
+         && !Array.isArray(bv) && !Array.isArray(hv)){
+        Object.keys(hv).forEach(function(k2){
+          if(_r376IsEmptyVal(hv[k2])) return;
+          if(_r376IsEmptyVal(bv[k2])){ bv[k2] = hv[k2]; n++; }
+        });
+      }
+    });
+    if(n){
+      try{ console.warn('[Store] R378 无基线期间暂存的改动已并回（' + n + ' 项）'); }catch(e){}
+      try{ localStorage.removeItem(KEY_NOBASE); }catch(e){}
+    }
+    return n;
+  }
   const LIGHT_KEYS = ['profile','settings','tasks','taskGroups','taskJump','rewardRules','weekPlan',
     'calcSettings','records','checkinLog','goRecords','archive','r256','readFlags','readLog',
     'kewenLearned','calcBook','calcDoneKeys','calcDailyLog','calcDrill','calcWrongBook','calcStreak',
@@ -23494,6 +23631,10 @@ window.XS_A2_VOCAB = [
   ]);
   let _clearAll = false;        // 用户主动清空：本次 save 不做回填
   let _persistedShape = null;   // 上一次成功落库时各保护字段的「大小」
+  /* R378：本次页面生命周期内「是否拿到了可用基线」。
+     桥梁占位（__r369Bridge）/ 结构不完整 / IDB 尚未 hydration 完成时为 false，
+     此时 save() 一律不写主档与备份，只写 KEY_NOBASE，避免空壳覆盖真实数据。 */
+  let _r378NoBase = false;
   function allowUserClear(){ _clearAll = true; return true; }
   /* R300：一次性放行「合法删到空」的字段。
      写盘闸原本把「字段由非空变空」一律当作数据被清空并回填；
@@ -23622,7 +23763,7 @@ window.XS_A2_VOCAB = [
     const done = _restoreFromBackup(st, bad);
     if(done.length){
       // 迁移造成的清零：把救回的数据立即落库，避免下次又读到坏值
-      try{ const raw = JSON.stringify(_r328DiskView(st)); if(_safeSet(KEY, raw)){ _rotateBackup(raw, true); _loadCachePut(st, raw); } }catch(e){}
+      try{ if(!_r378NoBase){ const raw = JSON.stringify(_r328DiskView(st)); if(_safeSet(KEY, raw)){ _rotateBackup(raw, true); _loadCachePut(st, raw); } } }catch(e){}
     }
     return done;
   }
@@ -23694,6 +23835,7 @@ window.XS_A2_VOCAB = [
   function load(){
     if(_staging && _staged) return _staged; // R131-2：暂存态下直接返回草稿供 UI 使用（R263-3.1 起草稿同时已即时落库）
     let st; let raw = null;
+    let _r378Placeholder = false;   // R378：读到的是桥梁占位/结构不完整档
     // R254-1：主存档损坏 / 截断时回退备份，避免版本更新或异常写入后「数据全没了」
     const _rd = _readMainRaw();
     raw = _rd.raw;
@@ -23710,6 +23852,19 @@ window.XS_A2_VOCAB = [
     }
     // R244-6：解析出来不是对象（如 "123" / "[]"）同样视为损坏，否则后续字段赋值会
     //         静默失败并让整站读到一个非对象 state，表现为「各板块数据清零 + 打卡全失效」。
+    /* R378-持久化根因：R369 起 localStorage 主键只放 <50KB 的桥梁占位
+       （__r369Bridge + 最近 180 条打卡摘要），真正的 state 在 IndexedDB。
+       若在 IDB hydration 完成前走到这里，旧代码把这个占位对象当成完整 state，
+       随后迁移里的 save(st) 会把「只有几个字段的空壳」写回主库 ——
+       刷新 / 版本更新后所有业务数据归零。这里显式识别占位与「结构不完整」的档：
+       它们只能当兜底线索，绝不能当基线。 */
+    if(st && typeof st === 'object' && !Array.isArray(st)){
+      const _structural = !!(st.archive || st.records || st.tasks || st.readFlags);
+      if(st.__r369Bridge || !_structural){
+        _r378Placeholder = true;
+        st = null;
+      }
+    }
     if(!st || typeof st !== 'object' || Array.isArray(st)){
       st = {
         profile:{nickname:'Nick',grade:'三年级',mode:'child'},
@@ -23750,8 +23905,12 @@ window.XS_A2_VOCAB = [
       /* R270-7.1：首启没有任何用户数据，此时若顺手写一份 bak1（= 默认空档），
          一旦主存档日后损坏，「修复损坏数据」会优先回退到这份空备份 ——
          真实打卡记录反而被清空。故首次落库只写主档，等第一次真实保存再建备份。 */
+      /* R378：占位档（raw 非空）不会走到这里；结构不完整且主键为空时照旧首启落库。 */
       try{ if(!raw) save(st, { noBackup:true }); }catch(e){}
     }
+    _r378NoBase = !!_r378Placeholder;
+    /* R378：真实主档已就位 → 把「无基线期间」暂存的改动按「base 为空才补」并回来 */
+    if(!_r378NoBase){ try{ _r378MergeHold(st); }catch(e){} }
     // R258-1.1：主档写不进时设置单独存的快照，这里叠加回来（只在主档本身可读时合并，避免半份状态）
     st = _snapshotApply(st);
     // R261-5.1：主档写不进时留下的差异补丁在这里叠加并尝试写回主档（刷新 / 版本更新后不丢修改）
@@ -25337,7 +25496,7 @@ window.XS_A2_VOCAB = [
       st._r296WrongCleared = 1;
       st._r296WrongClearedAt = Date.now();
       st._r296WrongClearedN = _wbN;
-      try{ const _rawWb = JSON.stringify(_r328DiskView(st)); if(_safeSet(KEY, _rawWb)){ _loadCachePut(st, _rawWb); } }catch(e){}
+      try{ if(!_r378NoBase){ const _rawWb = JSON.stringify(_r328DiskView(st)); if(_safeSet(KEY, _rawWb)){ _loadCachePut(st, _rawWb); } } }catch(e){}
     }
     /* R298-3.1：计算小超市「重新统计」—— 一次性把已做本题目放回题库，并清空
        连续打卡 / 已做本 / 错题本 / 打卡日历（含当日批改快照与 calcDaily 打卡标记）。
@@ -25369,7 +25528,7 @@ window.XS_A2_VOCAB = [
       st._r298CalcReset = 1;
       st._r298CalcResetAt = Date.now();
       st._r298CalcBackCount = Array.isArray(st.calcBank) ? st.calcBank.length : 0;
-      try{ const _rawC = JSON.stringify(_r328DiskView(st)); if(_safeSet(KEY, _rawC)){ _loadCachePut(st, _rawC); } }catch(e){}
+      try{ if(!_r378NoBase){ const _rawC = JSON.stringify(_r328DiskView(st)); if(_safeSet(KEY, _rawC)){ _loadCachePut(st, _rawC); } } }catch(e){}
     }
     /* R299-3：首页「阅读」必做卡内移除「英语阅读 / 语文阅读」两项（R131 引入的默认任务）。
        ⚠️ 数据边界：只删「任务定义」（tasks 里 subject=阅读 且 名称恰为这两条 且 type=必做任务），
@@ -25387,7 +25546,7 @@ window.XS_A2_VOCAB = [
       st._r299ReadTaskAt = Date.now();
       st._r299ReadTaskN = _beforeReadTasks - st.tasks.length;
       st._r299ReadTaskKept = (st.records||[]).length;
-      try{ const _rawR = JSON.stringify(_r328DiskView(st)); if(_safeSet(KEY, _rawR)){ _loadCachePut(st, _rawR); } }catch(e){}
+      try{ if(!_r378NoBase){ const _rawR = JSON.stringify(_r328DiskView(st)); if(_safeSet(KEY, _rawR)){ _loadCachePut(st, _rawR); } } }catch(e){}
     }
     _persistedShape = _guardCapture(st);
     try{ _r318PrevStars = _r256StarsOf(st); }catch(e){}
@@ -25426,7 +25585,7 @@ window.XS_A2_VOCAB = [
       try{
         const raw2 = JSON.stringify(_r328DiskView(st));
         if(_r369IdbLive()){ _safeSet(KEY, _r369BridgeRaw(st, raw2, Date.now())); }
-        else if(_safeSet(KEY, raw2)){ _rotateBackup(raw2, true); _loadCachePut(st, raw2); }
+        else if(!_r378NoBase && _safeSet(KEY, raw2)){ _rotateBackup(raw2, true); _loadCachePut(st, raw2); }
       }catch(e){}
     }
     // R256-1.4：记下「当前已落库的成长星数」，作为下一次变更记账的基线
@@ -26295,7 +26454,7 @@ window.XS_A2_VOCAB = [
        （写盘闸 → 配额回收 → 回读校验 → 失败留差异补丁 → 双代备份），
        任何时刻刷新 / 重载都不丢；写不进时由 R261 的 _pending 补丁兜底。 */
     if(_staging){ _staged = st; st = _settingsRollback(st); }
-    st = _guardBeforeSave(st);                 // R259/R318：写盘闸 —— 只有整体清空才回填
+    st = _guardBeforeSave(st);
     /* R374：整份备份导入 / 直接改主档导致书本数变多时，快照同步跟上；
        变少不在这里改（那是显式删除，由 _r319WriteBookList 同步快照）。 */
     try{ _r374BookSnapMaybeGrow(st); }catch(e){}
@@ -26322,6 +26481,18 @@ window.XS_A2_VOCAB = [
       _loadCachePut(st);   // 磁盘未变：缓存以磁盘原串为准，下次 load() 可直接命中
       return true;
     }
+    /* R378-持久化：还没有可用基线时（只读到桥梁占位 / IDB 尚未 hydration 完成），
+       绝不写主档 / 备份 / 主库 —— 空壳一旦落库，用户全部业务数据就被清空。
+       本次变化只暂存在 KEY_NOBASE，真实主档回来后由 _r378MergeHold() 并回。 */
+    if(_r378NoBase){
+      try{
+        const _hold = JSON.stringify(_r328DiskView(st));
+        if(_hold && _safeSet(KEY_NOBASE, _hold)) _saveError = '';
+      }catch(e){ _saveError = 'serialize'; }
+      try{ _loadCacheOK = false; _loadCacheRaw = null; _loadCacheSt = null; }catch(e){}
+      return true;
+    }
+    // R259/R318：写盘闸 —— 只有整体清空才回填
     /* R368：先写打卡侧车再写主档 —— 主档因图片占用写不进时，这一份极小副本仍能落地。
        侧车失败不影响主档流程；主档成功也不清侧车（它只在 load 里按 __seq 让位）。 */
     try{ _r368CkWrite(st); }catch(e){}
@@ -35777,6 +35948,8 @@ be 动词：am / is → was；are → were
     r272Info, r272Estimate, r272Snapshot, r272ListSnapshots, r272Restore, r272SelfCheck,
     r272Logs, r272Export, r272BeforeImport, r272Rollback, r272PersistWait, r272Repair,
     r272Invalidate, hasUnsavedSettings,
+    /* R378：本次页面生命周期是否「只读到桥梁占位 / 结构不完整档」而没有可用基线 */
+    noBase: function(){ return !!_r378NoBase; },
     KEY, KEY_BAK1, KEY_BAK2, KEY_META, KEY_SNAPSHOT, KEY_PRE_UPDATE, KEY_JOURNAL, KEY_REMIND, SCHEMA_VERSION,
     /* R318：持久化内核诊断 —— 提交序号 / 轻档 / 元素墓碑 / 写入去重状态 */
     KEY_LIGHT, r318Info, r318TombCount, allowShrinkOnce, kvSet, kvGet, kvJson,
@@ -44437,11 +44610,10 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     return `
       <div class="r339-bl" data-r339-bl>
         <div class="r339-bl-head">
-          <div class="yw-comp-head">📖 我的书架<span class="r319-bl-stat" id="r339BlStat"></span></div>
+          <div class="yw-comp-head">📖 我的书架<button type="button" class="r319-bl-stat r319-bl-stat-btn" id="r339BlStat" title="点开查看全部书单与书籍" aria-haspopup="dialog"></button></div>
           <div class="r339-bl-acts">
             <button type="button" class="pbtn" id="btnR342Track" title="查看图书阅读轨迹统计">📈 读书轨迹</button>
             <button type="button" class="pbtn" id="btnR339Edit">✏️ 编辑书单</button>
-            <button type="button" class="pbtn" id="btnR375BookStats" title="按书单分组查看全部书籍">📊 数据统计</button>
           </div>
         </div>
         <div class="r319-bl-head-ops" id="r339BookOps" hidden>
@@ -44452,7 +44624,9 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         <div class="r319-cat-grid" id="r339CatGrid"></div>
       </div>`;
   }
-  /* R376-书架1：我的书架「📊 数据统计」—— 弹窗按书单分组展示全部书籍（纯只读，不写任何书籍数据） */
+  /* R378-书架：由「13 个书单 · 527 本书 · 已读 0」这个统计胶囊点开，
+     按书单分组列出全部书籍（纯只读，不写任何书籍数据）。
+     顶部不再重复统计行 —— 数量已经显示在书架上那个按键里。 */
   function r376BookStatsHtml(){
     const data = _r319Bl();
     const cats = (data.cats || []).filter(function(c){ return !!c; });
@@ -44466,11 +44640,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     });
     const orphan = books.filter(function(b){ return !b.cat || !known[b.cat]; });
     if(orphan.length) groups.push({ key:'__none', name:'未分组', items:orphan });
-    const total = books.length;
-    const readN = books.filter(function(b){ return b.read; }).length;
     const used = groups.filter(function(g){ return g.items.length > 0; });
-    const head = '<div class="r376-bs-sum">共 <b>' + used.length + '</b> 个书单 · <b>' + total
-      + '</b> 本书 · 已读 <b>' + readN + '</b> 本</div>';
     const body = used.map(function(g){
       const done = g.items.filter(function(b){ return b.read; }).length;
       const items = g.items.map(function(b){
@@ -44484,7 +44654,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         + '<span class="r376-bs-cnt">' + g.items.length + ' 本' + (done ? ' · 已读 ' + done : '') + '</span></div>'
         + '<ul class="r376-bs-list">' + items + '</ul></section>';
     }).join('');
-    return head + body;
+    return body;
   }
   function r376OpenBookStats(){
     const body = document.getElementById('r376BsBody');
@@ -45498,18 +45668,17 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       const url = ktxsCoverUrlFor(book);
       if(url){
         imgEl.style.backgroundImage = "url('" + url + "')"; imgEl.classList.add('has-img'); imgEl.innerHTML = '';
-        // R182-2 / R183-2：按封面图真实比例放大弹窗，完整展示不滚动
-        // R270-3.1：不再让封面图撑宽整个弹窗（旧逻辑会把右栏文字压成一条缝）；
-        //           弹窗统一宽 min(1000px,94vw)，封面框固定宽度、contain 完整显示，右栏自适应
-        const _cim = new Image();
-        _cim.onload = ()=>{
-          const w = _cim.naturalWidth || _cim.width, h = _cim.naturalHeight || _cim.height;
-          if(w && h){ imgEl.style.aspectRatio = w + '/' + h; imgEl.style.maxHeight = '56dvh'; if(coverBox) coverBox.style.width = 'min(1000px,94vw)'; }
-        };
-        _cim.src = url;
+        /* R378-书籍online：封面窗口统一「高 4 : 宽 3」，不再按原图比例撑开 ——
+           书本封面固定竖版版式，弹窗宽度随页面布局收敛（见 styles.css R378 段）。 */
+        imgEl.style.aspectRatio = '3 / 4';
+        imgEl.style.maxHeight = '';
+        if(coverBox) coverBox.style.width = '';
       } else {
-        imgEl.style.backgroundImage = ''; imgEl.classList.remove('has-img'); imgEl.innerHTML = '';
-        imgEl.style.aspectRatio = ''; imgEl.style.maxHeight=''; if(coverBox) coverBox.style.width = '';
+        imgEl.style.backgroundImage = ''; imgEl.classList.remove('has-img');
+        imgEl.style.aspectRatio = '3 / 4'; imgEl.style.maxHeight=''; if(coverBox) coverBox.style.width = '';
+        /* R378：没有封面图时，在 3:4 竖版框内用书名 / 分类占位，避免弹出一个空白框 */
+        imgEl.innerHTML = '<div class="ktxs-cover-ph">《' + esc(title) + '》</div>'
+          + (book.cat ? '<div class="ktxs-cover-meta">' + esc(book.cat) + '</div>' : '');
       }
     }
     // R183-2：放大弹窗右侧信息栏（作者 / 分类 / 简介）完整展示，避免滚动
@@ -46089,6 +46258,10 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       const readN = books.filter(b=>b.read).length;
       /* R327-4.5：统计挪到「我的书单」标题右侧，文案「分类」改为「书单」 */
       stat.textContent = cats.length + ' 个书单 · ' + books.length + ' 本书 · 已读 ' + readN;
+      /* R378-书架：这行统计改为可点按键 —— 点开按书单分组列出全部书籍 */
+      if(stat.id === 'r339BlStat'){
+        stat.onclick = function(){ try{ r376OpenBookStats(); }catch(e){} };
+      }
     }
     /* R327-4.4：添加入口只在编辑书单态出现 */
     const ops = scope.querySelector('#r339BookOps') || document.getElementById('r327BookOps');
@@ -46718,9 +46891,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       if(!b) return;
       if(b.id === 'btnR342BookIn') b.onclick = r342OpenBookCheckin; else r353BindTrackBtn();
     });
-    // R376-书架1：数据统计按键 —— 随书单重渲染补绑
-    const _bStats376 = document.getElementById('btnR375BookStats');
-    if(_bStats376) _bStats376.onclick = r376OpenBookStats;
+    // R378-书架：原「📊 数据统计」按键已并入标题右侧的统计胶囊（见 r319PaintBookList）
     /* R334-3.4：书单弹窗内「书名 / 作者」检索 —— 输入即列候选，点候选打开书籍详情 */
     const blSearch = document.getElementById('r334BlSearch');
     const blSearchPop = document.getElementById('r334BlSearchPop');
