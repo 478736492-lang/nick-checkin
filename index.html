@@ -21688,6 +21688,18 @@ window.XS_A2_VOCAB = [
       let n = 0;
       LIGHT_KEYS.forEach(function(k){
         if(light[k] === undefined) return;
+        /* R372：整份对象字段的「空值不覆盖非空」保护。
+           R369 后轻档被冻结，一旦旧轻档 seq 反超主档，空书单 / 空题库会整份抹掉用户数据。 */
+        if(k === 'r319BookList' || k === 'r314' || k === 'calcBank'){
+          const _lv = light[k], _bv = base[k];
+          const _lEmpty = !_lv || (Array.isArray(_lv) && !_lv.length)
+            || (k === 'r319BookList' && Array.isArray(_lv.books) && !_lv.books.length)
+            || (k === 'r314' && typeof _lv === 'object' && !Object.keys(_lv).length);
+          const _bFull = _bv && (Array.isArray(_bv) ? _bv.length > 0
+            : (k === 'r319BookList' && Array.isArray(_bv.books) ? _bv.books.length > 0
+            : (k === 'r314' && typeof _bv === 'object' ? Object.keys(_bv).length > 0 : true)));
+          if(_lEmpty && _bFull) return;
+        }
         base[k] = light[k]; n++;
       });
       if(!n) return picked && picked.raw;
@@ -23160,7 +23172,9 @@ window.XS_A2_VOCAB = [
     // R300-2：阅读面板「当日全部完成」奖励记录（按天只增，属打卡记录类）
     'readingPanelDone',
     'xueersiChecked','xueersiCheckin','baikeViewed','baikeFlags','baikeCounts','lastBaikeDate',
-    'plots','inventory','gifts','shop','km'
+    'plots','inventory','gifts','shop','km',
+    // R372：书单与成长中心容器纳入保护副本（此前缺失导致丢失后无副本可回捞）
+    'r319BookList','r314'
   ];
   /* 只做「原先有 → 现在空」拦截的字段：这些都属于只增不减的记录，
      正常业务里不存在「整份变成空」的合法路径；用户主动清空会先 allowUserClear() 放行。 */
@@ -23685,6 +23699,94 @@ window.XS_A2_VOCAB = [
     if(migrateCalcBank(st)) save(st);
     // R243-1：题库题目/答案核查修正（幂等）
     if(migrateCalcBankFix(st)) save(st);
+    /* ===== R372：数据丢失自愈（题库 + 书单）=====
+       根因：① 题库空 + calcBankSeeded/Imported 已 true → 两条自动播种路径全被封死；
+             ② 书单 r319BookList / r314 不在任何 PROTECT/GUARD 列表，却被轻档无条件整份覆盖，
+                覆盖后一次性种子闸门仍为 true，用户自建书永久无法重建。
+       这里做一次性回捞：只增不减，绝不覆盖用户当前已有的数据。 */
+    if(!st.__r372CalcRestoreV1){
+      const _bank = Array.isArray(st.calcBank) ? st.calcBank : [];
+      const _removed = Array.isArray(st.calcBankRemoved) ? st.calcBankRemoved : [];
+      const _hadBank = !!st.calcBankSeeded || !!st.calcBankImported || _removed.length > 0;
+      if(!_bank.length && _hadBank){
+        if(_removed.length){
+          st.calcBank = _removed.slice();
+          st.calcBankRemoved = [];
+        } else {
+          const _seed = (typeof window !== 'undefined' && Array.isArray(window.CALC_BANK_SEED)) ? window.CALC_BANK_SEED : null;
+          st.calcBank = (_seed && _seed.length)
+            ? _seed.map(function(x){
+                const rec = {a:x.a, b:x.b, op:x.op, cat:x.cat||'口算'};
+                if(x.op2){ rec.c = x.c; rec.op2 = x.op2; }
+                if(isFinite(x.ans)) rec.ans = x.ans;
+                return rec;
+              })
+            : calcBankSeed();
+        }
+        st.calcBankSeeded = true;
+        st.calcBankImported = true;
+      }
+      st.__r372CalcRestoreV1 = 1;
+    }
+    if(!st.__r372BookRestoreV1){
+      const _bl = (st.r319BookList && typeof st.r319BookList === 'object' && !Array.isArray(st.r319BookList)) ? st.r319BookList : null;
+      const _booksN = (_bl && Array.isArray(_bl.books)) ? _bl.books.length : 0;
+      const _hadBooks = !!st.__r319BookListSeedV1 || !!st.__r324BookImportV1 || !!st.__r332BookImportV1
+        || !!st.__r336BookImportV1 || !!st.__r339BookImportV1 || !!st.__r340BookImportV1;
+      /* R372 增强：主档书单为空 → 整份回捞；主档只剩内置书而副本更丰富 → 按书名去重补回自建书 */
+      const _needBooks = _hadBooks && (!_booksN || _booksN < 26);
+      if(_needBooks){
+        let _bestList = null;
+        [KEY, KEY_BAK1, KEY_BAK2, KEY_LIGHT, KEY_PENDING].forEach(function(k){
+          try{
+            const o = JSON.parse(_safeGet(k) || 'null');
+            const l = o && o.r319BookList;
+            if(l && Array.isArray(l.books) && l.books.length){
+              if(!_bestList || l.books.length > _bestList.books.length) _bestList = l;
+            }
+          }catch(e){}
+        });
+        /* 成长中心 bookLog 同样从副本回捞（只取更丰富的一份） */
+        let _bestLog = null;
+        [KEY, KEY_BAK1, KEY_BAK2, KEY_LIGHT, KEY_PENDING].forEach(function(k){
+          try{
+            const o = JSON.parse(_safeGet(k) || 'null');
+            const lg = o && o.r314 && o.r314.bookLog;
+            if(Array.isArray(lg) && lg.length){
+              if(!_bestLog || lg.length > _bestLog.length) _bestLog = lg;
+            }
+          }catch(e){}
+        });
+        if(_bestList){
+          if(!_booksN){
+            st.r319BookList = JSON.parse(JSON.stringify(_bestList));
+            st.__r372BookRestored = (st.__r372BookRestored || 0) + 1;
+          } else {
+            /* 部分丢失：只补副本里主档没有的书名，绝不覆盖用户对同名书的编辑 / 分类 / 已读状态 */
+            const _cur = st.r319BookList;
+            const _titles = {};
+            _cur.books.forEach(function(b){ if(b && b.title) _titles[b.title] = 1; });
+            let _added = 0;
+            _bestList.books.forEach(function(b){
+              if(b && b.title && !_titles[b.title]){ _cur.books.push(JSON.parse(JSON.stringify(b))); _titles[b.title] = 1; _added++; }
+            });
+            (_bestList.cats||[]).forEach(function(c){
+              if(c && c.name && !_cur.cats.some(function(x){ return x && x.name === c.name; })){
+                _cur.cats.push(JSON.parse(JSON.stringify(c)));
+              }
+            });
+            if(_added){ st.__r372BookRestored = (st.__r372BookRestored || 0) + 1; }
+          }
+        }
+        if(_bestLog){
+          if(!st.r314 || typeof st.r314 !== 'object') st.r314 = {};
+          st.r314.bookLog = JSON.parse(JSON.stringify(_bestLog));
+          st.__r372BookRestored = (st.__r372BookRestored || 0) + 1;
+        }
+      }
+      /* 书单标记只在真正找回后置位：若当时所有副本也空，允许下次启动继续尝试 */
+      if(st.__r372BookRestored) st.__r372BookRestoreV1 = 1;
+    }
     // R236：连续打卡（计算小超市）天数清零 + 7 天连打卡奖励初始化（一次性）
     // R259：这条一次性迁移原会无条件把连续打卡清零。若设备上已经有计算小超市数据
     // （打卡日志 / 已做本 / 连续天数），说明早已越过该迁移，只是标记丢失（配额写失败等）——
@@ -36606,13 +36708,13 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     }, 90);
   }
   function goPage(page){
-    /* R370-功能2：功能中心是独立页面，不再走 #r271Mask 弹窗 */
+    /* R372：功能中心恢复 R369 形态 —— 回到 #r271Mask 弹窗 + 8 页签，不再走独立页 */
     if(String(page) === 'function-center'){
-      try{ const _m=q('#r271Mask'); if(_m) _m.hidden = true; }catch(e){}
-      try{ const _b=q('#r370FcBody'); if(_b && !_b.innerHTML) r370RenderFc('task'); }catch(e){}
+      try{ if(window.R271 && typeof window.R271.open==='function') window.R271.open('tasks'); }catch(e){}
+      return;
     }
-    /* R349-全局2 → R370：任何旧「设置中心」入口统一落到功能中心独立页「系统通用设置」分组 */
-    if(String(page) === 'settings'){ try{ if(window.__r370OpenFc) window.__r370OpenFc('system'); else if(window.__r349OpenPrefs) window.__r349OpenPrefs('prefs'); }catch(e){} return; }
+    /* R349-全局2（R372 复位）：设置中心入口恢复 R369 的 __r349OpenPrefs */
+    if(String(page) === 'settings'){ try{ if(window.__r349OpenPrefs) window.__r349OpenPrefs('prefs'); }catch(e){} return; }
     // R301-3.1：拆出「板块:次级页」，先落子页再切页面
     const _rawPage = String(page || '');
     const _sep = _rawPage.indexOf(':');
@@ -65574,11 +65676,11 @@ function init(){
         if(target) target.click();
         break;
       }
-      case 'open': try{ if(window.__r370OpenFc) window.__r370OpenFc('task'); else open('tasks'); }catch(e){ open('tasks'); } break;
+      case 'open': open('tasks'); break;
       case 'close': close(); break;
       /* R349-全局2 / R351-闪电3：设置中心入口直接打开置顶弹窗 */
-      case 'settings': go(()=>{ if(window.__r370OpenFc) window.__r370OpenFc('system'); else r351OpenSettings('direct'); }); break;
-      case 'tab': if(v === 'prefs'){ if(window.__r370OpenFc) window.__r370OpenFc('system'); else r351OpenSettings('tab'); break; } curTab = v; render(); break;
+      case 'settings': go(()=>{ r351OpenSettings('direct'); }); break;
+      case 'tab': if(v === 'prefs'){ r351OpenSettings('tab'); break; } curTab = v; render(); break;
       case 'r351-settings-back': go(()=>{ r351ReturnFromSettings(); }); break;
       case 'pomo': open('tools'); setTimeout(()=>{ try{ const el = q('#r271PomoBox'); if(el) el.scrollIntoView({block:'center'}); }catch(e){} }, 60); break;
       case 'top': scrollTop(); break;      /* 功能中心内仍保留此入口，仅托盘键按 R335-6.1 下线 */
@@ -70833,10 +70935,13 @@ function init(){
     if(f){ try{ f.setAttribute('srcdoc', f.getAttribute('srcdoc')); }catch(e){} }
     tip('时光长河按键颜色已重置');
   }
+  /* R372：兼容旧调用 —— 统一转回 R369 的 #r271Mask 弹窗对应页签 */
   window.__r370OpenFc=function(g){
-    try{ r370CloseAdv(); }catch(e){}
-    try{ goPage('function-center'); }catch(e){}
-    try{ r370RenderFc(g||'task'); }catch(e){}
+    try{
+      if(window.R271 && typeof window.R271.open==='function'){
+        window.R271.open((g==='system'||g==='data')?'prefs':(g||'tasks'));
+      }
+    }catch(e){}
   };
   window.__r370Get=r370Get; window.__r370Set=r370Set; window.__r370On=r370On;
   window.__r370Render=r370RenderFc; window.__r370Apply=r370Apply; window.__r370FxEnabled=r370FxEnabled;
