@@ -13448,6 +13448,62 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
   #modalR382CatSummary .r382-sum-box{width:96vw;max-width:96vw;max-height:92dvh}
 }
 
+/* ============================================================
+   R383
+   1) 借阅书目卡：「借阅书目」标题 /「✅ 本书单完成」按键 均强制单行
+   2) 大阅读：「收录书屋」板块按钮靠右对齐
+   3) 乐读数学：全部选中态按键统一蓝色高亮（与学而思英语 .yw-nav-btn.active 同色值 / 对比度 / 过渡）
+   ============================================================ */
+/* 1) 借阅书目两处文字强制单行：不换行、不跳行，超长按容器省略并适度缩字号 */
+.r343-borrow-card .r319-cat-head{flex-wrap:nowrap;flex:1 1 auto;min-width:0}
+.r343-borrow-card .r319-cat-name{
+  display:inline-block;flex:0 1 auto;min-width:0;max-width:70%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:clamp(12px,1.6vw,16px);line-height:1.3
+}
+.r343-borrow-card .r343-borrow-finish{
+  flex:0 1 auto;min-width:0;max-width:46%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:clamp(9.5px,1.2vw,11.5px);line-height:1.3;padding:3px 7px
+}
+/* 2) 收录书屋板块按钮靠右对齐（其余三个板块按钮保持左侧原顺序） */
+.reading-bs-bar #bsMainToggle{margin-left:auto}
+@media (max-width:900px){
+  .reading-bs-bar #bsMainToggle{margin-left:0}
+}
+/* 3) 乐读数学：全部按键选中态统一走与学而思英语同款蓝色渐变 / 白字 / .15s 过渡 */
+:root{
+  --r383-sel-bg:linear-gradient(135deg,var(--tone-700),var(--tone-900));
+  --r383-sel-fg:#ffffff;
+  --r383-sel-border:var(--sky-blue);
+  --r383-sel-tr:.15s;
+}
+.page-math .leidu-tab.active,
+.page-math .math-sub-tag.active,
+.page-math .math-type-item.active,
+.page-math .math-filter.open .math-filter-btn,
+.page-math .calc-bank-tab.active,
+#modalCalcBank .calc-bank-tab.active,
+#modalCalcWrong .calc-bank-tab.active{
+  background:var(--r383-sel-bg) !important;
+  border-color:var(--r383-sel-border) !important;
+  color:var(--r383-sel-fg) !important;
+  box-shadow:0 2px 6px rgba(30,58,138,.3) !important;
+  transition:var(--r383-sel-tr) !important
+}
+/* R268 曾把 button 内所有 span/b 强制成深蓝字；选中态下改回白色，保证与学而思英语同对比度 */
+.page-math .leidu-tab.active span,
+.page-math .leidu-tab.active b,
+.page-math .math-sub-tag.active span,
+.page-math .math-sub-tag.active b,
+.page-math .math-type-item.active span,
+.page-math .math-filter.open .math-filter-btn .mf-label,
+.page-math .math-filter.open .math-filter-btn .mf-value,
+.page-math .math-filter.open .math-filter-btn .mf-caret,
+.page-math .calc-bank-tab.active span,
+#modalCalcBank .calc-bank-tab.active span,
+#modalCalcWrong .calc-bank-tab.active span{color:var(--r383-sel-fg) !important;text-shadow:none}
+
 </style>
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
@@ -13535,7 +13591,6 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
         <button class="wp-plan-btn" id="btnWeekPlan" title="查看一周打卡计划" data-page-node-id="R249btnWeekPlan">📅 一周打卡计划</button>
         <div class="wp-section wp-today" data-page-node-id="R52todaySec001">
           <div class="wp-mini-head" data-page-node-id="R52todayHead001">📈 今日完成度</div>
-          <button class="r370-home-fc" id="btnR370FcHome" data-go="function-center" title="打开功能中心">🧰 功能中心</button>
         <div class="r370-remain-tip" id="r370RemainTip" hidden></div>
         <div class="wp-today-wrap" id="todayRateWrap" data-page-node-id="R52todayWrap001">
             <div class="wp-today-half wp-today-req">
@@ -22130,7 +22185,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     'userReading','readingPanelDone','mathProblems','mathNotes','mathNoteStatus','mathGroups',
     'mathGallery','mathExerciseBank','plots','inventory','gifts','shop','stage','km','farmOpen',
     'music','farmLayout','en3500Marks','r314','nwWrong','homeGreets','homeBanner','sectionTitleTexts',
-    'schedule','memos','weekPlanColors','r319BookList','__r319BookListSeedV1','__r324BookImportV1','__r327BookCatsV1','__r328OtherCatV1','__r332BookImportV1','__r334BookCatsV1','__r336BookImportV1','__r339BookImportV1','__r340BookImportV1','__r341BookOrderV1','__r375BookReseedV1','__r379BookResetV1','__r380BookCatsV2','__r381BookCatsV3','__r354KetPhrasesV1','readCursor','r326','__schema','__seq','__commitAt','__tomb'];
+    'schedule','memos','weekPlanColors','r319BookList','__r319BookListSeedV1','__r324BookImportV1','__r327BookCatsV1','__r328OtherCatV1','__r332BookImportV1','__r334BookCatsV1','__r336BookImportV1','__r339BookImportV1','__r340BookImportV1','__r341BookOrderV1','__r375BookReseedV1','__r379BookResetV1','__r380BookCatsV2','__r381BookCatsV3','__r383BookCatsV4','__r354KetPhrasesV1','readCursor','r326','__schema','__seq','__commitAt','__tomb'];
   /* 轻档超预算时的「可牺牲顺序」：从体积最大且可再生 / 有主档兜底的字段开始丢 */
   const LIGHT_DROP_ORDER = ['calcBank','mathProblems','mathGallery','xueersiWordBank','km','calcWrongBook'];
   let _r318XsSrc = null, _r318XsDelta = null;
@@ -25038,6 +25093,42 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
         });
         st.r319BookList = { cats:_keepCats, books:_next };
         st.__r381BookCatsV3 = true;
+        _r374BookSnapWrite(st.r319BookList, true);
+        save(st);
+      }catch(e){}
+    }
+    /* ===== R383：兜底清理「漫画 / 文学 / 小说 / 历史 / 科学 / 地理」残留卡片 =====
+       旧档若已封死 __r381BookCatsV3 但仍残留这些分类，本闸按名称再清一次；
+       只改 cat / cats，阅读打卡 / 页码 / 年龄段 / 推荐理由 / 自建字段一律不动。 */
+    if(!st.__r383BookCatsV4){
+      try{
+        const _bl = st.r319BookList || {};
+        const _oldCats = Array.isArray(_bl.cats) ? _bl.cats : [];
+        const _oldBooks = Array.isArray(_bl.books) ? _bl.books : [];
+        _r374BookSnapWrite({ cats:_oldCats, books:_oldBooks }, false);
+        const _dropWord = ['绘本','漫画','文学','小说','历史','简史','科学','地理'];
+        const _dropName = function(c){ const n = String((c && c.name) || ''); return _dropWord.some(function(w){ return n.indexOf(w) >= 0; }); };
+        const _keepCats = _oldCats.filter(function(c){ return !_dropName(c); });
+        const _keepIds = _keepCats.map(function(c){ return c && c.id; });
+        const _idName = {};
+        _oldCats.forEach(function(c){ if(c && c.id) _idName[c.id] = String(c.name || ''); });
+        const _target = function(b){
+          const t = (String((b && b.title) || '') + ' ' + String((b && b.author) || '')).toLowerCase();
+          if(/英文|english|oxford/.test(t)) return 'c379_yingwen';
+          if(/纪录片|documentary/.test(t)) return 'c379_jilupian';
+          if(/国学|古诗|古文|论语|唐诗|宋词|诗经/.test(t)) return 'c379_guoxue';
+          if(/散文|随笔|书信|日记/.test(t)) return 'c379_sanwen';
+          if(/生物|动物|植物|昆虫|鸟|花草|自然观察/.test(t)) return 'c379_shengwu';
+          if(/童话|寓言|神话|幻想|魔法|冒险|历险|故事|王子|公主|精灵|巨人|格林|安徒生|灰姑娘|姑娘|仙女|巫婆|魔镜/.test(t)) return 'c379_tonghua';
+          return 'c380_other';
+        };
+        const _next = _oldBooks.map(function(b){
+          const o = (b && typeof b === 'object') ? b : {};
+          if(_dropName({ name:_idName[o.cat] }) || _keepIds.indexOf(o.cat) < 0) o.cat = _target(o);
+          return o;
+        });
+        st.r319BookList = { cats:_keepCats, books:_next };
+        st.__r383BookCatsV4 = true;
         _r374BookSnapWrite(st.r319BookList, true);
         save(st);
       }catch(e){}
@@ -37601,7 +37692,16 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     // R131-2：进入设置中心 → 开启暂存态（R263-3.1 起修改即时落库，保存按钮仅作确认/快照提交）
     if(page === 'settings' && S && typeof S.beginSettings === 'function' && !S.isStaging()){ S.beginSettings(); }
     // R101：乐读数学「题型列表页」已删除（板块下方就地加载题型），导航特判随之移除
-    $$('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
+    /* R383：导航常亮 —— 二级 / 三级子页归属到一级板块键，进入子页时对应导航键保持高亮；
+       切到其它一级板块时自然按新键重算，离开后旧键恢复默认态。 */
+    const _r383NavKey = (function(k){
+      const M = {
+        'newworld-yuwen':'newworld','newworld-math':'newworld','newworld-english':'newworld','newworld-suzhi':'newworld',
+        'en-tense-practice':'newworld','kmgame':'knowledge','memonick':'home','today':'home'
+      };
+      return M[k] || k;
+    })(String(page||''));
+    $$('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.page===_r383NavKey));
     // V14：种植园背景自然声 — 离开种植园时停止，进入时按「设置」里的背景音乐开关决定播放
     if(page==='farm'){
       try{ syncFarmMusicQuickToggle(); }catch(e){}
@@ -39078,18 +39178,22 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
   // 顶部三功能卡片定义：每张卡含多个圆形子按钮
   const YW_TOP_CARDS = [
     // R240-1：「字词读写」按键及内容整体移除（田字格组件样式保留，供「必背知识」字词复用）
-    // R317-2：专项知识移到「必背知识」右侧展示（原在作文专项卡内）
+    // R383：课文同步类「专项知识」移入恢复的「作文专项」一级卡内收纳；知识条目与打卡键不变。
     { title:'课文同步', icon:'📚', items:[
       { key:'keda',     icon:'📖', label:'课文朗读' },
-      { key:'ciyu',     icon:'📘', label:'必背知识' },
-      { key:'zxzs',     icon:'📚', label:'专项知识' }
+      { key:'ciyu',     icon:'📘', label:'必背知识' }
     ] },
     // R250-3：交换「作文专项」与「小学古诗文」顺序；移除「看图写话」入口及全部内容页面
     { title:'小学古诗文', icon:'📜', items:[
       { key:'gushi',    icon:'🌿', label:'古诗词' },
       { key:'wenyan',   icon:'📜', label:'文言文' }
+    ] },
+    /* R383：恢复小学古诗文右侧被移除的一级标题卡「作文专项」，收纳课文同步类专项知识。
+       精读仿写 / 摘抄本 / 作文素材仍在 R375 迁入的大阅读「积累摘抄」板块，本卡只收纳专项知识，
+       zxzs 键、渲染分支与打卡数据完全沿用原有逻辑。 */
+    { title:'作文专项', icon:'✏️', items:[
+      { key:'zxzs',     icon:'📚', label:'专项知识' }
     ] }
-    /* R375：作文专项（精读仿写 / 摘抄本 / 作文素材）已整体迁入大阅读「积累摘抄」板块，原处不再展示 */
   ];
 
   /* ===== R312-6：作文专项「精读仿写」=====
@@ -42274,7 +42378,6 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
         <div class="calc-done-ico">✅</div>
         <div class="calc-done-txt">今日计算题已打卡完成！</div>
         <div class="calc-answers">${answers}</div>
-        <div class="calc-tip">明天的题会换一批，记得每天来练计算小超市哦～</div>
         <button type="button" class="calc-undo" data-calc-undo>↩️ 撤销今日打卡</button>
       </div>`;
     } else {
@@ -42305,8 +42408,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
         <div class="calc-bar">
           <span class="calc-score" data-calc-score>${_calcGateText(gate)}</span>
           <button class="calc-check" type="button" data-calc-check>批改</button>
-        </div>
-        <div class="calc-tip">全部答对即<b>自动完成打卡</b>：答对的题自动收进「📒 已做本」并从题库移出；答错的题自动收进「📕 错题本」，在错题本里把错题全部重新作答、点右下角「批改」统一判对后，会自动完成今日打卡并回到本页～</div>`;
+        </div>`;
     }
     const bankCount = (window.Store && window.Store.getCalcBank) ? window.Store.getCalcBank().length : 0;
     const bookToday = _calcBookTodayCount();
@@ -46624,7 +46726,6 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     }).join('') || '<div class="r319-cat-empty">借阅书目还是空的 —— 在书籍详情里点「移入借阅书目」即可。</div>';
     const borrowCardHtml = '<div class="r319-cat-card r343-borrow-card r327-cat-c' + (cats.length % R327_CAT_COLORS) + '" data-r343-borrow-card>'
       + '<div class="r319-cat-head"><span class="r319-cat-name">📚 借阅书目</span>'
-      + '<button type="button" class="r382-sum-btn" data-r382-sum="__borrow__" title="查看借阅书目全部书籍">📋 查看汇总</button>'
       + '<button type="button" class="pbtn r343-borrow-finish" data-r343-borrow-finish title="移出书单内全部借阅书籍，打卡与阅读记录保留">✅ 本书单完成</button></div>'
       + '<div class="r319-book-list">' + borrowRows + '</div></div>';
     grid.innerHTML = borrowCardHtml + cats.map((c, ci)=>{
