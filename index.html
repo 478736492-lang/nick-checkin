@@ -12506,8 +12506,8 @@ button,.pbtn,.primary-btn,.nav-btn,[data-go],[data-check],[data-r319-act],
 .r339-bl-acts{display:flex;gap:8px;flex-wrap:wrap}
 .r339-bl .r319-bl-head-ops{display:flex;gap:8px;flex-wrap:wrap}
 .r339-bl .r319-cat-grid{margin-top:2px}
-/* R385-1：我的书架右侧搜索框（靠右、命中列表浮层） */
-.r385-bl-search{position:relative;flex:0 0 auto;margin-left:auto;min-width:190px}
+/* R385-1 / R386-1：我的书架搜索框（位于「读书轨迹」按键左侧，命中列表浮层） */
+.r385-bl-search{position:relative;flex:0 0 auto;min-width:190px}
 .r385-bl-search-input{
   width:190px;height:34px;padding:0 12px;border-radius:999px;
   border:1px solid var(--r379-sel-border);
@@ -13548,6 +13548,9 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
 .bs-jinju-item{display:flex;flex-direction:column;gap:8px}
 .jj-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--tone-050);border:1px solid rgba(30,58,138,.10)}
 .jj-row.jj-high{background:linear-gradient(135deg,rgba(164,208,255,.34),rgba(143,193,247,.20));border-color:rgba(47,111,199,.28)}
+/* R386-2：今日金句卡内的「高分金句」文字排版对齐好词板块例句（.hu-ex） */
+.is-jinju-daily .jj-row.jj-high{display:block;padding:7px 10px;border-radius:10px;border:1px solid var(--tone-200);background:var(--tone-100);font-size:12.5px;line-height:1.65;color:var(--tone-950);white-space:pre-wrap;word-break:break-word}
+.is-jinju-daily .jj-row.jj-high .jj-label{color:var(--tone-700)}
 .jj-tag{flex:0 0 auto;min-width:66px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-align:center;background:rgba(30,58,138,.08);color:var(--tone-800)}
 .jj-tag-high{background:var(--tone-700);color:#fff}
 .jj-text{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.75;color:var(--tone-900);white-space:pre-wrap;word-break:break-word}
@@ -13560,6 +13563,8 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
 
 /* ==== R385：课堂笔记 / 课前测「新增·删除」并入 Lesson 右侧同一行 ==== */
 .xs-note-filter-bar .xs-note-inline-actions{flex:0 0 auto;margin-left:2px}
+/* R386：新增 / 删除 下方的 🌟 统计改为靠左展示（不再用 auto 外边距推到最右） */
+.xs-note-filter-bar .xs-note-pick-stars{margin-left:0;margin-right:auto}
 .xs-note-filter-bar .xs-note-inline-actions .pbtn{padding:6px 12px;border-radius:10px;white-space:nowrap}
 .xs-note-filter-bar .xs-note-inline-actions .pbtn.is-on{background:var(--tone-700);border-color:var(--tone-700);color:#fff}
 @media (max-width:640px){
@@ -45194,13 +45199,13 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         <div class="r339-bl-head">
           <div class="yw-comp-head">📖 我的书架<button type="button" class="r319-bl-stat r319-bl-stat-btn" id="r339BlStat" title="点开查看全部书单与书籍" aria-haspopup="dialog"></button></div>
           <div class="r339-bl-acts">
-            <button type="button" class="pbtn" id="btnR342Track" title="查看图书阅读轨迹统计">📈 读书轨迹</button>
-            <button type="button" class="pbtn" id="btnR339Edit">✏️ 编辑书单</button>
-            <!-- R385-1：我的书架右侧搜索框（书名 / 作者），命中后直接打开书本详情 -->
+            <!-- R386-1：搜索框迁到「读书轨迹」按键左侧 -->
             <div class="r385-bl-search" id="r385BlSearchWrap">
               <input type="search" id="r385BlSearch" class="r385-bl-search-input" placeholder="搜索书名 / 作者" autocomplete="off" aria-label="搜索书名或作者" />
               <div class="r385-bl-search-list" id="r385BlSearchList" hidden></div>
             </div>
+            <button type="button" class="pbtn" id="btnR342Track" title="查看图书阅读轨迹统计">📈 读书轨迹</button>
+            <button type="button" class="pbtn" id="btnR339Edit">✏️ 编辑书单</button>
           </div>
         </div>
         <div class="r319-bl-head-ops" id="r339BookOps" hidden>
@@ -52886,7 +52891,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       + '</div>'
       + '<div class="ri-body jj-body">'
       +   '<div class="jj-row"><span class="jj-tag">普通句子</span><span class="jj-text">' + esc(e.item.n) + '</span></div>'
-      +   '<div class="jj-row jj-high"><span class="jj-tag jj-tag-high">高分金句</span><span class="jj-text">' + esc(e.item.h) + '</span></div>'
+      +   '<div class="jj-row jj-high"><b class="jj-label">高分金句：</b>' + esc(e.item.h) + '</div>'
       + '</div>'
       + '</div>';
   }
@@ -56436,9 +56441,6 @@ function renderKMAdmin(){
           <button type="button" class="pbtn small${_xsNoteDelMode?' is-on':''}" data-xs-note-del-mode="1" title="${_xsNoteDelMode?'退出删除模式':'进入删除模式后可点击图片删除'}">🗑 删除</button>
         </span>
         <span class="xs-note-pick-stars"><span class="en-unit-star-icons">${starStr}</span><span class="en-unit-star-num">${done}/${total} · ${starN}/5⭐</span></span>
-      </div>
-      <div class="kp-add-row">
-        <span class="kp-add-hint">支持从相册 / 文件夹选择图片，导入后自动压缩并自适应屏幕宽度</span>
       </div>
       ${_xsNoteDelMode ? `<div class="en-kp-del-hint">🗑 删除模式已开启：点击任意图片即可删除（每张都会再次确认）</div>` : ''}
       <div class="kp-img-grid${_xsNoteDelMode?' is-del-mode':''}">${cardsHtml}</div>
