@@ -20395,16 +20395,22 @@ window.XS_A2_VOCAB = [
     var k = String(ref || ''), v = String(dataUrl || '');
     if(!k || !v || v.indexOf('data:image/') !== 0) return false;
     _mem[k] = v;
-    /* R368：双通道同步落盘。IDB 已打开 → 写 IDB；否则立刻写 localStorage 分片。
-       只有两条通道都失败才返回 false，让主档保留内联字节作为最后兜底。 */
+    /* R385：先同步写 localStorage 分片，再异步镜像到 IDB。
+       旧实现只要 _db 已打开就立刻返回 true，主档随即把内联 base64 清空；
+       IDB 事务稍后失败且分片没写时，图片三处都没有字节，刷新即空白。
+       现在只有同步分片确实落地才返回 true；IDB 成功后删分片，失败则保留分片。 */
+    var _chunkOk = putChunkSync(k, v);
     if(_db && !_failed){
       var req = put(k, v);
       if(req && typeof req.then === 'function'){
-        req.then(function(ok){ if(ok === false && !putChunkSync(k, v) && !getChunkSync(k)){ try{ delete _mem[k]; }catch(e){} } });
+        req.then(function(ok){
+          if(ok === true){ dropChunkSync(k); return; }
+          if(ok === false && !putChunkSync(k, v) && !getChunkSync(k)){ try{ delete _mem[k]; }catch(e){} }
+        });
       }
-      return true;
+      return _chunkOk;
     }
-    if(putChunkSync(k, v)) return true;
+    if(_chunkOk || putChunkSync(k, v)) return true;
     delete _mem[k];
     return false;
   }
@@ -21475,18 +21481,26 @@ window.XS_A2_VOCAB = [
            重载一次让 Store 用真实数据重建界面。sessionStorage 一次性闸防循环。 */
         try{
           var _ST = W.Store;
+          /* R385：旧的一次性 sessionStorage 闸只给一次机会 —— iPad 上首次 hydration
+             超时后重载，若第二次仍慢，noBase 会一直为真，用户此后所有写入只进
+             KEY_NOBASE，永远并不回主档。改为「按次重试，最多 2 次；拿到真实基线即清零」。 */
+          var _rk = '__r378HydrateReloadN';
+          if(_ST && typeof _ST.noBase === 'function' && !_ST.noBase()){
+            try{ W.sessionStorage.removeItem(_rk); }catch(e){}
+            try{ W.sessionStorage.removeItem('__r378HydrateReload'); }catch(e){}
+          }
           if(_ST && typeof _ST.noBase === 'function' && _ST.noBase() && !W.__r378NoReload
              && !/jsdom/i.test(String((W.navigator && W.navigator.userAgent) || ''))){
-            var _k = '__r378HydrateReload', _done = false;
-            try{ _done = W.sessionStorage.getItem(_k) === '1'; }catch(e){}
-            if(!_done){
-              try{ W.sessionStorage.setItem(_k, '1'); }catch(e){}
+            var _n = 0;
+            try{ _n = parseInt(W.sessionStorage.getItem(_rk) || '0', 10) || 0; }catch(e){}
+            if(_n < 2){
+              try{ W.sessionStorage.setItem(_rk, String(_n + 1)); }catch(e){}
               try{ if(_ST.r272Invalidate) _ST.r272Invalidate(); }catch(e){}
-              log('reload-after-hydrate', {});
+              log('reload-after-hydrate', { attempt:_n + 1 });
               try{ W.location.reload(); }catch(e){}
+            } else {
+              log('reload-after-hydrate-giveup', {});
             }
-          } else {
-            try{ W.sessionStorage.removeItem('__r378HydrateReload'); }catch(e){}
           }
         }catch(e){}
       })
@@ -21699,6 +21713,9 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
      主档 / IDB / 轻档任一层回滚都可能让书本数变少；这里只留书单对象（不含图片），
      体积远小于 50KB 桥梁预算，专门用来把书本数恢复到最后一次成功提交的状态。 */
   const KEY_BOOKS = KEY + '_r374_books';
+  /* R385：R379 整体换书单前的独立快照。旧实现紧接着把 R374 基线覆盖成新书单，
+     导致「升级前书单」再也找不回来；这里单独留一份，不参与自动回捞，只供人工恢复。 */
+  const KEY_BOOKS_PRE379 = KEY + '_r379_books_before_reset';
   const R374_BOOK_SNAP_BUDGET = 48 * 1024;
   function _openTimeSidecar(){
     try{
@@ -23764,7 +23781,11 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     // R372：书单与成长中心容器纳入保护副本（此前缺失导致丢失后无副本可回捞）
     'r319BookList','r314',
     // R373：学而思 KET 词组容器 / 新世界英语重点知识图文纳入保护副本
-    'xueersiContent','enKeyPoints'
+    'xueersiContent','enKeyPoints',
+    /* R385：旧清单漏掉 LIGHT_KEYS 中的自建书/日程/备忘/迁移闸标记等，
+       更新前副本因此不含这些字段，回退时静默丢数据。这里取并集，保证
+       「轻档里有的业务字段」一定也在保护副本内。 */
+    ...LIGHT_KEYS
   ];
   /* 只做「原先有 → 现在空」拦截的字段：这些都属于只增不减的记录，
      正常业务里不存在「整份变成空」的合法路径；用户主动清空会先 allowUserClear() 放行。 */
@@ -24996,13 +25017,47 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
           _oldBooks.forEach(function(b){ if(b && b.title && b.read) _readMap[String(b.title)] = 1; });
           /* 升级前快照：写进 R374 书单快照链，用户可在「数据净化」一键回退 */
           _r374BookSnapWrite({ cats:(Array.isArray(_oldBl.cats)?_oldBl.cats:[]), books:_oldBooks }, false);
+          /* R385：旧实现随后立刻用新书单覆盖 R374 基线，升级前书单再无独立副本；
+             只在确有用户自建书时另存一份，避免无谓复制整份旧书单挤占 iPad 配额；
+             用户自建书（rb_*）只改 cat，其余字段原样带走。
+             🔴 只保留「用户自己加的」书：R319 / R324 的内置书目同样以 rb_ 开头
+             （rb_<时间戳>_<序号>、rb_r324_*），它们属于已下线的旧书单，不能被当成
+             用户数据复活，否则书架会凭空多出旧书、覆盖 R379 的整体换书单。 */
+          const _isUserBook = function(b){
+            const id = String((b && b.id) || '');
+            if(!/^rb_/.test(id)) return false;
+            if(/^rb_r324_/.test(id)) return false;
+            if(/^rb_\d+_\d+$/.test(id)) return false;
+            return true;
+          };
+          const _userBooks = _oldBooks.filter(_isUserBook);
+          if(_userBooks.length){
+            try{
+              kvSet(KEY_BOOKS_PRE379, JSON.stringify({
+                v:1, at:Date.now(), cats:(Array.isArray(_oldBl.cats)?_oldBl.cats:[]), books:_userBooks
+              }));
+            }catch(e){}
+          }
+          const _newCats = JSON.parse(JSON.stringify(R379_BOOK_SEED.cats));
+          const _validCats = _newCats.map(function(c){ return c.id; });
+          const _seenTitle = {};
+          R379_BOOK_SEED.books.forEach(function(b){ _seenTitle[String(b.title)] = 1; });
+          const _userKeep = _userBooks.map(function(b){
+            const o = JSON.parse(JSON.stringify(b));
+            if(_validCats.indexOf(o.cat) < 0) o.cat = 'c380_other';
+            return o;
+          }).filter(function(b){
+            if(_seenTitle[String(b.title)]) return false;
+            _seenTitle[String(b.title)] = 1;
+            return true;
+          });
           st.r319BookList = {
-            cats: JSON.parse(JSON.stringify(R379_BOOK_SEED.cats)),
+            cats: _newCats,
             books: R379_BOOK_SEED.books.map(function(b){
               const o = JSON.parse(JSON.stringify(b));
               if(_readMap[String(b.title)]) o.read = true;
               return o;
-            })
+            }).concat(_userKeep)
           };
           ['__r319BookListSeedV1','__r324BookImportV1','__r327BookCatsV1','__r328OtherCatV1',
            '__r332BookImportV1','__r334BookCatsV1','__r336BookImportV1','__r339BookImportV1',
@@ -26874,7 +26929,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     try{
       const _P = (typeof window !== 'undefined') ? window.R272P : null;
       if(_P && typeof _P.write === 'function'){
-        _P.write(raw, _ts, {
+        const _wp = _P.write(raw, _ts, {
           reason:'save',
           /* R273-1.1：写事务确认成功 → 立刻回撤误报闸门，正常保存流程绝不弹提示 */
           onRecover:function(){
@@ -26892,7 +26947,22 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
             try{ _r380FallbackWrite(raw, _ts); }catch(e){}
             try{ if(typeof window !== 'undefined' && window.__r272WriteFail) window.__r272WriteFail(info || {}); }catch(e){}
           }
-        }).catch(function(){});   /* 异步写绝不产生未捕获 rejection（jsdom / 旧运行时安全） */
+        });
+        /* R385：hydration 未完成时 R272P.write 返回 ok:true/code:'held'，数据只在内存与
+           KEY_NOBASE。旧代码把这当成已落库，既不写 R380 整份兜底，也因 R369 live 跳过
+           轻档/小账本，慢启动期间连续打卡可能全部丢失。这里按 held 结果补写三处兜底，
+           且全部是「只补空、不覆盖」的副本，不影响真实主档。 */
+        if(_wp && typeof _wp.then === 'function'){
+          _wp.then(function(_res){
+            if(!_res || _res.code !== 'held' || !_r369Live) return;
+            /* 只有 R369 桥梁模式才需要额外整份兜底：此时 KEY 是 <50KB 摘要，
+               held 期间没有任何完整副本在 localStorage。降级模式下 KEY 本身就是整份，
+               再写三份只会挤爆配额（旧 iPad 上正是这样把打卡侧车也挤掉的）。 */
+            try{ _r380FallbackWrite(raw, _ts); }catch(e){}
+            try{ _r318LightWrite(st, true); }catch(e){}
+            try{ _journalWrite(st, _ts); }catch(e){}
+          }).catch(function(){});
+        }
       }
     }catch(e){}
     /* R268-2.1：一次写失败不再直接判定失败 —— iOS Safari 的 QuotaExceeded 有偶发性，
@@ -27346,6 +27416,41 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     if(!actions.length) actions.push('未发现需要修复的问题');
     return { ok: ok, actions: actions };
   }
+  /* R385：独立小键里的用户业务数据（通史编辑 / 历史事件编辑 / 音乐设置 / 图片缓存等）
+     过去不随 JSON 备份走，换设备或重装后静默丢失。这里统一登记并随备份导出 / 导入。 */
+  const BACKUP_KV_KEYS = [
+    'zhts_platform_v1','zhts_timeline_checkin_v1','zhts_timeline_edits_v1',
+    'zhts_timeline_edits_v1__r291bak','zhts_user_vault_v1',
+    'lc_hist_edit','lc_kw_last','festRemindFlags','r256_night_read','zoo_km_photo_v1',
+    'farmMusicOn','farmMusicStyle','kmMusicOn','kmMusicStyle',
+    'nick_checkin_r369_auto_backup_enabled','nick_checkin_r369_auto_backup_last_day',
+    'nick_checkin_r370_fc'
+  ];
+  function collectBackupKv(){
+    const out = {};
+    BACKUP_KV_KEYS.forEach(function(k){
+      const v = kvGet(k, null);
+      if(v != null) out[k] = v;
+    });
+    /* 功能中心设置使用动态后缀键，按前缀一并纳入 */
+    try{
+      Object.keys(localStorage).forEach(function(k){
+        if(k.indexOf('nick_checkin_r370_fc_') === 0 && out[k] == null) out[k] = kvGet(k, '');
+      });
+    }catch(e){}
+    return out;
+  }
+  function restoreBackupKv(obj){
+    if(!obj || typeof obj !== 'object' || Array.isArray(obj)) return 0;
+    let n = 0;
+    Object.keys(obj).forEach(function(k){
+      if(BACKUP_KV_KEYS.indexOf(k) < 0 && k.indexOf('nick_checkin_r370_fc_') !== 0) return;
+      const v = obj[k];
+      if(v == null) return;
+      if(kvSet(k, (typeof v === 'string') ? v : JSON.stringify(v))) n++;
+    });
+    return n;
+  }
   // 一键全量备份：带版本头，便于跨设备辨认
   function buildBackupPayload(){
     const st = load();
@@ -27354,6 +27459,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       __schema: SCHEMA_VERSION,
       __at: Date.now(),
       __atText: new Date().toISOString(),
+      __kv: collectBackupKv(),
       data: st
     };
   }
@@ -36330,7 +36436,7 @@ be 动词：am / is → was；are → were
     /* R318：持久化内核诊断 —— 提交序号 / 轻档 / 元素墓碑 / 写入去重状态 */
     KEY_LIGHT, r318Info, r318TombCount, allowShrinkOnce, kvSet, kvGet, kvJson,
     // R374：书单最后上传数快照（探针 / 自检可直接读写验证）
-    KEY_BOOKS, __r374BookSnapRead:_r374BookSnapRead, __r374BookSnapWrite:_r374BookSnapWrite,
+    KEY_BOOKS, KEY_BOOKS_PRE379, __r374BookSnapRead:_r374BookSnapRead, __r374BookSnapWrite:_r374BookSnapWrite,
     hasSettingsSnapshot, PROTECT_KEYS, allowUserClear, protectBeforeUpdate, hasPreUpdateBackup, dataGuardInfo, SUBJECTS, PLOT_COUNT, STAGE_NEED, todayStr, weekRange, uid,
     load, save, resetData,
     // R254-1/2：数据保护 —— 备份信息 / 强制刷盘
@@ -36350,7 +36456,7 @@ be 动词：am / is → was；are → were
     // R266：重要数据小账本（最后一道跨刷新保险）+ 启动清理
     journalInfo, bootCleanup,
     // R270-7.2：本地数据库管理（占用明细 / 存储校验 / 一键修复 / 全量备份包）
-    localUsage, localVerify, localRepair, buildBackupPayload,
+    localUsage, localVerify, localRepair, buildBackupPayload, collectBackupKv, restoreBackupKv, BACKUP_KV_KEYS,
     // R271-9：存储净化（扫描 / 保守去重 / 损坏隔离，兜底不删未知项）
     r271StorageScan, r271DedupeState, r271RepairStorage,
     // R256：打卡总览 / 星星流水 / 提醒 / 护眼 / 补卡 / 错题复练 / 断点 / 收藏 / 提示 / 图鉴 / 证书 / 暂存 / 单模块重置
@@ -37790,7 +37896,8 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     window.addEventListener('message', function(e){
       const d = e && e.data;
       if(!d || d.__r367ZhtsStore !== 1) return;
-      try{ if(R367_ZHTS_KEYS.indexOf(String(d.key)) >= 0) localStorage.setItem(String(d.key), String(d.value)); }catch(_){}
+      /* R385：统一走 Store.kvSet —— 写后回读确认 + 配额腾挪重试，不再裸 setItem 静默吞错。 */
+    try{ if(R367_ZHTS_KEYS.indexOf(String(d.key)) >= 0 && !S.kvSet(String(d.key), String(d.value))) toast('⚠️ 通史数据写入失败，请检查本机存储权限'); }catch(_){}
     });
   }catch(e){}
   function renderZhts(){
@@ -44029,7 +44136,13 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     try{
       const _I = window.ImgStore;
       if(_I && _I.getSync) items.forEach(function(it){
-        if(it && it.imgRef && !it.img){ const _v = _I.getSync(it.imgRef); if(_v) it.img = _v; }
+        if(it && it.imgRef && !it.img){
+          let _v = _I.getSync(it.imgRef);
+          /* R385：IndexedDB 打不开时图片落在 localStorage 分片，首帧同步渲染也要读它，
+             否则「数据回来了、重点知识图片仍是空白」。 */
+          if(!_v && _I.getChunkSync) _v = _I.getChunkSync(it.imgRef);
+          if(_v) it.img = _v;
+        }
       });
     }catch(e){}
     // 有引用但内存里还没有图 → 后台水合，完成后刷新当前单元（同批 ref 只尝试一次，绝不循环）
@@ -44558,7 +44671,18 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
   function tnPersist(){
     try{ const st = S.load(); st.tensePractice = { ans:_tnAns, graded:_tnGraded }; S.save(st); }catch(e){}
   }
-  function tnPersistSoon(){ clearTimeout(_tnSaveTimer); _tnSaveTimer = setTimeout(tnPersist, 300); }
+  function tnPersistSoon(){ clearTimeout(_tnSaveTimer); _tnSaveTimer = setTimeout(tnPersist, 120); }
+  /* R385：最后一次输入后立刻切页 / 关页时，防抖窗口内的答案原本会丢。
+     pagehide 在 iPad Safari 上比 beforeunload 可靠，两者都同步补写一次。 */
+  function tnFlushPending(){
+    if(!_tnSaveTimer) return;
+    clearTimeout(_tnSaveTimer); _tnSaveTimer = null;
+    tnPersist();
+  }
+  try{
+    window.addEventListener('pagehide', tnFlushPending);
+    window.addEventListener('beforeunload', tnFlushPending);
+  }catch(e){}
   function tnExercises(){
     const s = tnSeed();
     if(!s || !s.exercises) return null;
@@ -60910,7 +61034,10 @@ function renderKMAdmin(){
   // v4 数据导出/导入（本地 JSON，便于跨设备互传）
   function exportJson(){
     const st = S.load();
-    const data = JSON.stringify(st, null, 2);
+    /* R385：小键业务数据随 JSON 一起导出；保留原有顶层结构，旧版备份仍可导入。 */
+    let _out = st;
+    try{ _out = Object.assign({}, st, { __kv: S.collectBackupKv ? S.collectBackupKv() : {} }); }catch(e){}
+    const data = JSON.stringify(_out, null, 2);
     const blob = new Blob([data], {type:'application/json'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -60927,13 +61054,16 @@ function renderKMAdmin(){
     try{
       const text = await file.text();
       const obj = JSON.parse(text);
-      if(!obj.tasks) throw new Error('文件格式不符');
+      /* R385：同时兼容旧版裸 state 与新版 {__kv, data} 全量备份 */
+      const _src = (obj && obj.data && typeof obj.data === 'object') ? obj.data : obj;
+      if(!_src.tasks) throw new Error('文件格式不符');
       // 第八轮：导入改为「自动合并」——按 id 去重合并数组、递归合并对象，避免覆盖丢数据
       const proceed = window.confirm(`即将导入备份并与当前数据自动合并（同 id 的内容以导入文件为准，本地独有内容保留）。\n确认继续吗？`);
       if(!proceed){ toast('已取消'); return; }
       try{ takeSnapshot(); }catch(_e){}   /* R379：导入前自动留快照，失败可回退 */
-      const merged = mergeStoreData(S.load(), obj);
+      const merged = mergeStoreData(S.load(), _src);
       S.save(merged);
+      try{ if(S.restoreBackupKv && obj.__kv) S.restoreBackupKv(obj.__kv); }catch(e){}
       toast('✅ 已合并导入，数据已跨设备同步');
       renderHome(); renderToday(); renderMath(); renderReading(); renderBaike(); renderFarm(); renderArchive();
     }catch(e){ toast('导入失败:' + (e.message||e)); }
@@ -61983,6 +62113,9 @@ function renderKMAdmin(){
         try{
           const merged = mergeStoreData(S.load(), incoming);
           const ok = S.save(merged);
+          /* R385：小键业务数据一起恢复；随后刷新当前业务页，避免看到旧视图误判导入失败 */
+          try{ if(S.restoreBackupKv && obj.__kv) S.restoreBackupKv(obj.__kv); }catch(err3){}
+          try{ renderCurrentPage(); }catch(err3){}
           localDbRefreshAll();
           localDbReport('<b>' + (ok ? '✅ 已合并导入' : '⚠️ 已合并，但落库未完全成功') + '</b>'
             + '<div class="ldb-line">导入策略：同一条目以备份文件为准，本地独有的内容全部保留，没有被清空。</div>'
@@ -68490,7 +68623,7 @@ function init(){
     if(file) file.onchange = function(){
       const f = file.files && file.files[0];
       if(!f) return;
-      r314CompressImg(f, function(url){ _r314ExImg = url || ''; toast(_r314ExImg ? '图片已添加' : '图片读取失败'); });
+      r314CompressImg(f, function(url){ _r314ExImg = url || ''; toast(_r314ExImg ? '图片已选择，请点保存后才会落库' : '图片读取失败'); });
     };
     const add = document.getElementById('growExAdd');
     if(add){
