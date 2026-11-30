@@ -13572,6 +13572,28 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
   .xs-note-filter-bar .xs-note-pick-stars{order:4}
 }
 
+/* ========== R389：设置中心 · 打卡任务配置 ========== */
+.r389-star-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.r389-star-row{display:flex;align-items:center;gap:8px;min-width:0}
+.r389-star-name{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.45;color:var(--text)}
+.r389-star-in{flex:0 0 72px;width:72px;text-align:center;padding:6px 8px}
+.r389-star-unit{flex:0 0 auto;font-size:12px;color:var(--muted)}
+@media (max-width:820px){.r389-star-grid{grid-template-columns:1fr}}
+
+/* ========== R389：平台显示选择 · 深色 ==========
+   做法：整站反色 + 色相旋转回正，图片 / 视频 / 画布 / 图标再反向一次还原真实颜色。
+   只挂在 body 的一个附加类上，浅色模式（默认）完全不受影响，也不改动任何布局尺寸。
+   ⚠️ 不使用色阶变量硬覆盖：全站 700+ 处字面色底逐一改造风险过高，反色方案覆盖率 100%。 */
+body.theme-dark-r271{filter:invert(1) hue-rotate(180deg)}
+body.theme-dark-r271 img,
+body.theme-dark-r271 video,
+body.theme-dark-r271 canvas,
+body.theme-dark-r271 svg,
+body.theme-dark-r271 iframe,
+body.theme-dark-r271 [style*="background-image"]{
+  filter:invert(1) hue-rotate(180deg)
+}
+
 </style>
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
@@ -13852,14 +13874,14 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
   <section class="page r370-fc-page" data-page="function-center" id="r370FcPage" hidden>
     <div class="r370-fc-head">
       <button class="r370-fc-back" id="r370FcBack" data-r370-act="home" title="返回首页">‹ 返回首页</button>
-      <div class="r370-fc-crumb"><span>首页</span><b> / </b><span>功能中心</span></div>
+      <div class="r370-fc-crumb"><span>首页</span><b> / </b><span>设置中心</span></div>
     </div>
     <div class="r370-fc-body" id="r370FcBody"></div>
     <!-- R371：原有功能中心完整工具与设置，内嵌在独立页中展示（不再用 #r271Mask 弹窗） -->
     <div class="r370-adv-wrap" id="r370AdvWrap" hidden>
       <div class="r370-adv-head">
         <button class="r370-fc-back" id="r370AdvBack" data-r370-act="adv-back" title="返回设置分组">‹ 返回设置分组</button>
-        <span>原有功能中心 · 完整工具与设置</span>
+        <span>设置中心 · 完整工具与设置</span>
       </div>
       <div class="r370-adv-host" id="r370AdvHost"></div>
     </div>
@@ -21732,6 +21754,73 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
      仍走 R368 的整份主档 + 多层兜底，行为完全不变。 */
   const KEY_BRIDGE = KEY + '_r369_bridge';
   const BRIDGE_BUDGET = 50 * 1024;
+  /* ============ R389：平台打卡星星规则（可在设置中心 · 打卡任务配置里逐项修改，实时生效） ============
+     默认值 = R388 已上线规则的原始数值；用户改过的值存 st.starRules，随存档持久化、版本更新不重置。
+     key 与业务点一一对应，改这里不影响其他模块。 */
+  var STAR_RULE_DEFS = [
+    { key:'gushi',     label:'古诗词（每首打卡）',            def:1, max:20 },
+    { key:'wenyan',    label:'文言文（每篇打卡）',            def:1, max:20 },
+    { key:'notes',     label:'课堂笔记（每 Lesson 全完成）',   def:2, max:20 },
+    { key:'pretest',   label:'课前测（每 Lesson 全完成）',     def:2, max:20 },
+    { key:'cnPanel',   label:'语文阅读（板块全部完成）',       def:5, max:20 },
+    { key:'enPanel',   label:'英语阅读（板块全部完成）',       def:3, max:20 },
+    { key:'sucai',     label:'作文素材（单条打卡）',           def:1, max:20 },
+    { key:'baike',     label:'百科讲堂（当日全部完成）',       def:5, max:20 },
+    { key:'wordUse',   label:'好词使用（单条打卡）',           def:1, max:20 },
+    { key:'suzhi',     label:'拓展素养（每篇打卡）',           def:1, max:20 },
+    { key:'calcDaily', label:'计算小超市（全对打卡）',         def:2, max:20 },
+    { key:'en3500',    label:'3500 词（每个分类）',            def:5, max:20 }
+  ];
+  function starRuleDefaults(){
+    var o = {};
+    STAR_RULE_DEFS.forEach(function(d){ o[d.key] = d.def; });
+    return o;
+  }
+  function _starRuleNorm(key, v){
+    var d = starRuleDefaults();
+    if(!(key in d)) return 0;
+    var n = Math.floor(Number(v));
+    if(!isFinite(n)) n = d[key];
+    return Math.max(0, Math.min(n, 20));
+  }
+  function getStarRules(){
+    var out = starRuleDefaults();
+    try{
+      var st = load();
+      var r = st && st.starRules;
+      if(r && typeof r === 'object'){
+        Object.keys(out).forEach(function(k){
+          if(typeof r[k] === 'number') out[k] = _starRuleNorm(k, r[k]);
+        });
+      }
+    }catch(e){}
+    return out;
+  }
+  function getStarRule(key){
+    var d = starRuleDefaults();
+    if(!(key in d)) return 0;
+    try{
+      var st = load();
+      var r = st && st.starRules;
+      if(r && typeof r[key] === 'number') return _starRuleNorm(key, r[key]);
+    }catch(e){}
+    return d[key];
+  }
+  function setStarRule(key, val){
+    var d = starRuleDefaults();
+    if(!(key in d)) return { ok:false, msg:'未知规则' };
+    var st = load();
+    if(!st.starRules || typeof st.starRules !== 'object') st.starRules = starRuleDefaults();
+    st.starRules[key] = _starRuleNorm(key, val);
+    save(st);
+    return { ok:true, key:key, value: st.starRules[key] };
+  }
+  function resetStarRules(){
+    var st = load();
+    st.starRules = starRuleDefaults();
+    save(st);
+    return { ok:true, rules: st.starRules };
+  }
   /* ============ R254-1 / R254-2：数据保护与持久化加固 ============
      规则（对应需求 1.1~1.3 / 2.1~2.2）：
        ① 版本更新只「补缺失字段」，绝不重置 / 清空 / 替换用户已有数据；
@@ -23841,6 +23930,8 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     'readFlags','readLog','xueersiWrongs','xueersiDailyResults','xueersiAnswerLog',
     // R300-2：阅读面板「当日全部完成」奖励记录（按天只增，属打卡记录类）
     'readingPanelDone',
+    // R389：用户自定义的星星规则（设置中心可改，属用户私有配置，必须进保护副本）
+    'starRules',
     'xueersiChecked','xueersiCheckin','baikeViewed','baikeFlags','baikeCounts','lastBaikeDate',
     'plots','inventory','gifts','shop','km',
     // R372：书单与成长中心容器纳入保护副本（此前缺失导致丢失后无副本可回捞）
@@ -24563,6 +24654,15 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     if(!st.profile.nickname || /尼克/.test(st.profile.nickname)) st.profile.nickname = 'Nick';
     if(typeof st.profile.avatar === 'undefined') st.profile.avatar = '';
     if(!st.baikeViewed) st.baikeViewed = {};
+    /* R389：星星规则容器 —— 只补缺失项，已有数值一律不动（用户改过的值必须保留） */
+    if(!st.starRules || typeof st.starRules !== 'object' || Array.isArray(st.starRules)){
+      st.starRules = starRuleDefaults();
+    } else {
+      var _srd = starRuleDefaults();
+      Object.keys(_srd).forEach(function(k){
+        if(typeof st.starRules[k] !== 'number') st.starRules[k] = _srd[k];
+      });
+    }
     if(!st.lastBaikeDate) st.lastBaikeDate = '';
     // v10：百科打卡（每主题累计次数 + 每日单条打卡标记）
     if(!st.baikeFlags) st.baikeFlags = {};   // {'YYYY-MM-DD::主题':true}
@@ -29389,14 +29489,16 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     const st = load();
     return (st.shGushiLearned && Array.isArray(st.shGushiLearned)) ? st.shGushiLearned.slice() : [];
   }
-  function toggleShGushiLearned(id){
+  function toggleShGushiLearned(id, type){
     const st = load();
     if(!st.shGushiLearned) st.shGushiLearned = [];
     const i = st.shGushiLearned.indexOf(id);
     const added = i < 0;
     if(added) st.shGushiLearned.push(id); else st.shGushiLearned.splice(i, 1);
-    /* R388：新世界·小学古诗文 —— 每首古诗词 / 每篇文言文打卡成功 +1⭐，取消同额扣回 */
-    const d = added ? 1 : -1;
+    /* R388：新世界·小学古诗文 —— 每首古诗词 / 每篇文言文打卡成功发星，取消同额扣回。
+       R389：数值改由设置中心「打卡任务配置」决定（gushi / wenyan 两项独立配置）。 */
+    const _n = Math.abs(getStarRule(type === 'wenyan' ? 'wenyan' : 'gushi')) || 0;
+    const d = added ? _n : -_n;
     st.archive = st.archive || {consecutiveDays:0, maxConsecutive:0, totalStars:0, exp:0, totalCoins:0};
     st.archive.totalStars = Math.max(0, (st.archive.totalStars||0) + d);
     st.archive.exp = Math.max(0, (st.archive.exp||0) + d);
@@ -30287,7 +30389,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     // R248-4：撤销打卡统一按 kind 扣回（en3500cat 5⭐ / mathExercise 1⭐ / 阅读类 3·2·1⭐）
     // R300-1.2：cnWordUse（好词使用逐词）与 cnWords 同为 +1⭐，取消时同样扣回 1⭐
     // R388：语文 / 英语阅读面板内的逐条卡不再发星，取消时也不扣回（板块奖励由 readingPanelDone 单独结算）
-    const map = {cnEssay:0, enPassage:0, cnPoem:0, cnPoemUse:0, cnWords:0, cnSentence:0, cnWordUse:1, enSpeaking:0, en3500cat:5, mathExercise:1};
+    const map = {cnEssay:0, enPassage:0, cnPoem:0, cnPoemUse:0, cnWords:0, cnSentence:0, cnWordUse:getStarRule('wordUse'), enSpeaking:0, en3500cat:getStarRule('en3500'), mathExercise:1};
     return map[kind] || 0;
   }
   // v10 兼容旧调用（保留）
@@ -30577,14 +30679,15 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     //       板块内逐条打卡不再单独发星；作文素材（ywSucai）与大阅读其它工具卡不受影响。
     let reward = 0;
     let rewardLabel = '';
-    // R316-2：【古诗词应用】按主题打卡 +1⭐（与好词使用同为逐条工具卡，可撤销 / 可扣回）
-    if(kind==='cnWordUse'){ reward=1; rewardLabel='好词使用 +1⭐'; }
-    // R59-1：人文拓展 / 综合素养 每篇 +1⭐
-    else if(SUZHI_UNLOCK_KINDS.indexOf(kind) >= 0){ reward=1; rewardLabel='拓展素养 +1⭐'; }
-    // R228：计算小超市每日全对并完成打卡 +2⭐
-    else if(kind==='calcDaily'){ reward=2; rewardLabel='计算小超市全对 +2⭐'; }
-    // R247-2：新世界·英语专区·拓展练习「3500 词」——单个分类卡片打卡 +5⭐（readFlags 幂等，不重复发放）
-    else if(kind==='en3500cat'){ reward=5; rewardLabel='3500 词分类 +5⭐'; }
+    // R389：以下四项数值均可在设置中心「打卡任务配置」里改，改完立即按新值结算
+    // R316-2：【古诗词应用】按主题打卡（与好词使用同为逐条工具卡，可撤销 / 可扣回）
+    if(kind==='cnWordUse'){ reward=getStarRule('wordUse'); rewardLabel='好词使用 +'+reward+'⭐'; }
+    // R59-1：人文拓展 / 综合素养 每篇
+    else if(SUZHI_UNLOCK_KINDS.indexOf(kind) >= 0){ reward=getStarRule('suzhi'); rewardLabel='拓展素养 +'+reward+'⭐'; }
+    // R228：计算小超市每日全对并完成打卡
+    else if(kind==='calcDaily'){ reward=getStarRule('calcDaily'); rewardLabel='计算小超市全对 +'+reward+'⭐'; }
+    // R247-2：新世界·英语专区·拓展练习「3500 词」——单个分类卡片（readFlags 幂等，不重复发放）
+    else if(kind==='en3500cat'){ reward=getStarRule('en3500'); rewardLabel='3500 词分类 +'+reward+'⭐'; }
     if(reward>0){
       st.archive.totalStars = (st.archive.totalStars||0) + reward;
       st.archive.exp = (st.archive.exp||0) + reward;
@@ -30739,8 +30842,14 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
      en = 英语阅读面板（日常交流 / 英语短文）→ +3⭐
      单独落在 readingPanelDone['<panel>::<日期>']，与逐条 readFlags 互不影响；
      取消任一张卡导致「未集齐」时按同额扣回，绝不重复发放。 */
+  /* R389：面板奖励数值改由设置中心「打卡任务配置」决定（cnPanel / enPanel），默认仍为 5 / 3。 */
   const READING_PANEL_BONUS = { cn:5, en:3 };
-  function readingPanelStarOf(panel){ return READING_PANEL_BONUS[String(panel||'')] || 0; }
+  function readingPanelStarOf(panel){
+    const p = String(panel||'');
+    if(p !== 'cn' && p !== 'en') return 0;
+    const v = getStarRule(p === 'cn' ? 'cnPanel' : 'enPanel');
+    return (typeof v === 'number' && isFinite(v)) ? Math.max(0, v) : (READING_PANEL_BONUS[p] || 0);
+  }
   function isReadingPanelComplete(panel){
     const st = load();
     const k = String(panel||'') + '::' + todayStr();
@@ -30748,7 +30857,8 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
   }
   function markReadingPanelComplete(panel){
     const stars = readingPanelStarOf(panel);
-    if(!stars) return {ok:false, msg:'未知面板'};
+    // R389：星星数配成 0 时仍允许记账（只是不发星），不能当成「未知面板」
+    if(String(panel||'') !== 'cn' && String(panel||'') !== 'en') return {ok:false, msg:'未知面板'};
     const st = load();
     const key = String(panel) + '::' + todayStr();
     if(st.readingPanelDone && st.readingPanelDone[key]) return {ok:false, already:true, stars};
@@ -31404,9 +31514,11 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     BAIKE_CATS.forEach(c=>{ if(c==='猜谜') return; if(!st.baikeFlags[today+'::'+c]) allDone = false; });
     let justAllCompleted = false;
     if(allDone && !st.baikeFlags[today+'::__allRewarded']){
-      st.baikeFlags[today+'::__allRewarded'] = true;
-      st.archive.totalStars = (st.archive.totalStars||0) + 5;
-      st.archive.exp = (st.archive.exp||0) + 5;
+      // R389：数值由设置中心「打卡任务配置 · 百科讲堂」决定，并把实际发放量记下来供撤销时对齐
+      const _bk = getStarRule('baike');
+      st.baikeFlags[today+'::__allRewarded'] = { stars: _bk };
+      st.archive.totalStars = (st.archive.totalStars||0) + _bk;
+      st.archive.exp = (st.archive.exp||0) + _bk;
       justAllCompleted = true;
     }
     save(st);
@@ -31420,13 +31532,17 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     if(!st.baikeFlags[key]) return {ok:false, msg:'未打卡'};
     delete st.baikeFlags[key];
     st.baikeCounts[cat] = Math.max(0, (st.baikeCounts[cat]||1) - 1);
-    // 若撤销前已是「今日全勤奖励」，扣回 5⭐ 并解除标记
+    // 若撤销前已是「今日全勤奖励」，按实际发放量扣回并解除标记
     let refunded = 0;
     if(st.baikeFlags[today+'::__allRewarded']){
-      st.archive.totalStars = Math.max(0, (st.archive.totalStars||0) - 5);
-      st.archive.exp = Math.max(0, (st.archive.exp||0) - 5);
+      const _rec = st.baikeFlags[today+'::__allRewarded'];
+      const _st = (typeof _rec === 'number') ? _rec
+                : (_rec && typeof _rec === 'object' && typeof _rec.stars === 'number') ? _rec.stars
+                : getStarRule('baike');
+      st.archive.totalStars = Math.max(0, (st.archive.totalStars||0) - _st);
+      st.archive.exp = Math.max(0, (st.archive.exp||0) - _st);
       delete st.baikeFlags[today+'::__allRewarded'];
-      refunded = 5;
+      refunded = _st;
     }
     save(st);
     return {ok:true, refunded, count: st.baikeCounts[cat]};
@@ -36702,6 +36818,8 @@ be 动词：am / is → was；are → were
     toggleKewenLessonWordLib,
     // V73-Req4：上海 1-5 年级课内古诗文「已学」持久化
     getShGushiLearned, toggleShGushiLearned,
+    /* R389：设置中心「打卡任务配置」—— 平台全部打卡星星规则，可逐项读取 / 修改 / 复位 */
+    STAR_RULE_DEFS, getStarRules, getStarRule, setStarRule, resetStarRules,
     // R260-6.2：新世界·英语专区「3500 词」已掌握 / 需巩固标记
     getEn3500Marks, setEn3500Mark, getEn3500Mark, resetEn3500Marks, en3500AllMastered
   };
@@ -39888,13 +40006,14 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
           }
         });
       });
-      // R61-8：素材卡「素材打卡」按钮；R388：单条打卡固定 +1⭐（可取消扣回）
+      // R61-8：素材卡「素材打卡」按钮；R388：单条打卡发星（可取消扣回）
+      // R389：数值由设置中心「打卡任务配置 · 作文素材」决定
       slotBody.querySelectorAll('[data-sc-checkin]').forEach(btn=>{
         if(btn._scCkBound) return; btn._scCkBound = true;
         btn.addEventListener('click', (e)=>{
           e.stopPropagation();
           const key = btn.getAttribute('data-sc-checkin') || '';
-          const SC_STAR = 1;
+          const SC_STAR = (()=>{ try{ return Math.max(0, Number(window.Store.getStarRule('sucai')) || 0); }catch(_){ return 1; } })();
           if(window.Store.isReadingRead('ywSucai', key)){
             window.Store.unmarkReadingRead('ywSucai', key);
             addStars(-SC_STAR);
@@ -39937,12 +40056,16 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
         const btn = card.querySelector('[data-sh-learn]');
         const id = btn ? btn.getAttribute('data-sh-learn') : null;
         if(!id) return;
-        const learned = (window.Store && window.Store.toggleShGushiLearned) ? window.Store.toggleShGushiLearned(id) : [];
+        // R389：古诗词与文言文各自独立的星数配置，按卡片类型结算
+        const _shType = card.getAttribute('data-sh-type') === 'wenyan' ? 'wenyan' : 'gushi';
+        const learned = (window.Store && window.Store.toggleShGushiLearned) ? window.Store.toggleShGushiLearned(id, _shType) : [];
         const isL = learned.indexOf(id) >= 0;
+        let _shStar = 0;
+        try{ _shStar = Math.max(0, Number(window.Store.getStarRule(_shType)) || 0); }catch(e){}
         card.classList.toggle('sh-learned', isL);
         if(btn){ btn.classList.toggle('on', isL); btn.textContent = isL ? '✅已学' : '□未学'; }
         if(isL) playCheckinSound();
-        toast(isL ? '🎉 已学 +1⭐' : '已取消打卡 −1⭐');
+        toast(isL ? ('🎉 已学' + (_shStar > 0 ? ' +' + _shStar + '⭐' : '')) : ('已取消打卡' + (_shStar > 0 ? ' −' + _shStar + '⭐' : '')));
       };
       slotBody.querySelectorAll('.sh-poem-card').forEach(card=>{
         card.addEventListener('click', (e)=>{
@@ -40587,7 +40710,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     const splitRe = isWenyan ? /(?<=[。？！])/ : /(?<=[。？！；，、])/;
     const lines = (it.text||'').split(splitRe).filter(s=>s.trim()).map(s=>`<div class="sh-line">${esc(s)}</div>`).join('');
     return `
-      <div class="sh-poem-card${isL?' sh-learned':''}" data-sh-id="${it.id}">
+      <div class="sh-poem-card${isL?' sh-learned':''}" data-sh-id="${it.id}" data-sh-type="${isWenyan?'wenyan':'gushi'}">
         <div class="sh-poem-head">
           <span class="sh-grade-badge">${it.grade}·${it.term}</span>
           <button class="sh-learn-btn ${isL?'on':''}" data-sh-learn="${it.id}">${isL?'✅已学':'□未学'}</button>
@@ -56398,8 +56521,14 @@ function renderKMAdmin(){
     const total = items.length;
     const done = xsNoteDoneCount(items);
     const complete = total > 0 && done === total;
-    const starN = total ? Math.round(done/total*5) : 0;
-    const starStr = '⭐'.repeat(starN) + '☆'.repeat(5-starN);
+    /* R389：星星统计与实际发放口径对齐 —— 只有本 Lesson 全部打卡完成才发星，
+       星数取「打卡任务配置」里课堂笔记 / 课前测各自的值，不再按图片比例折算成 5 星。 */
+    const lessonStar = (()=>{
+      const k = xsModeIsPretest() ? 'pretest' : 'notes';
+      try{ return Math.max(0, Number(S.getStarRule(k)) || 0); }catch(_){ return 2; }
+    })();
+    const starN = complete ? lessonStar : 0;
+    const starStr = '⭐'.repeat(starN) + '☆'.repeat(Math.max(0, lessonStar - starN));
     const nk = xsNoteKey();
     const cardsHtml = total ? items.map((it,k)=>{
       const d = S.isReadingRead(xsReadKind(), nk+'::'+k);
@@ -56445,7 +56574,7 @@ function renderKMAdmin(){
           <button type="button" class="pbtn small" data-xs-note-add="1" title="导入${xsModeLabel()}照片（相册 / 文件夹）">➕ 新增</button>
           <button type="button" class="pbtn small${_xsNoteDelMode?' is-on':''}" data-xs-note-del-mode="1" title="${_xsNoteDelMode?'退出删除模式':'进入删除模式后可点击图片删除'}">🗑 删除</button>
         </span>
-        <span class="xs-note-pick-stars"><span class="en-unit-star-icons">${starStr}</span><span class="en-unit-star-num">${done}/${total} · ${starN}/5⭐</span></span>
+        <span class="xs-note-pick-stars"><span class="en-unit-star-icons">${starStr}</span><span class="en-unit-star-num">${done}/${total} · ${starN}/${lessonStar}⭐</span></span>
       </div>
       ${_xsNoteDelMode ? `<div class="en-kp-del-hint">🗑 删除模式已开启：点击任意图片即可删除（每张都会再次确认）</div>` : ''}
       <div class="kp-img-grid${_xsNoteDelMode?' is-del-mode':''}">${cardsHtml}</div>
@@ -56537,11 +56666,15 @@ function renderKMAdmin(){
       S.markReadingRead(xsReadKind(), key);
       playCheckinSound();
     }
-    /* R388：课堂笔记 / 课前测 —— 每个 Lesson 打卡完成固定 +2⭐（取消则同额扣回） */
-    const XS_LESSON_STAR = 2;
+    /* R388：课堂笔记 / 课前测 —— 每个 Lesson 打卡完成发星（取消则同额扣回）
+       R389：两项数值各自独立，由设置中心「打卡任务配置」决定 */
+    const XS_LESSON_STAR = (()=>{
+      const k = xsModeIsPretest() ? 'pretest' : 'notes';
+      try{ return Math.max(0, Number(S.getStarRule(k)) || 0); }catch(_){ return 2; }
+    })();
     const now = allDone();
-    if(!was && now){ addStars(XS_LESSON_STAR); toast('🎉 本 Lesson 全部完成 +' + XS_LESSON_STAR + '⭐'); }
-    else if(was && !now){ addStars(-XS_LESSON_STAR); }
+    if(!was && now){ if(XS_LESSON_STAR > 0){ addStars(XS_LESSON_STAR); } toast('🎉 本 Lesson 全部完成' + (XS_LESSON_STAR > 0 ? ' +' + XS_LESSON_STAR + '⭐' : '')); }
+    else if(was && !now){ if(XS_LESSON_STAR > 0){ addStars(-XS_LESSON_STAR); } }
     renderXsNotes();
   }
   // 删除图片（确认 → 重排打卡下标 → 删除，避免「已学」错位）
@@ -66492,7 +66625,10 @@ function init(){
     return n;
   }
   function setTheme(t){
-    upd(c => { c.ui.theme = (t === 'light' ? 'light' : 'zoo'); });
+    /* R389：设置中心「平台显示选择」只保留 浅色 / 深色 两档。
+       浅色 = 平台默认外观（存 zoo，与当前看到的一致）；深色 = theme-dark-r271。 */
+    const v = (t === 'dark') ? 'dark' : 'zoo';
+    upd(c => { c.ui.theme = v; });
     applyUi();
     return true;
   }
@@ -66505,6 +66641,8 @@ function init(){
       b.classList.toggle('r271-nick-toast', c.ui.nickToast !== false);
       b.classList.toggle('r271-child', !!c.childMode && (S.load().profile || {}).mode !== 'parent');
       b.classList.toggle('theme-light-r271', c.ui.theme === 'light');
+      /* R389：平台显示选择 —— 深色模式（变量层整套覆盖，不改任何业务数据） */
+      b.classList.toggle('theme-dark-r271', c.ui.theme === 'dark');
       b.style.zoom = String(c.ui.fontScale || 1);
       /* R271-5.1.2：孩子模式只保留「今日任务 / 种植园 / 知识秘境」相关设置卡 */
       qa('.settings-grid .settings-card').forEach(function(el){
@@ -66627,14 +66765,9 @@ function init(){
      · 原「种植园」「知识秘境」两页签的设置已全部收在 设置中心 → 游戏设置；
      · 备份增强并入「数据同步」、存储诊断并入「数据净化」、提醒并入提醒卡，重复项不再单列。
      设置中心按键按需求放在「数据净化」右侧。 */
+  /* R389：功能中心整体更名「设置中心」，并删除任务与请假 / 打卡海报 / 错题复盘 /
+     成长报表 / 学科练习 / 轻量工具 / 数据净化 七个模块入口，只保留设置中心本体。 */
   const TABS = [
-    { id:'tasks', ico:'🗂️', name:'任务与请假' },
-    { id:'poster', ico:'🖼️', name:'打卡海报' },
-    { id:'wrong', ico:'📝', name:'错题复盘' },
-    { id:'report', ico:'📊', name:'成长报表' },
-    { id:'study', ico:'📚', name:'学科练习' },
-    { id:'tools', ico:'🧰', name:'轻量工具' },
-    { id:'clean', ico:'🧹', name:'数据净化' },
     { id:'prefs', ico:'⚙️', name:'设置中心' }
   ];
   const HELP = {
@@ -66647,7 +66780,7 @@ function init(){
     report:'成长报表：按周 / 月查看学科完成率、星星趋势与每条任务详情，可导出 PNG / Markdown。',
     clean:'数据净化：只扫描 + 去除可判定的重复项，不认识的数据一律保留，绝不删除用户内容。'
   };
-  let root = null, modal = null, curTab = 'tasks', wrongFilter = '全部', reportPeriod = 'week';
+  let root = null, modal = null, curTab = 'prefs', wrongFilter = '全部', reportPeriod = 'week';
   /* R274-2.1 右下角快捷键（重做）：
      默认只显示一枚 ⚡，原来常驻的五个功能按键收起隐藏；
      点击 ⚡ 后它上方的托盘展开，五个按键以「图标 + 名称」逐个出现，点任一键
@@ -66660,7 +66793,7 @@ function init(){
        R349-全局2：设置中心已整合进功能中心，⚡ 托盘不再单列「设置中心」入口。
        R351-闪电1：功能中心移到模式切换下方。 */
     { act:'mode', ico:'🔄', label:'模式切换' },
-    { act:'open', ico:'🧰', label:'功能中心' }
+    { act:'open', ico:'🧰', label:'设置中心' }
   ];
   const DOCK_ACTS = DOCK_SHORTCUTS.map(function(x){ return x.act; });
   let dockMenuOpen = false;
@@ -66897,7 +67030,7 @@ function init(){
     const b = q('#r271Body'); if(!b) return;
     /* 重绘前先把设置中心整块归还原位，避免被 innerHTML 清掉节点 */
     r349UnmountSettings();
-    const fn = RENDER[curTab] || RENDER.tasks;
+    const fn = RENDER[curTab] || RENDER.prefs;
     b.innerHTML = fn();
     if(curTab === 'prefs') r349MountSettingsTab();
     b.scrollTop = 0;
@@ -66921,22 +67054,33 @@ function init(){
      备份增强归入「数据同步」、存储诊断归入「数据净化」、提醒归入设置中心的提醒卡，重复项已清除。 */
   function r357SecHtml(){
     const c = cfg(), pin = (() => { try{ return S.getPin(); }catch(e){ return ''; } })();
+    /* R389：删除「孩子模式界面」与「主题 / 字号 / 触控 / Nick IP」两张设置卡；
+       新增【平台显示选择】（浅色 / 深色）与【打卡任务配置】（平台全部星星规则，可逐项修改）。 */
+    const _disp = (c.ui.theme === 'dark') ? 'dark' : 'light';
+    const _rules = (() => { try{ return S.getStarRules() || {}; }catch(e){ return {}; } })();
+    const _defs = (S && S.STAR_RULE_DEFS) || [];
+    const _starRows = _defs.map(function(d){
+      const v = (_rules[d.key] == null) ? d.def : _rules[d.key];
+      return '<div class="r389-star-row"><span class="r389-star-name">' + E(d.label) + '</span>'
+        + '<input class="r271-in r389-star-in" type="number" min="0" max="' + (d.max || 20) + '" step="1" value="' + E(String(v)) + '" data-star-rule="' + E(d.key) + '" aria-label="' + E(d.label) + '" />'
+        + '<span class="r389-star-unit">⭐</span></div>';
+    }).join('');
     return '<div class="r357-merged-sec">'
-      + '<div class="r271-h3 r357-sec-title">🔐 安全与外观</div>'
+      + '<div class="r271-h3 r357-sec-title">🔐 安全</div>'
       + card('🔒 家长密码 PIN 锁（重置 / 导入备份 / 修改任务计划）',
         row('<label class="r271-chk"><input type="checkbox" id="pinOn"' + (c.pin.enabled?' checked':'') + '/>启用家长锁</label>'
           + input('pinVal','','设置 4 位数字密码','password') + btn('pin-save','保存 PIN', '', 'primary'))
         + muted('当前 PIN：' + (pin ? '已设置' : '未设置') + '　孩子模式无法修改高危设置。'))
-      + card('👦 孩子模式界面（只显示今日任务 / 种植园 / 知识秘境）',
-        row('<label class="r271-chk"><input type="checkbox" id="childModeOn"' + (c.childMode?' checked':'') + '/>开启简化界面</label>' + btn('child-save','保存', '', 'primary'))
-        + muted('仅在「学生模式」下生效；家长模式仍展示完整设置菜单。'))
-      + card('🎨 主题 / 字号 / 触控 / Nick IP',
-        row(sel('themeSel', [['zoo','疯狂动物城（默认）'],['light','简约浅色']], c.ui.theme) + sel('fontSel', [[0.9,'小'],[1,'标准'],[1.1,'大'],[1.2,'超大']], c.ui.fontScale) + btn('ui-save','保存外观', '', 'primary'))
-        + row('<label class="r271-chk"><input type="checkbox" id="bigTouch"' + (c.ui.bigTouch?' checked':'') + '/>放大触控热区</label>'
-          + '<label class="r271-chk"><input type="checkbox" id="safeEdge"' + (c.ui.safeEdge?' checked':'') + '/>弹窗安全边距</label>'
-          + '<label class="r271-chk"><input type="checkbox" id="nickToast"' + (c.ui.nickToast?' checked':'') + '/>toast 带 Nick 头像</label>'
-          + '<label class="r271-chk"><input type="checkbox" id="autoCheer"' + (c.ui.autoCheer?' checked':'') + '/>完成必做弹鼓励</label>')
-        + muted('字号跟随系统缩放档位手动微调；主题切换不改动任何业务数据。'))
+      + '<div class="r271-h3 r357-sec-title">🖥️ 平台显示选择</div>'
+      + card('🖥️ 平台显示选择',
+        row('<label class="r271-chk"><input type="radio" name="r389Display" value="light" data-display-sel="light"' + (_disp === 'light' ? ' checked' : '') + '/>浅色</label>'
+          + '<label class="r271-chk"><input type="radio" name="r389Display" value="dark" data-display-sel="dark"' + (_disp === 'dark' ? ' checked' : '') + '/>深色</label>')
+        + muted('切换即时生效；只影响界面配色，不改动任何打卡记录与本地数据。'))
+      + '<div class="r271-h3 r357-sec-title">⭐ 打卡任务配置</div>'
+      + card('⭐ 打卡任务配置（平台全部星星规则 · 修改后实时生效）',
+        '<div class="r389-star-grid">' + _starRows + '</div>'
+        + row(btn('star-reset','恢复默认值', '', ''))
+        + muted('每项可填 0–20；修改后立即按新数值结算，已发放的星星不追溯。'))
       + '</div>';
   }
   /* R354-功能2：设置中心页签 —— 整页内容内嵌到功能中心内容区，与其他页签展示方式一致 */
@@ -67277,6 +67421,8 @@ function init(){
       /* 设置 / 安全 */
       case 'pin-save': guard(()=>go(()=>{ setPinEnabled(chk('pinOn'), val('pinVal')); tip('🔒 家长锁已更新'); render(); })); break;
       case 'child-save': guard(()=>go(()=>{ upd(c=>{ c.childMode = chk('childModeOn'); }); applyUi(); tip('👦 孩子模式界面已更新'); render(); })); break;
+      /* R389：打卡任务配置 —— 一键恢复全部默认星数 */
+      case 'star-reset': guard(()=>go(()=>{ try{ S.resetStarRules(); }catch(e){} tip('⭐ 星星规则已恢复默认'); render(); })); break;
       case 'backup-now': go(()=>{ const p=backupPayload(); if(!p){ tip('备份生成失败'); return; } dlText(JSON.stringify(p), backupName(), 'application/json;charset=utf-8'); upd(c=>{ c.backup.lastAt=Date.now(); }); tip('💾 备份已导出（文件名带时间戳）'); }); break;
       case 'backup-snapshot': go(()=>{ const s=takeSnapshot(); tip(s ? '📸 当前快照已生成，可随时回退' : '快照生成失败'); render(); }); break;
       case 'backup-preview': go(()=>{ const f=q('#backupFile'), file=f&&f.files&&f.files[0]; const box=q('#r271BackupPreview'); if(!file){ tip('请先选择备份文件'); return; } const fr=new FileReader(); fr.onload=()=>{ try{ const p=JSON.parse(String(fr.result||'{}')); const s=backupSummary(p); window.__R271_PENDING_BACKUP__=p; if(box) box.innerHTML='<b>备份摘要</b><div class="r271-log">任务 '+s.tasks+' 个 · 打卡 '+s.records+' 条 · ⭐ '+s.stars+' · 田地 '+s.plots+' 块 · 备忘 '+s.memos+' 条 · 错题 '+s.wrongs+' 条 · 摘抄 '+s.excerpts+' 条 · 单元目标 '+s.goals+' 个 · 作息 '+s.health+' 天 · '+(s.schedule?'含课程表':'无课程表')+' · '+Math.round(s.bytes/1024)+' KB</div>'+muted('确认后采用「合并」策略导入，不会清空现有数据。'); tip('✅ 备份预览已生成'); }catch(err){ if(box) box.innerHTML='<div class="r271-log">❌ 文件不是有效的 JSON 备份</div>'; } }; fr.readAsText(file); }); break;
@@ -67313,6 +67459,26 @@ function init(){
       // 规则类型切换时提示附加输入格式（不自动保存，避免误写）
       const id = t.getAttribute('data-rule'), ex = q('#extra-' + id);
       if(ex) ex.placeholder = t.value === 'once' ? 'YYYY-MM-DD' : (t.value === 'weekly' ? '星期 0-6，逗号分隔' : '无需填写');
+    }
+    /* R389：平台显示选择 —— 浅色 / 深色，切换即时生效并落库 */
+    if(t && t.hasAttribute && t.hasAttribute('data-display-sel')){
+      setTheme(t.value === 'dark' ? 'dark' : 'light');
+      try{ toast(t.value === 'dark' ? '🌙 已切换深色显示' : '☀️ 已切换浅色显示'); }catch(_){}
+      return;
+    }
+    /* R389：打卡任务配置 —— 改一项即写一项，下一笔打卡按新值结算 */
+    if(t && t.hasAttribute && t.hasAttribute('data-star-rule')){
+      const k = t.getAttribute('data-star-rule');
+      const raw = String(t.value == null ? '' : t.value).trim();
+      const n = Math.floor(Number(raw));
+      if(!isFinite(n) || n < 0){ t.value = '0'; }
+      const v = Math.max(0, Math.min(isFinite(n) ? n : 0, 20));
+      try{
+        const r = S.setStarRule(k, v);
+        t.value = String((r && typeof r.value === 'number') ? r.value : v);
+        toast('⭐ 已更新：' + v + ' 星（实时生效）');
+      }catch(_){ }
+      return;
     }
   }
 
