@@ -12506,14 +12506,45 @@ button,.pbtn,.primary-btn,.nav-btn,[data-go],[data-check],[data-r319-act],
 .r339-bl-acts{display:flex;gap:8px;flex-wrap:wrap}
 .r339-bl .r319-bl-head-ops{display:flex;gap:8px;flex-wrap:wrap}
 .r339-bl .r319-cat-grid{margin-top:2px}
+/* R385-1：我的书架右侧搜索框（靠右、命中列表浮层） */
+.r385-bl-search{position:relative;flex:0 0 auto;margin-left:auto;min-width:190px}
+.r385-bl-search-input{
+  width:190px;height:34px;padding:0 12px;border-radius:999px;
+  border:1px solid var(--r379-sel-border);
+  background:var(--tone-050);color:var(--tone-900);
+  font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.r385-bl-search-input::placeholder{color:rgba(30,58,138,.45)}
+.r385-bl-search-input:focus{
+  border-color:var(--tone-600);
+  box-shadow:0 0 0 3px rgba(47,111,199,.14);
+}
+.r385-bl-search-list{
+  position:absolute;right:0;top:calc(100% + 6px);z-index:60;
+  width:300px;max-height:280px;overflow:auto;padding:6px;
+  border-radius:14px;border:1px solid rgba(30,58,138,.14);
+  background:var(--tone-050);box-shadow:0 12px 30px rgba(22,48,107,.18);
+}
+.r385-bl-hit{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  width:100%;padding:7px 10px;border:0;border-radius:10px;
+  background:transparent;text-align:left;cursor:pointer;
+}
+.r385-bl-hit:hover,.r385-bl-hit:focus-visible{background:rgba(164,208,255,.28)}
+.r385-hit-title{font-size:13px;font-weight:600;color:var(--tone-900)}
+.r385-hit-meta{font-size:11px;color:rgba(30,58,138,.62)}
+.r385-bl-hit-empty{padding:10px;font-size:12px;color:rgba(30,58,138,.6);text-align:center}
+@media (max-width:640px){
+  .r385-bl-search,.r385-bl-search-input{width:100%;min-width:0}
+  .r385-bl-search-list{width:100%;left:0;right:auto}
+}
 @media (max-width:640px){
   .r339-bl-acts{width:100%}
   .r339-bl-acts .pbtn{flex:1 1 auto}
 }
 
 /* ---- R339-3.3 / 3.4：书单卡片作者不再带「著」，并右移靠近已读键；
-        书名+作者优先同一行，空间不足时作者换行、书名独占一行 ---- */
-.r319-book-row{flex-wrap:wrap;gap:6px 8px}
+        书名+作者优先同一行，空间不足时作者换行、书名独占一行 ---- */.r319-book-row{flex-wrap:wrap;gap:6px 8px}
 .r319-book-name{flex:1 1 auto;min-width:12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r319-book-author{flex:0 0 auto;margin-left:auto;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r319-book-row .r319-read{flex:0 0 auto}
@@ -13511,6 +13542,30 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
 .page-math .calc-bank-tab.active span,
 #modalCalcBank .calc-bank-tab.active span,
 #modalCalcWrong .calc-bank-tab.active span{color:var(--r383-sel-fg) !important;text-shadow:none}
+
+/* ==== R385：金句卡（每日阅读「文学小常识」下方 + 收录书屋「高分金句」） ==== */
+.dl-jinju{margin-top:10px}
+.bs-jinju-item{display:flex;flex-direction:column;gap:8px}
+.jj-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--tone-050);border:1px solid rgba(30,58,138,.10)}
+.jj-row.jj-high{background:linear-gradient(135deg,rgba(164,208,255,.34),rgba(143,193,247,.20));border-color:rgba(47,111,199,.28)}
+.jj-tag{flex:0 0 auto;min-width:66px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-align:center;background:rgba(30,58,138,.08);color:var(--tone-800)}
+.jj-tag-high{background:var(--tone-700);color:#fff}
+.jj-text{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.75;color:var(--tone-900);white-space:pre-wrap;word-break:break-word}
+.is-jinju-daily .ri-body{padding-top:2px}
+.is-jinju-daily .jj-text{font-size:13.5px}
+@media (max-width:640px){
+  .jj-row{flex-direction:column;gap:4px}
+  .jj-tag{min-width:0;align-self:flex-start}
+}
+
+/* ==== R385：课堂笔记 / 课前测「新增·删除」并入 Lesson 右侧同一行 ==== */
+.xs-note-filter-bar .xs-note-inline-actions{flex:0 0 auto;margin-left:2px}
+.xs-note-filter-bar .xs-note-inline-actions .pbtn{padding:6px 12px;border-radius:10px;white-space:nowrap}
+.xs-note-filter-bar .xs-note-inline-actions .pbtn.is-on{background:var(--tone-700);border-color:var(--tone-700);color:#fff}
+@media (max-width:640px){
+  .xs-note-filter-bar .xs-note-inline-actions{margin-left:0;order:3}
+  .xs-note-filter-bar .xs-note-pick-stars{order:4}
+}
 
 </style>
 </head>
@@ -14729,17 +14784,18 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
         <!-- R250-1：页签顺序调整 —— 课堂笔记移至「语法」与「学而思练习」之间；学而思练习与词汇语法巩固互换 -->
         <!-- R363-学而思1：七个按键分两个区域卡片放置 —— 学习类（词汇/KET词组/语法/课堂笔记）+ 巩固类（课前测/每日巩固/学而思练习） -->
         <div class="r363-tab-zone">
-        <button class="sub-tab active" data-xs-cat="words" data-page-node-id="bIdFhDZ9zmRt3QscgXNna5">🔤 词汇</button>
+        <button class="sub-tab active" data-xs-cat="words" data-page-node-id="bIdFhDZ9zmRt3QscgXNna5">🔤 学而思词汇</button>
         <button class="sub-tab" data-xs-cat="ket" data-page-node-id="R354KetTab">🔗 KET词组</button>
         <button class="sub-tab" data-xs-cat="grammar" data-page-node-id="pk7ufwpxLS7x5Xj5vu8FRB">📐 语法</button>
         <button class="sub-tab" data-xs-cat="notes" data-page-node-id="R218xsNoteTab">📝 课堂笔记</button>
         </div>
         <div class="r363-tab-zone">
-        <!-- R312-8：课堂笔记与每日巩固之间新增「课前测」子板块（学年 + Lesson，排版同课堂笔记） -->
-        <button class="sub-tab" data-xs-cat="pretest" data-page-node-id="R312xsPretestTab">🧪 课前测</button>
         <!-- V21-1：巩固打卡子板块（每日默写）；R247-3 改名「词汇语法巩固」；R250-1 与学而思练习互换位置
-             R260-4.1：板块按键名称改为「每日巩固」 -->
+             R260-4.1：板块按键名称改为「每日巩固」；R385：与「课前测」互换位置，每日巩固在前 -->
         <button class="sub-tab" data-xs-cat="checkin" data-page-node-id="16Lidsc7U9X3IdqhZRSIjY">🎯 每日巩固</button>
+        <!-- R312-8：课堂笔记与每日巩固之间新增「课前测」子板块（学年 + Lesson，排版同课堂笔记）
+             R385：与「每日巩固」互换位置 -->
+        <button class="sub-tab" data-xs-cat="pretest" data-page-node-id="R312xsPretestTab">🧪 课前测</button>
         <!-- R247-3：学而思练习独立板块（课堂练习 / 课前测 / 各类测试记录）；R250-1 移至词汇语法巩固之后 -->
         <button class="sub-tab" data-xs-cat="exercise" data-page-node-id="R247xsExerciseTab">📝 学而思练习</button>
         </div>
@@ -14877,7 +14933,7 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
         <!-- R59-5：「📥 收录今日」按键已移除 —— 收录统一由每日 23:30 定时自动归档完成 -->
         <!-- R61-3：归档状态标记文字已按需求删除 -->
       </div>
-      <div class="bs-page-intro" data-page-node-id="CXfmIhyvSrGBLLreL5IfAK">好词好句 · 好词使用 · 文学小常识 · 古诗词鉴赏 · 古诗词应用 · 优秀作文 · 成语学习 · 日常交流 · 英语短文 —— 全部内容按主题分类，点主题栏切换，分页浏览（每日 23:30 自动收录当日打卡内容）</div>
+      <div class="bs-page-intro" data-page-node-id="CXfmIhyvSrGBLLreL5IfAK">好词好句 · 好词使用 · 高分金句 · 文学小常识 · 古诗词鉴赏 · 古诗词应用 · 优秀作文 · 成语学习 · 日常交流 · 英语短文 —— 全部内容按主题分类，点主题栏切换，分页浏览（每日 23:30 自动收录当日打卡内容）</div>
       <!-- R57-2：主题栏 —— 按主题分类切换（好词好句 / 文学小常识 / 古诗词鉴赏 / 优秀作文 / 日常交流 / 英语短文） -->
       <div class="bs-tabs" id="bsTabs" data-page-node-id="bsR57tabs0001"></div>
       <!-- R57-2：主题内容区 —— 单主题展示 + 分页（各主题独立页码，每页 8 条） -->
@@ -14894,6 +14950,8 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
         <div class="bs-theme-body" id="bsColSpeak" hidden data-page-node-id="bsR57body0004"></div>
         <div class="bs-theme-body" id="bsColPassage" hidden data-page-node-id="bsR57body0005"></div>
         <div class="bs-theme-body" id="bsColChengyu" hidden data-page-node-id="bsR57body0006"></div>
+        <!-- R385：收录书屋新增次级板块「高分金句」（普通句子 + 高分金句成对展示） -->
+        <div class="bs-theme-body" id="bsColJinju" hidden data-page-node-id="R385bsJinjuBody"></div>
       </div>
     </div>
   </div></section>
@@ -16891,6 +16949,8 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
 <script src="./assets/seed_reading_seed_v15.js"></script>
 <!-- R273-6：文学小常识 298 条（好词好句每日卡 + 收录书屋文学小常识详情页读取 window.WENXUE_CHANGSHI_SEED） -->
 <script src="./assets/seed_wenxue_changshi_seed.js"></script>
+<!-- R385：金句 168 组（普通句子 / 高分金句成对，每日阅读金句卡 + 收录书屋高分金句读取 window.JINJU_SEED） -->
+<script src="./assets/seed_jinju_seed.js"></script>
 <!-- 需求⑥：新世界·拓展素养种子数据（先于 app.js 加载，szSlot 读取 window.SUZHI_SEED） -->
 <script src="./assets/seed_suzhi_seed.js"></script>
 <!-- 百科大讲堂种子数据（先于 store.js 加载，baikeLib 读取 window.BAIKE_SEED） -->
@@ -45136,6 +45196,11 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
           <div class="r339-bl-acts">
             <button type="button" class="pbtn" id="btnR342Track" title="查看图书阅读轨迹统计">📈 读书轨迹</button>
             <button type="button" class="pbtn" id="btnR339Edit">✏️ 编辑书单</button>
+            <!-- R385-1：我的书架右侧搜索框（书名 / 作者），命中后直接打开书本详情 -->
+            <div class="r385-bl-search" id="r385BlSearchWrap">
+              <input type="search" id="r385BlSearch" class="r385-bl-search-input" placeholder="搜索书名 / 作者" autocomplete="off" aria-label="搜索书名或作者" />
+              <div class="r385-bl-search-list" id="r385BlSearchList" hidden></div>
+            </div>
           </div>
         </div>
         <div class="r319-bl-head-ops" id="r339BookOps" hidden>
@@ -47450,7 +47515,66 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     showModal('#modalR319CatAdd');
     setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(e){} }, 30);
   }
+  /* R385-1：我的书架搜索框 —— 只读检索书名 / 作者，命中后打开该书本详情弹窗。
+     不写 Store、不改任何书籍字段；被 R384 视图层归入「其他书单」的书同样可搜到。 */
+  let _r385SearchDocBound = false;
+  function r385BookHits(q){
+    const s = String(q || '').trim().toLowerCase();
+    if(!s) return [];
+    const v = _r384ShelfView();
+    const nameOf = {};
+    (v.cats || []).forEach(function(c){ if(c && c.id) nameOf[c.id] = c.name; });
+    const out = [];
+    (v.books || []).forEach(function(b){
+      if(!b) return;
+      const t = String(b.title || '').toLowerCase();
+      const a = String(b.author || '').toLowerCase();
+      if(t.indexOf(s) < 0 && a.indexOf(s) < 0) return;
+      out.push({ b: b, cat: nameOf[v.viewCat(b)] || '其他书单' });
+    });
+    return out.slice(0, 30);
+  }
+  function r385BindShelfSearch(){
+    const wrap = document.getElementById('r385BlSearchWrap');
+    const inp = document.getElementById('r385BlSearch');
+    const list = document.getElementById('r385BlSearchList');
+    if(!wrap || !inp || !list || inp._r385Bound) return;
+    inp._r385Bound = true;
+    const close = function(){ list.hidden = true; list.innerHTML = ''; };
+    const paint = function(){
+      if(!String(inp.value || '').trim()){ close(); return; }
+      const hits = r385BookHits(inp.value);
+      list.innerHTML = hits.length ? hits.map(function(h){
+        return '<button type="button" class="r385-bl-hit" data-r385-bid="' + esc(h.b.id) + '">'
+          + '<span class="r385-hit-title">《' + esc(h.b.title || '未命名') + '》</span>'
+          + '<span class="r385-hit-meta">' + esc(h.b.author || '佚名') + ' · ' + esc(h.cat) + '</span>'
+          + '</button>';
+      }).join('') : '<div class="r385-bl-hit-empty">没有找到匹配的书</div>';
+      list.hidden = false;
+    };
+    inp.addEventListener('input', paint);
+    inp.addEventListener('focus', paint);
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ inp.value = ''; close(); } });
+    list.addEventListener('click', function(e){
+      const btn = e.target.closest('[data-r385-bid]');
+      if(!btn) return;
+      e.preventDefault(); e.stopPropagation();
+      const bid = btn.getAttribute('data-r385-bid');
+      inp.value = ''; close();
+      try{ r321OpenBookDetail(bid); }catch(_){ }
+    });
+    if(!_r385SearchDocBound){
+      _r385SearchDocBound = true;
+      document.addEventListener('click', function(e){
+        if(e.target && e.target.closest && e.target.closest('#r385BlSearchWrap')) return;
+        const l = document.getElementById('r385BlSearchList');
+        if(l){ l.hidden = true; l.innerHTML = ''; }
+      });
+    }
+  }
   function r319BindBookList(){
+    /* R385-1：书架搜索框随书架重渲染重新绑定（元素已存在才生效） */
+    try{ r385BindShelfSearch(); }catch(_e){}
     // 打开书单入口
     const slotBody = document.getElementById('szSlotBody');
     if(slotBody && !slotBody._r319BlBound){
@@ -52739,6 +52863,33 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     '</div>';
     col.innerHTML = card;
   }
+  /* R385-4：每日金句卡 —— 每天自动轮换一组「普通句子 / 高分金句」，
+     打卡完全复用 cnWords 机制（同一 readFlags、+1⭐、再点取消同额扣回），不新增存储字段。 */
+  function dailyJinjuEntry(){
+    const seed = (window.JINJU_SEED || []).filter(function(x){ return x && x.n && x.h; });
+    if(!seed.length) return null;
+    const n = Math.floor(Date.now()/86400000) % seed.length;
+    return { idx: n, item: seed[n] };
+  }
+  function r385JinjuKey(idx){ return '金句·' + (idx + 1); }
+  function injectDailyJinjuCard(){
+    const col = document.getElementById('dailyJinju');
+    if(!col) return;
+    const e = dailyJinjuEntry();
+    if(!e){ col.innerHTML = '<div class="col-empty">今日暂无金句内容～</div>'; return; }
+    const key = r385JinjuKey(e.idx);
+    const isChecked = S.isReadingRead('cnWords', key);
+    col.innerHTML = '<div class="reading-item is-jinju-daily ' + (isChecked ? 'is-checked' : '') + '">'
+      + '<div class="ri-head-row">'
+      +   '<div class="ri-title">💎 今日金句 <span class="ri-meta">金句</span></div>'
+      +   '<button class="ri-checkin-btn ' + (isChecked ? 'checked' : '') + '" data-ri-checkin="cnWords::' + esc(key) + '" data-ri-label="金句" title="' + (isChecked ? '已打卡（点击取消）' : '点击打卡') + '"></button>'
+      + '</div>'
+      + '<div class="ri-body jj-body">'
+      +   '<div class="jj-row"><span class="jj-tag">普通句子</span><span class="jj-text">' + esc(e.item.n) + '</span></div>'
+      +   '<div class="jj-row jj-high"><span class="jj-tag jj-tag-high">高分金句</span><span class="jj-text">' + esc(e.item.h) + '</span></div>'
+      + '</div>'
+      + '</div>';
+  }
   /* R299-1：【每日成语 / 文学小常识】移回「好词好句」卡片内部，与好词、好句自上而下依次排列。
      fillCol('#cnColWords') 会用 innerHTML 重写整栏，所以这个容器不能在静态 HTML 里写死，
      也不能在 fillCol 之前插入 —— 由本函数在 fillCol 之后动态创建并挂到 #cnColWords 末尾
@@ -52756,12 +52907,22 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       box.innerHTML = '<div class="dl-grid">'
         + '<div class="dl-item" id="dailyLitChengyu"></div>'
         + '<div class="dl-item" id="dailyLitLore"></div>'
-        + '</div>';
+        + '</div>'
+        /* R385-3：文学小常识下方新建【金句】内容卡 */
+        + '<div class="dl-jinju" id="dailyJinju"></div>';
     }
     const pager = host.querySelector('.yw-pager');
     if(pager) host.insertBefore(box, pager);
     else host.appendChild(box);
+    /* 兼容旧节点：确保【金句】卡容器一定存在（重复渲染不重复插入） */
+    if(!box.querySelector('#dailyJinju')){
+      const j = document.createElement('div');
+      j.className = 'dl-jinju';
+      j.id = 'dailyJinju';
+      box.appendChild(j);
+    }
     injectDailyChengyuCard();
+    injectDailyJinjuCard();
   }
   // 兼容旧调用名（收录书屋等历史代码引用）：映射到新位置
   function renderDailyLitCard(){ renderDailyLitInline(); }
@@ -52847,9 +53008,10 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     const sysSent  = allWords.filter(x=>x.source!=='user' && x.meta==='好句');
     // R296-3.1：好词好句恢复 R295 之前的分组展示（一组好词 = 一张卡，原文整段展示）。
     // 逐词释义 / 例句已迁出到下方独立卡【好词使用】，不再拆散好词好句本身。
+    /* R385-2：好句内容卡整卡删除（每日阅读 + 收录书屋同步下线），只保留好词。
+       原 userW 好句与每日轮换好句都不再进入本栏。 */
     const cnWordsItems = [
-      ...haociDisplayGroups(),   // R301-4.1：好词部分与【好词使用】卡 / 收录书屋严格同源
-      ...userW.filter(x=>x.meta==='好句'), ...dailyRotate(sysSent, 1, 1)
+      ...haociDisplayGroups()
     ];
     // V19-5：日常交流 = 每日 1 个主题对话（6-7 句）
     // R56-6：主视图恢复三栏并列（语文 3 栏 + 英语 2 栏），归档内容不在此展示
@@ -52941,6 +53103,8 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     {key:'cnWords',label:'✨ 好词好句'},
     // R296-3.4：好词使用（释义 + 例句）同步进入收录书屋
     {key:'cnWordUse',label:'✨ 好词使用'},
+    /* R385-4：收录书屋新增「高分金句」次级板块（普通句子 / 高分金句成对展示） */
+    {key:'cnJinju',label:'💎 高分金句'},
     // R273-6.3：文学小常识入口 —— 固定排在「好词好句」与「古诗词鉴赏」之间
     {key:'cnLore',label:'📖 文学小常识'},
     {key:'cnPoem',label:'📜 古诗词鉴赏'},
@@ -53036,6 +53200,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
   const BS_COLS = [
     {key:'cnWords',    sel:'#bsColWords'},
     {key:'cnWordUse',  sel:'#bsColWordUse'},
+    {key:'cnJinju',    sel:'#bsColJinju'},
     {key:'cnLore',     sel:'#bsColLore'},
     {key:'cnPoem',     sel:'#bsColPoem'},
     {key:'cnPoemUse',  sel:'#bsColPoemUse'},
@@ -53063,6 +53228,11 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       // 不再只取当日 1 组；每日轮换仍由大阅读当日卡 haociDisplayGroups 承担。
       return haociUseListOf(haociAllGroups()).map(x=>({ title:x.w, meaning:x.m, example:x.e, meta:'好词使用', source:'sys' }));
     }
+    /* R385-4：高分金句 —— 全量 168 组，普通句子 + 高分金句成对展示 */
+    if(kind === 'cnJinju'){
+      return (window.JINJU_SEED || []).filter(function(x){ return x && x.n && x.h; })
+        .map(function(x, i){ return { idx:i, normal:x.n, high:x.h, meta:'高分金句', source:'sys' }; });
+    }
     if(kind === 'cnPoemUse'){
       // R316-2：全部 61 个子主题按母题顺序收录，标题带母题前缀便于按主题分类浏览
       return r316PoemFlat();
@@ -53078,6 +53248,10 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         ].filter(Boolean).join('\n')
       }));
     }
+    // R385-5：好句内容已在每日阅读与收录书屋同步下线，书屋「好词好句」只展示好词
+    if(kind === 'cnWords'){
+      return (S.getReading('cnWords') || []).filter(function(x){ return x && x.meta !== '好句'; });
+    }
     return (S.getReading(kind)||[]);
   }
   // R58-3：收录书屋条目 —— 完整展示最终内容
@@ -53085,6 +53259,13 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
   //        日常交流：主题卡 + 全部对话气泡（中英对照）完整展开
   function bsItemHtml(it, kind){
     if(!it) return '';
+    /* R385-4：高分金句 —— 严格按文档排版：普通句子在上、高分金句在下，成对展示 */
+    if(kind==='cnJinju'){
+      return '<div class="bs-item bs-jinju-item">'
+        + '<div class="jj-row"><span class="jj-tag">普通句子</span><span class="jj-text">'+esc(it.normal||'')+'</span></div>'
+        + '<div class="jj-row jj-high"><span class="jj-tag jj-tag-high">高分金句</span><span class="jj-text">'+esc(it.high||'')+'</span></div>'
+        + '</div>';
+    }
     const tagBg = it.source==='user' ? '#ffd24d;color:#14335f'
       : (it.source==='archived' ? '#dcfce7;color:#166534' : '#dbeafe;color:#1e3a8a');
     const tagTxt = it.source==='user' ? '👤 我的'
@@ -53136,7 +53317,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
   }
   // R57-2：收录书屋各主题独立页码
   // R59-5：每页条数按主题配置 —— 好词好句 6 / 古诗词鉴赏 4 / 优秀作文 2 / 日常交流 2 / 英语短文 2
-  const BS_PER_PAGE = { cnWords:6, cnWordUse:9, cnLore:6, cnPoem:4, cnPoemUse:6, cnEssay:2, enSpeaking:2, enPassage:2, cnChengyu:4 };
+  const BS_PER_PAGE = { cnWords:6, cnWordUse:9, cnJinju:2, cnLore:6, cnPoem:4, cnPoemUse:6, cnEssay:2, enSpeaking:2, enPassage:2, cnChengyu:4 };
   let _bsTab = 'cnWords';
   let _bsPage = {};
   function renderBookstoreAll(){
@@ -56224,19 +56405,12 @@ function renderKMAdmin(){
     }).join('') : '<div class="kp-empty">这个学年 · Lesson 还没有' + xsModeLabel() + '记录，点上面「➕ 新增' + xsModeLabel() + '」导入照片吧～</div>';
     target.classList.remove('xs-list-grammar','xs-list-raz');
     target.classList.add('notes-mode');
-    /* R363-学而思2：标题 + 新增 + 删除 统一放进页签按键上方的浅蓝色卡片（课堂笔记 / 课前测共用） */
+    /* R385-学而思：标题 + 新增 + 删除 的旧内容卡片整体下线（标题与按钮都不再占一整行），
+       两个按键改到内容区「Lesson」选项右侧，随筛选栏同一行展示。 */
     const _r363NoteHost = document.getElementById('xsNoteHeadHost');
     if(_r363NoteHost){
-      _r363NoteHost.hidden = false;
-      _r363NoteHost.innerHTML = `
-      <div class="r363-note-head">
-        <span class="r363-note-title">${xsModeLabel()}</span>
-        <span class="xs-note-head-actions">
-          <button type="button" class="pbtn small" data-xs-note-add="1" title="导入${xsModeLabel()}照片（相册 / 文件夹）">➕ 新增${xsModeLabel()}</button>
-          <button type="button" class="pbtn small${_xsNoteDelMode?' is-on':''}" data-xs-note-del-mode="1" title="进入删除模式后可点击图片删除">${_xsNoteDelMode?'🗑 退出删除':'🗑 删除'+xsModeLabel()}</button>
-        </span>
-      </div>`;
-      xsNoteBind(_r363NoteHost);
+      _r363NoteHost.hidden = true;
+      _r363NoteHost.innerHTML = '';
     }
     target.innerHTML = `
       <div class="math-filter-bar xs-note-filter-bar">
@@ -56256,6 +56430,11 @@ function renderKMAdmin(){
           </button>
           <div class="math-sub-tags math-filter-menu" data-xs-pick-menu="lesson" role="listbox" hidden></div>
         </div>
+        <!-- R385-学而思：新增 / 删除 移到 Lesson 选项右侧（按键文案按需求简化为「新增」「删除」） -->
+        <span class="xs-note-head-actions xs-note-inline-actions">
+          <button type="button" class="pbtn small" data-xs-note-add="1" title="导入${xsModeLabel()}照片（相册 / 文件夹）">➕ 新增</button>
+          <button type="button" class="pbtn small${_xsNoteDelMode?' is-on':''}" data-xs-note-del-mode="1" title="${_xsNoteDelMode?'退出删除模式':'进入删除模式后可点击图片删除'}">🗑 删除</button>
+        </span>
         <span class="xs-note-pick-stars"><span class="en-unit-star-icons">${starStr}</span><span class="en-unit-star-num">${done}/${total} · ${starN}/5⭐</span></span>
       </div>
       <div class="kp-add-row">
