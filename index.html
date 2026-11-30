@@ -13471,6 +13471,11 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
 @media (max-width:900px){
   .reading-bs-bar #bsMainToggle{margin-left:0}
 }
+/* R384-1：按钮迁入每日阅读子栏后，位于语文阅读/英语阅读右侧靠右展示；窄屏仍换行不遮挡 */
+.r375-subs #bsMainToggle{margin-left:auto;flex:0 0 auto}
+@media (max-width:900px){
+  .r375-subs #bsMainToggle{margin-left:0}
+}
 /* 3) 乐读数学：全部按键选中态统一走与学而思英语同款蓝色渐变 / 白字 / .15s 过渡 */
 :root{
   --r383-sel-bg:linear-gradient(135deg,var(--tone-700),var(--tone-900));
@@ -13478,6 +13483,7 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
   --r383-sel-border:var(--sky-blue);
   --r383-sel-tr:.15s;
 }
+.page-math [data-leidu-board].is-active,
 .page-math .leidu-tab.active,
 .page-math .math-sub-tag.active,
 .page-math .math-type-item.active,
@@ -13492,6 +13498,8 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
   transition:var(--r383-sel-tr) !important
 }
 /* R268 曾把 button 内所有 span/b 强制成深蓝字；选中态下改回白色，保证与学而思英语同对比度 */
+.page-math [data-leidu-board].is-active span,
+.page-math [data-leidu-board].is-active b,
 .page-math .leidu-tab.active span,
 .page-math .leidu-tab.active b,
 .page-math .math-sub-tag.active span,
@@ -14765,7 +14773,6 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
       <button class="rd-panel-btn r375-board-btn is-active" data-rd-board="daily" type="button">📖 每日阅读</button>
       <button class="rd-panel-btn r375-board-btn" data-rd-board="excerpt" type="button">✍️ 积累摘抄</button>
       <button class="rd-panel-btn r375-board-btn" data-rd-board="books" type="button">📚 书籍阅读</button>
-      <button class="rd-panel-btn r375-board-btn" data-rd-board="bs" id="bsMainToggle" data-page-node-id="ZFEhv0eT1vHraLOzEJQET1" type="button">🏠 收录书屋</button>
     </div>
 
     <!-- R375-大阅读1：书籍阅读板块（我的书架 / 书籍online） -->
@@ -14788,6 +14795,8 @@ body.r370-hide-xs-practice [data-xs-cat="practice"]{display:none!important}
       <div class="r375-subs">
         <button type="button" class="r375-sub-tab is-active" data-rd-tab="cn" id="rdTabCn">📖 语文阅读</button>
         <button type="button" class="r375-sub-tab" data-rd-tab="en" id="rdTabEn">🌐 英语阅读</button>
+        <!-- R384-1：收录书屋按键迁入每日阅读子栏，位于语文/英语阅读右侧并靠右展示 -->
+        <button class="rd-panel-btn r375-board-btn" data-rd-board="bs" id="bsMainToggle" data-page-node-id="ZFEhv0eT1vHraLOzEJQET1" type="button">🏠 收录书屋</button>
       </div>
     <!-- R298-4.1：语文阅读面板（由原页面内容卡整体迁入） -->
     <div class="rd-panel" id="rdPanelCn">
@@ -45013,21 +45022,43 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         <div class="r319-cat-grid" id="r339CatGrid"></div>
       </div>`;
   }
+  /* R384-2：旧档本地 cats 可能残留指定 6 类书单。书架所有展示视图统一在这里过滤：
+     指定名称的书单卡一律不渲染；其书籍只在展示层归入「其他书单」，
+     不写 Store —— 阅读打卡 / 页码 / 年龄段 / 推荐理由原样保留。 */
+  const R384_DROP_CAT_WORDS = ['漫画','文学','小说','历史','科学','地理'];
+  function _r384DropCat(c){
+    const n = String((c && c.name) || '');
+    return R384_DROP_CAT_WORDS.some(function(w){ return n.indexOf(w) >= 0; });
+  }
+  function _r384ShelfView(){
+    const data = _r319Bl();
+    const rawCats = (data.cats || []).filter(function(c){ return !!c; });
+    const rawBooks = (data.books || []).filter(function(b){ return !!b; });
+    const dropped = {};
+    rawCats.forEach(function(c){ if(_r384DropCat(c)) dropped[c.id] = 1; });
+    const cats = rawCats.filter(function(c){ return !_r384DropCat(c); });
+    const other = cats.filter(function(c){ return String(c.name).indexOf('其他') >= 0; })[0];
+    const viewCat = function(b){
+      const id = b && b.cat;
+      return (dropped[id] && other) ? other.id : id;
+    };
+    return { cats:cats, books:rawBooks, viewCat:viewCat };
+  }
   /* R378-书架：由「13 个书单 · 527 本书 · 已读 0」这个统计胶囊点开，
      按书单分组列出全部书籍（纯只读，不写任何书籍数据）。
      顶部不再重复统计行 —— 数量已经显示在书架上那个按键里。 */
   function r376BookStatsHtml(){
-    const data = _r319Bl();
-    const cats = (data.cats || []).filter(function(c){ return !!c; });
-    const books = (data.books || []).filter(function(b){ return !!b; });
+    const v384 = _r384ShelfView();
+    const cats = v384.cats;
+    const books = v384.books;
     if(!books.length) return '<div class="r376-bs-empty">书架上还没有书籍，点「＋ 添加书籍」就可以开始啦～</div>';
     const known = {};
     cats.forEach(function(c){ if(c && c.id) known[c.id] = 1; });
     const groups = cats.map(function(c){
       return { key:c.id, name:c.name || '未命名书单',
-        items: books.filter(function(b){ return b.cat === c.id; }) };
+        items: books.filter(function(b){ return v384.viewCat(b) === c.id; }) };
     });
-    const orphan = books.filter(function(b){ return !b.cat || !known[b.cat]; });
+    const orphan = books.filter(function(b){ return !v384.viewCat(b) || !known[v384.viewCat(b)]; });
     if(orphan.length) groups.push({ key:'__none', name:'未分组', items:orphan });
     const used = groups.filter(function(g){ return g.items.length > 0; });
     const body = used.map(function(g){
@@ -45060,14 +45091,14 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
      只读展示，不写任何书籍 / 打卡数据；书籍行模板与书单卡内的行完全一致。 */
   const R382_BORROW_KEY = '__borrow__';
   function r382CatSummaryData(cid){
-    const data = _r319Bl();
-    const all = (data.books || []).filter(function(b){ return !!b; });
+    const v384 = _r384ShelfView();
+    const all = v384.books;
     if(cid === R382_BORROW_KEY){
       return { name:'借阅书目', items:all.filter(function(b){ return !!b.borrow; }) };
     }
-    const c = (data.cats || []).filter(function(x){ return x && x.id === cid; })[0];
+    const c = v384.cats.filter(function(x){ return x && x.id === cid; })[0];
     if(!c) return { name:'未命名书单', items:[] };
-    return { name:c.name || '未命名书单', items:all.filter(function(b){ return b.cat === cid; }) };
+    return { name:c.name || '未命名书单', items:all.filter(function(b){ return v384.viewCat(b) === cid; }) };
   }
   function r382CatSummaryHtml(cid){
     const o = r382CatSummaryData(cid);
@@ -46688,9 +46719,9 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
   function r319PaintBookList(grid){
     if(!grid) return;
     const scope = grid.closest('[data-r339-bl]') || grid.closest('#modalR319BookList') || document;
-    const data = _r319Bl();
-    const cats = data.cats || [];
-    const books = data.books || [];
+    const v384 = _r384ShelfView();
+    const cats = v384.cats;
+    const books = v384.books;
     const stat = scope.querySelector('#r339BlStat') || scope.querySelector('#r319BlStat') || document.getElementById('r319BlStat');
     if(stat){
       const readN = books.filter(b=>b.read).length;
@@ -46712,12 +46743,12 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     grid.className = 'r319-cat-grid' + (_r327BookEdit ? ' r327-editing' : '');
     /* R343-2：借阅书目从右上角弹窗迁入书单栅格首位（童话左侧），书籍点击仍走同一详情弹窗。 */
     const borrowBooks = books.filter(function(b){ return b && b.borrow; });
-    const borrowCatName = function(cid){
-      const c = cats.filter(function(x){ return x.id === cid; })[0];
+    const borrowCatName = function(b){
+      const c = cats.filter(function(x){ return x.id === v384.viewCat(b); })[0];
       return c ? c.name : '未分类';
     };
     const borrowRows = borrowBooks.map(function(b, i){
-      return '<div class="r319-book-row' + (b.read ? ' is-read' : '') + '" data-r319-bid="' + esc(b.id) + '" title="' + esc(borrowCatName(b.cat)) + '">'
+      return '<div class="r319-book-row' + (b.read ? ' is-read' : '') + '" data-r319-bid="' + esc(b.id) + '" title="' + esc(borrowCatName(b)) + '">'
         + '<span class="r335-book-no">' + (i + 1) + '.</span>'
         + '<span class="r319-book-title-wrap"><button type="button" class="r319-book-name" data-r319-act="detail" title="查看书本详情">《' + esc(b.title) + '》</button>'
         + (b.ageLabel ? '<span class="r319-book-age">' + esc(b.ageLabel) + '</span>' : '') + '</span>'
@@ -46730,7 +46761,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       + '<div class="r319-book-list">' + borrowRows + '</div></div>';
     grid.innerHTML = borrowCardHtml + cats.map((c, ci)=>{
       /* R336-5.2：书单内按适配阅读年龄从小到大排序（age 相同按书名），只看展示顺序，不改存储 */
-      const list = books.filter(b=>b.cat === c.id).sort(function(a, b){
+      const list = books.filter(b=>v384.viewCat(b) === c.id).sort(function(a, b){
         const aa = Number(a.age != null ? a.age : 10), bb = Number(b.age != null ? b.age : 10);
         if(aa !== bb) return aa - bb;
         return String(a.title || '').localeCompare(String(b.title || ''), 'zh-CN');
