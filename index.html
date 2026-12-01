@@ -5503,6 +5503,14 @@ select.peg-input{min-width:110px;max-width:210px;cursor:pointer}
 .settings-task-list{min-height:60px;margin-bottom:10px}
 /* R150-6：⭐奖励设置整栏（跨两列）+ 列表与提示 */
 .settings-task-sec-wide{grid-column:1 / -1}
+/* R392-5：四张专项设置卡归入「选做任务」，星值/星规卡与必做、选做同款同宽 */
+.r392-opt-sec{grid-row:span 1}
+.r392-opt-subsecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.r392-opt-sub{box-shadow:none;background:var(--tone-050);padding:12px}
+.r392-opt-sub .settings-task-sec-title{font-size:13px}
+.settings-task-grid .settings-star-list{max-height:240px;overflow-y:auto}
+.settings-task-grid .r389-star-grid{max-height:240px;overflow-y:auto}
+@media(max-width:820px){.r392-opt-subsecs{grid-template-columns:1fr}}
 .settings-star-list{display:flex;flex-direction:column}
 .settings-star-list .star-set-row:last-of-type{border-bottom:none}
 .star-set-tip{font-size:12px;color:var(--muted);padding:8px 2px 0;line-height:1.6}
@@ -5517,6 +5525,11 @@ select.peg-input{min-width:110px;max-width:210px;cursor:pointer}
 .settings-game-title{font-size:15px;font-weight:800;color:var(--tone-900);margin-bottom:3px}
 .settings-game-desc{font-size:12px;color:#6a7a95}
 .settings-game-card .settings-card-arrow{margin-left:auto}
+/* R392-6②：游戏设置内置主题卡 —— 选中态 + 当前页面内嵌设置区 */
+.r392-game-theme.is-active{border-color:var(--tone-600);background:var(--tone-100);box-shadow:0 4px 14px rgba(30,58,138,.12)}
+.r392-game-panel{margin-top:14px;border-top:1px solid var(--tone-200);padding-top:12px}
+.r392-game-panel[hidden]{display:none!important}
+.r392-game-panel .parent-edit-hint{margin-bottom:10px}
 @media(max-width:680px){ .settings-task-grid,.settings-game-cards{grid-template-columns:1fr} }
 
 /* 设置中心弹窗内复用 set-card */
@@ -8778,22 +8791,7 @@ button,.pbtn,[role="button"],.nw-card,.wp-card,.sub-card,.sub-tab,.kb-card,.kb-u
 @media(max-width:760px){.xs-bank-tools{flex-wrap:wrap}.xs-bank-tool{flex:1 1 45%}}
 
 /* ============ R253：需求批次样式 ============ */
-/* —— R253-2 设置中心 · 打卡任务「跳转」配置 —— */
-.jump-task-name{font-size:14px;font-weight:800;color:var(--tone-950);background:var(--tone-075);border:1px solid var(--tone-150);border-radius:10px;padding:9px 12px;margin-bottom:12px}
-.jump-form-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.jump-form-label{flex:0 0 92px;font-size:13px;font-weight:800;color:var(--tone-800)}
-.jump-select{flex:1 1 auto;min-width:0;font-family:inherit;font-size:13px;font-weight:700;color:var(--tone-900);background:#fff;border:1.5px solid var(--tone-200);border-radius:10px;padding:8px 10px;cursor:pointer}
-.jump-select:disabled{background:#f2f4f8;color:#98a4b5;cursor:not-allowed}
-/* R306-2：任务卡跳转 —— 分级选择组件 */
-.jump-picker{background:var(--tone-050);border:1px solid var(--tone-150);border-radius:14px;padding:12px 14px 6px;margin-bottom:12px}
-.jump-picker-head{font-size:13px;font-weight:900;color:var(--tone-950);margin-bottom:10px;display:flex;align-items:center;gap:6px}
-.jump-picker .jump-form-row{margin-bottom:9px}
-.jump-picker .jump-form-label{flex:0 0 84px;font-size:12.5px;font-weight:800;color:var(--tone-900)}
-.jump-picker .jump-select{border-radius:10px;padding:9px 10px;background:#fff}
-.jump-picker .jump-form-row[hidden]{display:none!important}
-.jump-sub-note{font-size:12px;color:var(--tone-800);background:rgba(47,111,199,.08);border-left:3px solid var(--tone-600);border-radius:8px;padding:7px 10px;margin:0 0 10px}
-.jump-sub-note[hidden]{display:none!important}
-.jump-preview{font-size:12.5px;font-weight:800;color:var(--tone-950);background:#fff;border:1.5px dashed var(--tone-250);border-radius:10px;padding:8px 11px;margin:2px 0 10px;word-break:break-all}
+/* R392-1：任务卡页面跳转配置样式已整体移除 */
 
 /* —— R253-3 / R253-4 巩固打卡：已答对数据下方 · 题库 + 已默写 —— */
 .xs-adv-head-side{flex-direction:column;align-items:flex-end;gap:6px}
@@ -9670,38 +9668,6 @@ body.r256-sheet-on{overflow:hidden}
 .farm-hub-empty span{font-size:11.5px}
 @media (max-width:900px){ .farm-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 
-/* 任务弹窗内的跳转配置（复用 .tjr-sw 开关样式） */
-.task-jump-block{
-  margin-top:10px;padding:10px 12px;border-radius:12px;
-  background:var(--tone-050);border:1px dashed var(--tone-275);
-}
-.task-jump-block .tjb-head{font-size:12.5px;font-weight:900;color:var(--tone-700);margin-bottom:8px}
-.task-jump-block .tjb-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.task-jump-block .tjb-state{font-size:12px;font-weight:800;color:var(--tone-700)}
-.task-jump-block .tjb-tip{font-size:11px;color:var(--muted);flex:1 1 170px;line-height:1.35}
-.task-jump-block .tjb-page{
-  display:flex;align-items:center;gap:8px;margin-top:8px;
-  font-size:12px;font-weight:800;color:var(--tone-700);
-}
-.task-jump-block .tjb-page select{flex:1;min-width:0}
-/* R306-2.6：跳转目标改为「三级联动组件」入口，落点只读回显 */
-.task-jump-block .tjb-pick{gap:8px;flex-wrap:wrap}
-.task-jump-block .tjb-target{font-size:12px;font-weight:700;color:var(--tone-700);line-height:1.35;flex:1 1 auto;min-width:0}
-.task-jump-block.is-off{opacity:.75}
-/* R311-1.1：目标选择面板下沉到「已开启」行下方 —— 宽度跟随编辑任务卡容器，自适应不溢出 */
-.task-jump-block .tjb-inline{margin-top:10px;width:100%;box-sizing:border-box}
-.task-jump-block .tjb-inline .jump-picker{
-  width:100%;box-sizing:border-box;margin:0;padding:12px;background:#fff;
-  border:1px solid var(--tone-200);border-radius:12px;
-}
-.task-jump-block .tjb-inline .jump-picker-head{margin-bottom:10px}
-.task-jump-block .tjb-inline .jump-form-row{gap:8px;flex-wrap:nowrap;margin-bottom:9px}
-.task-jump-block .tjb-inline .jump-form-label{flex:0 0 74px;font-size:12px}
-.task-jump-block .tjb-inline .jump-select{flex:1 1 auto;min-width:0;width:100%;padding:8px 9px}
-.task-jump-block .tjb-inline .jump-preview{margin-bottom:4px;font-size:12px}
-.task-jump-block .tjb-inline[hidden]{display:none!important}
-.tjb-inline-foot{display:flex;align-items:center;gap:8px;margin-top:8px}
-.tjb-inline-foot[hidden]{display:none!important}
 /* R312-2：编辑任务弹窗 —— 全部设置项统一「蓝色区域 + 虚线」，标题字体对齐「任务卡片跳转」 */
 .te-block{
   margin-top:10px;padding:10px 12px;border-radius:12px;
@@ -9719,8 +9685,6 @@ body.r256-sheet-on{overflow:hidden}
 .te-block .form-hint{margin:8px 0 0}
 #tDaysWeek{display:flex;gap:6px;flex-wrap:wrap;margin:0}
 @media (max-width:560px){
-  .task-jump-block .tjb-inline .jump-form-row{flex-wrap:wrap}
-  .task-jump-block .tjb-inline .jump-form-label{flex:1 1 100%}
 }
 
 /* ================= R269-1 设置中心：全部卡片统一尺寸 =================
@@ -10553,6 +10517,9 @@ textarea.xs-adv-input-box{
 .r271-dock-pill:active{transform:scale(.96)}
 .r271-dock-pill:focus-visible{outline:2px solid var(--tone-600);outline-offset:2px}
 .r271-dock-pill-ico{flex:0 0 28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(145deg,var(--tone-100),var(--tone-300));font-size:15px;line-height:1}
+/* R392-3：闪电快捷键弹窗「用户转换」图标 —— 彩色双人头像 */
+.r392-dock-avatar .r271-dock-pill-ico{background:#fff;border:1px solid var(--tone-200);overflow:hidden}
+.r392-dock-avatar .r271-dock-pill-ico svg{width:26px;height:22px;display:block}
 .r271-dock-pill-lab{flex:1 1 auto;white-space:nowrap}
 @keyframes r274TrayIn{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
 @media (pointer:coarse){.r271-dock-pill{min-height:50px;min-width:146px;font-size:14.5px}}
@@ -15933,7 +15900,7 @@ body.theme-dark-r271 [style*="background-image"]{
 
 <!-- ========== 弹窗：家长模式管理电子奖状（V17-8：可增删改 + 关联打卡数据） ========== -->
 <div class="modal-mask" id="modalCertManage" hidden data-page-node-id="eCjV0YN8xTxsD9NgqkNtbY">
-  <div class="modal-box" style="min-width:640px;max-width:95vw" data-page-node-id="5atMU2Io2cBNg5NMGwxn8U">
+  <div class="modal-box" style="min-width:720px;max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="5atMU2Io2cBNg5NMGwxn8U">
     <div class="modal-head" data-page-node-id="EOghbyL3De6nK8RzaURHiR">
       <h3 data-page-node-id="O6yIqINXH3MIAif1b9Wll1">⚙️ 管理电子奖状</h3>
       <button class="modal-x" data-close data-page-node-id="XwOLgQxTYSWCr62eS5V9Fu">×</button>
@@ -15975,12 +15942,12 @@ body.theme-dark-r271 [style*="background-image"]{
 
 <!-- ========== 弹窗：家长模式编辑（V17-5：各版块背景 + 种植园排版） ========== -->
 <div class="modal-mask" id="modalParentEdit" hidden data-page-node-id="RX1JYeVlMAXb61YyPZMZpc">
-  <div class="modal-box" style="min-width:640px;max-width:95vw" data-page-node-id="GKPPXnSQRNnQo31GOudrNF">
+  <div class="modal-box" style="min-width:720px;max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="GKPPXnSQRNnQo31GOudrNF">
     <div class="modal-head" data-page-node-id="8fhXp7xSefCpdDD2fEHaNU">
       <h3 data-page-node-id="HfWbq7le4X5oZ8mZRGNVeB">🎨 家长编辑模式</h3>
       <button class="modal-x" data-close data-page-node-id="6FzHTKvAXG5Bs1HrjfpXLZ">×</button>
     </div>
-    <div class="modal-body" data-page-node-id="P701ngEUDturToC7tHjcCe">
+    <div class="modal-body" style="overflow-y:auto" data-page-node-id="P701ngEUDturToC7tHjcCe">
       <div class="parent-edit-hint" data-page-node-id="ObrnqCyKmBwAPmIf8hXtQ1">📌 在此为各版块上传主题卡背景图并设置透明度；点击下方板块进入该板块的「整页 + 标题区」背景设置。所有修改只对家长模式可见、可编辑。</div>
       <!-- R88/R90：逐板块主题卡设置（全部 8 大板块；点击进入该板块「整页 + 标题区」设置：上传背景图 + 透明度） -->
       <div class="parent-edit-group" data-page-node-id="R88bgSecGroup">
@@ -16006,7 +15973,7 @@ body.theme-dark-r271 [style*="background-image"]{
 
 <!-- ========== 弹窗：R83 种植园设置（从背景设置迁移：种植园排版 + 农场市集 + 云上小卖部） ========== -->
 <div class="modal-mask" id="modalFarmSetting" hidden data-page-node-id="R83modalFarmSet">
-  <div class="modal-box" style="min-width:640px;max-width:95vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R83farmBox">
+  <div class="modal-box" style="min-width:720px;max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R83farmBox">
     <div class="modal-head" data-page-node-id="R83farmHead">
       <h3 data-page-node-id="R83farmTitle">🌱 种植园设置</h3>
       <button class="modal-x" data-close data-page-node-id="R83farmX">×</button>
@@ -16124,50 +16091,44 @@ body.theme-dark-r271 [style*="background-image"]{
       <button class="modal-x" data-close data-page-node-id="R85modalTaskX">×</button>
     </div>
     <div class="modal-body" style="overflow-y:auto" data-page-node-id="R85modalTaskBody">
-      <div class="parent-edit-hint" data-page-node-id="R85modalTaskHint">📌 在此管理每日打卡任务：必做、选做、错题复盘、运动作息、家务、围棋对弈与诗词打卡。</div>
+      <div class="parent-edit-hint" data-page-node-id="R85modalTaskHint">📌 在此管理每日打卡任务：必做、选做（含运动、家务、作息、围棋对弈）与星星奖励。</div>
       <div class="settings-task-grid" data-page-node-id="R85taskGrid">
         <div class="settings-task-section" data-page-node-id="R85taskReqSec">
           <div class="settings-task-sec-title" data-page-node-id="R85taskReqTitle">⭐ 必做任务</div>
           <div id="settingsTaskReq" class="settings-task-list" data-page-node-id="R85taskReqList"></div>
           <button class="pbtn small" id="btnSettingsAddReq" data-page-node-id="R85btnAddReq">＋ 新增必做任务</button>
         </div>
-        <div class="settings-task-section" data-page-node-id="R85taskOptSec">
+        <div class="settings-task-section r392-opt-sec" data-page-node-id="R85taskOptSec">
           <div class="settings-task-sec-title" data-page-node-id="R85taskOptTitle">✨ 选做任务</div>
           <div id="settingsTaskOpt" class="settings-task-list" data-page-node-id="R85taskOptList"></div>
           <button class="pbtn small" id="btnSettingsAddOpt" data-page-node-id="R85btnAddOpt">＋ 新增选做任务</button>
+          <!-- R392-5②：运动 / 家务 / 作息 / 围棋四张设置卡归入「选做任务」分区 -->
+          <div class="r392-opt-subsecs">
+            <div class="settings-task-section r392-opt-sub" data-page-node-id="R85taskSportSec">
+              <div class="settings-task-sec-title" data-page-node-id="R133taskSportTitle">⚽ 运动打卡</div>
+              <div id="settingsTaskSport" class="settings-task-list" data-page-node-id="R85taskSportList"></div>
+            </div>
+            <div class="settings-task-section r392-opt-sub" data-page-node-id="R133taskRoutineSec">
+              <div class="settings-task-sec-title" data-page-node-id="R133taskRoutineTitle">😴 作息打卡</div>
+              <div id="settingsTaskRoutine" class="settings-task-list" data-page-node-id="R133taskRoutineList"></div>
+            </div>
+            <div class="settings-task-section r392-opt-sub" data-page-node-id="R85taskHouseSec">
+              <div class="settings-task-sec-title" data-page-node-id="R85taskHouseTitle">🧼 家务小帮手</div>
+              <div id="settingsTaskHouse" class="settings-task-list" data-page-node-id="R85taskHouseList"></div>
+              <div id="settingsTaskHouseTip" data-page-node-id="R85taskHouseTip"></div>
+            </div>
+            <div class="settings-task-section r392-opt-sub" data-page-node-id="R85taskGoSec">
+              <div class="settings-task-sec-title" data-page-node-id="R85taskGoTitle">♟️ 围棋对弈</div>
+              <div id="settingsTaskGoContent" data-page-node-id="R85taskGoContent"></div>
+            </div>
+          </div>
         </div>
-        <div class="settings-task-section" data-page-node-id="R85taskWrongSec">
-          <div class="settings-task-sec-title" data-page-node-id="R85taskWrongTitle">📝 错题订正复盘</div>
-          <div class="form-warn" data-page-node-id="R85taskWrongHint">每日可添加错题并记录复盘思路，完成打卡获得星星奖励。</div>
-          <button class="primary-btn" id="btnSettingsOpenWrong" data-page-node-id="R85btnOpenWrong">去打卡</button>
-        </div>
-        <div class="settings-task-section" data-page-node-id="R85taskSportSec">
-          <div class="settings-task-sec-title" data-page-node-id="R133taskSportTitle">⚽ 运动打卡</div>
-          <div id="settingsTaskSport" class="settings-task-list" data-page-node-id="R85taskSportList"></div>
-        </div>
-        <div class="settings-task-section" data-page-node-id="R133taskRoutineSec">
-          <div class="settings-task-sec-title" data-page-node-id="R133taskRoutineTitle">😴 作息打卡</div>
-          <div id="settingsTaskRoutine" class="settings-task-list" data-page-node-id="R133taskRoutineList"></div>
-        </div>
-        <div class="settings-task-section" data-page-node-id="R85taskHouseSec">
-          <div class="settings-task-sec-title" data-page-node-id="R85taskHouseTitle">🧼 家务小帮手</div>
-          <div id="settingsTaskHouse" class="settings-task-list" data-page-node-id="R85taskHouseList"></div>
-          <div id="settingsTaskHouseTip" data-page-node-id="R85taskHouseTip"></div>
-        </div>
-        <div class="settings-task-section" data-page-node-id="R85taskGoSec">
-          <div class="settings-task-sec-title" data-page-node-id="R85taskGoTitle">♟️ 围棋对弈</div>
-          <div id="settingsTaskGoContent" data-page-node-id="R85taskGoContent"></div>
-        </div>
-        <div class="settings-task-section" data-page-node-id="R85taskMaoSec">
-          <div class="settings-task-sec-title" data-page-node-id="R85taskMaoTitle">📜 诗词打卡</div>
-          <div id="settingsTaskMaoContent" data-page-node-id="R85taskMaoContent"></div>
-        </div>
-        <div class="settings-task-section settings-task-sec-wide" data-page-node-id="R150taskStarSec">
+        <div class="settings-task-section" data-page-node-id="R150taskStarSec">
           <div class="settings-task-sec-title" data-page-node-id="R150taskStarTitle">⭐ 打卡星星奖励设置（家长）</div>
           <div class="form-warn" data-page-node-id="R150taskStarHint">设置新世界 / 乐读数学 / 学而思英语 / 大阅读 / 百科讲堂各打卡任务可获得的成长星数量（0~20，0 表示不奖励）。修改后立即生效，并同步计入种植园星星统计。</div>
           <div id="settingsTaskStarList" class="settings-star-list" data-page-node-id="R150taskStarList"></div>
         </div>
-        <div class="settings-task-section settings-task-sec-wide" data-page-node-id="R391taskStarRuleSec">
+        <div class="settings-task-section" data-page-node-id="R391taskStarRuleSec">
           <div class="settings-task-sec-title" data-page-node-id="R391taskStarRuleTitle">⭐ 平台打卡星规配置（修改即时生效）</div>
           <div class="form-warn" data-page-node-id="R391taskStarRuleHint">每项可填 0–20；修改后立即按新数值结算，已发放的星星不追溯。</div>
           <div id="settingsTaskStarRules" class="r389-star-grid" data-page-node-id="R391taskStarRules"></div>
@@ -16184,30 +16145,31 @@ body.theme-dark-r271 [style*="background-image"]{
 
 <!-- ========== R85：设置中心 - 游戏设置弹窗 ========== -->
 <div class="modal-mask" id="modalGameSettings" hidden data-page-node-id="R85modalGame">
-  <div class="modal-box" style="min-width:520px;max-width:90vw" data-page-node-id="R85modalGameBox">
+  <div class="modal-box" style="min-width:720px;max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalGameBox">
     <div class="modal-head" data-page-node-id="R85modalGameHead">
       <h3 data-page-node-id="R85modalGameTitle">🎮 游戏设置</h3>
       <button class="modal-x" data-close data-page-node-id="R85modalGameX">×</button>
     </div>
-    <div class="modal-body" data-page-node-id="R85modalGameBody">
+    <div class="modal-body" style="overflow-y:auto" data-page-node-id="R85modalGameBody">
+      <div class="parent-edit-hint" data-page-node-id="R85gameHint">📌 点击主题卡，在当前页面展开对应设置内容。</div>
+      <!-- R392-6②：种植园 / 知识秘境改为内置主题卡，点击就地展示设置内容（不再打开独立弹窗） -->
       <div class="settings-game-cards" data-page-node-id="R85gameCards">
-        <div class="settings-game-card" id="btnSettingsFarmSet" data-page-node-id="R85gameFarmCard">
+        <div class="settings-game-card r392-game-theme" id="r392GameFarmCard" data-r392-game="farm" data-page-node-id="R85gameFarmCard">
           <div class="settings-game-icon" data-page-node-id="R85gameFarmIco">🌱</div>
           <div class="settings-game-main" data-page-node-id="R85gameFarmMain">
             <div class="settings-game-title" data-page-node-id="R85gameFarmTitle">种植园设置</div>
             <div class="settings-game-desc" data-page-node-id="R85gameFarmDesc">排版、农场市集、云上小卖部</div>
           </div>
-          <span class="settings-card-arrow" data-page-node-id="R85gameFarmArrow">›</span>
         </div>
-        <div class="settings-game-card" id="btnSettingsKMSet" data-page-node-id="R85gameKMCard">
+        <div class="settings-game-card r392-game-theme" id="r392GameKMCard" data-r392-game="km" data-page-node-id="R85gameKMCard">
           <div class="settings-game-icon" data-page-node-id="R85gameKMIco">🗝️</div>
           <div class="settings-game-main" data-page-node-id="R85gameKMMain">
             <div class="settings-game-title" data-page-node-id="R85gameKMTitle">知识秘境设置</div>
             <div class="settings-game-desc" data-page-node-id="R85gameKMDesc">难度、手感、奖励与主题</div>
           </div>
-          <span class="settings-card-arrow" data-page-node-id="R85gameKMArrow">›</span>
         </div>
       </div>
+      <div class="r392-game-panel" id="r392GamePanel" hidden data-page-node-id="R392gamePanel"></div>
     </div>
       <div class="modal-foot" data-page-node-id="R85modalGameFoot">
         <button class="pbtn" data-close data-page-node-id="R85modalGameClose">关闭</button>
@@ -16217,7 +16179,7 @@ body.theme-dark-r271 [style*="background-image"]{
 
 <!-- ========== R85：设置中心 - 知识秘境设置弹窗 ========== -->
 <div class="modal-mask" id="modalKMSetting" hidden data-page-node-id="R85modalKM">
-  <div class="modal-box" style="min-width:640px;max-width:95vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalKMBox">
+  <div class="modal-box" style="min-width:720px;max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalKMBox">
     <div class="modal-head" data-page-node-id="R85modalKMHead">
       <h3 data-page-node-id="R85modalKMTitle">🗝️ 知识秘境设置</h3>
       <button class="modal-x" data-close data-page-node-id="R85modalKMX">×</button>
@@ -16297,7 +16259,7 @@ body.theme-dark-r271 [style*="background-image"]{
 
 <!-- ========== R85：设置中心 - 音乐设置弹窗 ========== -->
 <div class="modal-mask" id="modalMusicSettings" hidden data-page-node-id="R85modalMusic">
-  <div class="modal-box" style="min-width:640px;max-width:95vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalMusicBox">
+  <div class="modal-box" style="min-width:720px;max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalMusicBox">
     <div class="modal-head" data-page-node-id="R85modalMusicHead">
       <h3 data-page-node-id="R85modalMusicTitle">🎵 音乐设置</h3>
       <button class="modal-x" data-close data-page-node-id="R85modalMusicX">×</button>
@@ -16348,7 +16310,7 @@ body.theme-dark-r271 [style*="background-image"]{
 
 <!-- ========== R85：设置中心 - 数据同步弹窗 ========== -->
 <div class="modal-mask" id="modalSyncSettings" hidden data-page-node-id="R85modalSync">
-  <div class="modal-box" style="min-width:640px;max-width:95vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalSyncBox">
+  <div class="modal-box" style="min-width:720px;max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalSyncBox">
     <div class="modal-head" data-page-node-id="R85modalSyncHead">
       <h3 data-page-node-id="R85modalSyncTitle">☁️ 数据同步</h3>
       <button class="modal-x" data-close data-page-node-id="R85modalSyncX">×</button>
@@ -16484,12 +16446,12 @@ body.theme-dark-r271 [style*="background-image"]{
 
 <!-- ========== 弹窗：V25-2 + V25-4 单板块背景 + 标题区域独立设置 ========== -->
 <div class="modal-mask" id="modalSectionBg" hidden data-page-node-id="YLERGfGQMwjskmxSmEnu1M">
-  <div class="modal-box" style="min-width:560px;max-width:90vw" data-page-node-id="iJdXon1TfOifu4dDKJ6NeX">
+  <div class="modal-box" style="min-width:720px;max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="iJdXon1TfOifu4dDKJ6NeX">
     <div class="modal-head" data-page-node-id="ULDKdoC0GBqDLw6pPmnvTQ">
       <h3 data-page-node-id="cWQz5osASUadjoHsgiIeQh">🎨 板块背景设置 <span id="secBgTitle" class="baike-lib-sub" data-page-node-id="BfOnblTW603DOTYEPP8vwf"></span></h3>
       <button class="modal-x" data-close data-page-node-id="LxFilqchO5sLDbPfWsbhe3">×</button>
     </div>
-    <div class="modal-body" data-page-node-id="0Z1xX0xrAtrt3vWapxAMxy">
+    <div class="modal-body" style="overflow-y:auto" data-page-node-id="0Z1xX0xrAtrt3vWapxAMxy">
       <div class="parent-edit-hint" data-page-node-id="RKcyEquw6axDrcx7GWURfs">📌 在此设置本板块的「整页背景」与「标题区域背景」；仅当前选中的板块生效。</div>
       <!-- 整页背景 -->
       <div class="parent-edit-group" data-page-node-id="0alKlbOWSWKb4Vf4DrFSYN">
@@ -21920,6 +21882,9 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
   // R263-3.1：本次会话已经有过一次成功落库（用于放宽 flushPersistence 的安全闸）
   let _sessionPersisted = false;
   const SNAPSHOT_KEY_ALWAYS = ['tasks','settings','taskGroups','taskJump','farmOpen','rewardRules','weekPlan','calcSettings'];
+  /* R392-8：星规 / 每任务星值 / 音效开关刻意**不进** SNAPSHOT_KEY_ALWAYS ——
+     进白名单会在设置暂存态被 _settingsRollback 回滚成进入设置前的旧值，反而造成刷新丢配置。
+     它们的即时落盘靠 save() 正常链路，跨刷新兜底靠下面 LIGHT_KEYS（同时并入 PROTECT_KEYS）。 */
   const SNAPSHOT_BUDGET = 400 * 1024;   // 快照总字节上限，避免和主档抢空间
   const SCHEMA_VERSION = 254;
   let _lastBakAt = 0;
@@ -22393,7 +22358,16 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     'userReading','readingPanelDone','mathProblems','mathNotes','mathNoteStatus','mathGroups',
     'mathGallery','mathExerciseBank','plots','inventory','gifts','shop','stage','km','farmOpen',
     'music','farmLayout','en3500Marks','r314','nwWrong','homeGreets','homeBanner','sectionTitleTexts',
-    'schedule','memos','weekPlanColors','r319BookList','__r319BookListSeedV1','__r324BookImportV1','__r327BookCatsV1','__r328OtherCatV1','__r332BookImportV1','__r334BookCatsV1','__r336BookImportV1','__r339BookImportV1','__r340BookImportV1','__r341BookOrderV1','__r375BookReseedV1','__r379BookResetV1','__r380BookCatsV2','__r381BookCatsV3','__r383BookCatsV4','__r354KetPhrasesV1','readCursor','r326','__schema','__seq','__commitAt','__tomb'];
+    'schedule','memos','weekPlanColors','r319BookList','__r319BookListSeedV1','__r324BookImportV1','__r327BookCatsV1','__r328OtherCatV1','__r332BookImportV1','__r334BookCatsV1','__r336BookImportV1','__r339BookImportV1','__r340BookImportV1','__r341BookOrderV1','__r375BookReseedV1','__r379BookResetV1','__r380BookCatsV2','__r381BookCatsV3','__r383BookCatsV4','__r354KetPhrasesV1','readCursor','r326','__schema','__seq','__commitAt','__tomb',
+    /* R392-8：全量补齐「页面新增内容 / 用户设置」字段 —— 这些字段此前既不在轻档白名单，
+       也不在 PROTECT_KEYS 并集里：IDB 被清 / 主档落后时无法从任何本机副本捞回。 */
+    'starRules','taskStars','bookReadStars','clickSfx','soundOn','checkinSfxOn',
+    'r271','uiFlags','tensePractice','maoPoemChecks','maoPoemStars',
+    'bookBookmarks','bookCovers','bookEntryDone','bookPageDone','bookReadProgress','bookToc',
+    'kewenWordLib','kewenDictated','shGushiLearned','suzhiDaily','chuangguan','goStars',
+    'todayArchive','nickMemos','nickWbZones','festLearned','speakingComplete','customMathTypes',
+    'xueersiStoryDays','xueersiGrammarRoll','xueersiActiveBatch','xsNoteOptsV2','xsNoteYears','xsNoteLessons',
+    'sectionBgs','sectionTitleStyles','sectionTitleBgs','sectionTitleOptions','sectionBgOptions','plot','ocr'];
   /* 轻档超预算时的「可牺牲顺序」：从体积最大且可再生 / 有主档兜底的字段开始丢 */
   const LIGHT_DROP_ORDER = ['calcBank','mathProblems','mathGallery','xueersiWordBank','km','calcWrongBook'];
   let _r318XsSrc = null, _r318XsDelta = null;
@@ -22456,6 +22430,27 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       const now = Date.now();
       if(!force && (now - _r390LightAt) < 60000) return false;
       _r390LightAt = now;
+      return _r318LightWrite(st, true);
+    }catch(e){ return false; }
+  }
+  /* R392-8：用户设置 / 新增内容变更后立即强制刷轻档，不等 60 秒滚动窗口。
+     旧逻辑只按 60s 节流刷新，慢速翻转开关或刚新增内容就刷新 / 版本更新时，
+     新值可能只存在于尚在排队的 IDB 事务里，本机副本仍是旧值。 */
+  const R392_CFG_KEYS = ['starRules','taskStars','bookReadStars','clickSfx','soundOn','checkinSfxOn',
+    'r271','uiFlags','tensePractice','maoPoemChecks','maoPoemStars','bookBookmarks','bookCovers',
+    'bookEntryDone','bookPageDone','bookReadProgress','bookToc','kewenWordLib','kewenDictated',
+    'shGushiLearned','suzhiDaily','chuangguan','goStars','todayArchive','nickMemos','nickWbZones',
+    'festLearned','speakingComplete','customMathTypes','xueersiStoryDays','xueersiGrammarRoll',
+    'xueersiActiveBatch','xsNoteOptsV2','xsNoteYears','xsNoteLessons','sectionBgs',
+    'sectionTitleStyles','sectionTitleBgs','sectionTitleOptions','sectionBgOptions','plot','ocr'];
+  let _r392CfgSig = null;
+  function r392ForceLightIfChanged(st){
+    try{
+      const o = {};
+      R392_CFG_KEYS.forEach(function(k){ o[k] = (st && st[k] !== undefined) ? st[k] : null; });
+      const sig = JSON.stringify(o);
+      if(sig === _r392CfgSig) return false;
+      _r392CfgSig = sig;
       return _r318LightWrite(st, true);
     }catch(e){ return false; }
   }
@@ -27282,6 +27277,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     try{ _r318LastRaw = raw; _r318LastLen = raw.length; _r318LastOk = true; }catch(e){}
     /* R327-1：轻档 + 双代备份挪到空闲时段（见 _r327DeferSecondary 注释）
        R390：IDB live 时同样滚动刷新轻档（60s 节流），不再让「只有 IDB 一份完整档」。 */
+    try{ r392ForceLightIfChanged(st); }catch(e){}
     if(_r369Live){
       _r390LightTick(st, false);
     } else {
@@ -34844,117 +34840,6 @@ be 动词：am / is → was；are → were
     const st = load();
     return st.tasks.filter(t=>getTaskCard(t)===card);
   }
-  // R253-2：首页打卡任务卡「主体点击是否跳转 / 跳到哪个板块」—— 逐条任务独立配置（设置中心·打卡任务设置）
-  //   task.jumpEnabled：false = 关闭跳转（卡片主体点击无反应）；缺省视为开启
-  //   task.jumpPage   ：目标页面 id；留空则回落到默认映射
-  // R301-3.1：目标精确到「板块下的次级页」
-  //   一级板块 = 原 goPage 页面 id；次级页用「板块:子页」形式表示（app.js 的 goPage / applyTaskJumpSub 负责分发）。
-  //   group 仅用于设置中心下拉分组的 optgroup 标签，page 才是真实落点。
-  const TASK_JUMP_PAGES = [
-    { page:'math',              group:'乐读数学',   label:'首页' },
-    { page:'math:calc',         group:'乐读数学',   label:'计算小超市' },
-    { page:'math:note',         group:'乐读数学',   label:'乐读数学笔记' },
-    { page:'math:exercise',     group:'乐读数学',   label:'乐读练习题' },
-    { page:'xueersi',           group:'学而思英语', label:'首页' },
-    { page:'xueersi:checkin',   group:'学而思英语', label:'每日巩固打卡' },
-    { page:'xueersi:words',     group:'学而思英语', label:'词汇' },
-    { page:'xueersi:grammar',   group:'学而思英语', label:'语法' },
-    { page:'xueersi:notes',     group:'学而思英语', label:'课堂笔记' },
-    { page:'xueersi:exercise',  group:'学而思英语', label:'学而思练习' },
-    { page:'xueersi:done',      group:'学而思英语', label:'已默写' },
-    { page:'newworld',          group:'新世界',     label:'首页' },
-    { page:'newworld-yuwen',    group:'新世界',     label:'语文专区' },
-    { page:'newworld-math',     group:'新世界',     label:'数学专区' },
-    { page:'newworld-english',  group:'新世界',     label:'英语专区' },
-    { page:'newworld-suzhi',    group:'新世界',     label:'拓展素养' }
-  ];
-  /* R303-1：任务卡片跳转三级数据源 —— 一级=导航栏板块，二级=板块下子页面，三级=子页面内标题。
-     仅覆盖支持跳转的三大板块（与 HOME_TASK_ALLOWED_PAGES 一致）。
-     落点 page 格式：
-       一级/二级 → 沿用 math / math:calc / newworld-yuwen 等（goPage 的「板块:次级页」）；
-       三级标题 → newworld-yuwen:keda 形式，applyTaskJumpSub 写入对应 slot 记忆键后自动定位到该标题。 */
-  const TASK_JUMP_TREE = [
-    /* R306-2：任务卡跳转分级组件数据源（重建）
-       一级 = 6 个可跳转板块：新世界 / 乐读数学 / 学而思英语 / 中华通史 / 大阅读 / 百科讲堂
-       二级 = 一级板块下的子板块（专区 / 子页面 / 阅读语种 / 百科主题）
-       三级 = 二级子板块下的三级页面；无三级时该层留空，保存后直接跳二级页面
-       落点 page 统一「板块:子页」格式，由 goPage / applyTaskJumpSub 分发。 */
-    { nav:'newworld', label:'新世界', children:[
-      { page:'newworld-yuwen', label:'语文专区', children:[
-        { page:'newworld-yuwen:keda',  label:'课文同步' },
-        { page:'newworld-yuwen:gushi', label:'小学古诗文' },
-        { page:'newworld-yuwen:sucai', label:'作文专项' }
-      ]},
-      { page:'newworld-math', label:'数学专区', children:[
-        { page:'newworld-math:kbtb', label:'同步课时练习' },
-        { page:'newworld-math:xnmt', label:'思维拓展' },
-        { page:'newworld-math:ctb',  label:'错题本' }
-      ]},
-      { page:'newworld-english', label:'英语专区', children:[
-        { page:'newworld-english:dd',    label:'同步课时练习' },
-        { page:'newworld-english:w3500', label:'课外扩展' },
-        { page:'newworld-english:ctb',   label:'错题本' }
-      ]},
-      { page:'newworld-suzhi', label:'拓展素养', children:[
-        { page:'newworld-suzhi:ktxs', label:'拓展阅读' },
-        { page:'newworld-suzhi:hsx',  label:'人文拓展' },
-        { page:'newworld-suzhi:kx',   label:'综合素养' }
-      ]}
-    ]},
-    { nav:'math', label:'乐读数学', children:[
-      { page:'math:calc',     label:'计算小超市' },
-      { page:'math:note',     label:'乐读数学笔记' },
-      { page:'math:exercise', label:'乐读练习题' }
-    ]},
-    { nav:'xueersi', label:'学而思英语', children:[
-      { page:'xueersi:checkin',  label:'每日巩固打卡' },
-      { page:'xueersi:words',    label:'词汇' },
-      { page:'xueersi:grammar',  label:'语法' },
-      { page:'xueersi:notes',    label:'课堂笔记' },
-      { page:'xueersi:exercise', label:'学而思练习' },
-      { page:'xueersi:done',     label:'已默写' }
-    ]},
-    { nav:'zhts', label:'中华通史', children:[
-      { page:'zhts:timeline', label:'时光长河' },
-      { page:'zhts:compare',  label:'中外对照' },
-      { page:'zhts:quiz',     label:'闯关练习' },
-      { page:'zhts:progress', label:'学习报告' }
-    ]},
-    { nav:'reading', label:'大阅读', children:[
-      { page:'reading:cn', label:'语文阅读' },
-      { page:'reading:en', label:'英语阅读' }
-    ]},
-    { nav:'baike', label:'百科讲堂', children:[
-      { page:'baike:历史文化',  label:'历史文化' },
-      { page:'baike:地理地貌',  label:'地理地貌' },
-      { page:'baike:天文科普',  label:'天文科普' },
-      { page:'baike:奇妙物理',  label:'奇妙物理' },
-      { page:'baike:生命健康',  label:'生命健康' },
-      { page:'baike:科技前沿',  label:'科技前沿' },
-      { page:'baike:动动脑筋吧', label:'动动脑筋吧' },
-      { page:'baike:趣味数学',  label:'趣味数学' },
-      { page:'baike:化学实验室', label:'化学实验室' }
-    ]}
-  ];
-  function getTaskJump(t){
-    if(!t) return { enabled:false, page:'', pages:TASK_JUMP_PAGES.slice() };
-    return {
-      enabled: t.jumpEnabled !== false,
-      page: String(t.jumpPage || ''),
-      pages: TASK_JUMP_PAGES.slice()
-    };
-  }
-  function setTaskJump(taskId, patch){
-    const st = load();
-    const t = st.tasks.find(x => String(x.id) === String(taskId));
-    if(!t) return { ok:false, msg:'未找到该任务' };
-    if(patch && typeof patch === 'object'){
-      if(patch.enabled !== undefined) t.jumpEnabled = !!patch.enabled;
-      if(patch.page !== undefined) t.jumpPage = String(patch.page || '');
-    }
-    save(st);
-    return { ok:true, task:t };
-  }
   // 首页横幅：图片（dataURL）+ 中文标语 + 英文标语（家长模式可改）
   const DEFAULT_BANNER = {
     image: './assets/7d12ed26f29d.png', // 占位符：构建时由 build_standalone.js 替换为 base64
@@ -36682,6 +36567,8 @@ be 动词：am / is → was；are → were
     backupInfo, flushPersistence,
     // R327-1：把空闲时段待办的轻档 / 备份写入立即做完（同代一致性校验用）
     r327FlushSecondary,
+    // R392-8：用户设置 / 新增内容变更后强制刷轻档（探针可直接调用）
+    r392ForceLightIfChanged, R392_CFG_KEYS, LIGHT_KEYS,
     // R368：打卡侧车 / 图片分片诊断
     KEY_CK, r368Diag,
     // R369-A：方案 A（IDB 主档 + <50KB 桥梁）诊断
@@ -36718,7 +36605,7 @@ be 动词：am / is → was；are → were
     tasksForDate, getRecord, toggleCheckIn, makeupDay, saveWrong, r298Plan, r298ImportedTasks, r298WeekPlanSeed,
     addTask, updateTask, deleteTask,
     // R253-2：首页任务卡跳转独立配置
-    TASK_JUMP_PAGES, TASK_JUMP_TREE, getTaskJump, setTaskJump,
+    /* R392-1：任务卡页面跳转设置数据层已整体移除；历史 jumpEnabled/jumpPage 字段原样留在用户存档中 */
     // R253-4：词汇题库（词汇语法巩固题源）
     xsWordPool, xsWordBankAdd, xsWordBankUpdate, xsWordBankDelete, xsWordBankGet, xsWordBankImportAll,
     // R253-3：巩固打卡历次作答记录
@@ -51096,94 +50983,9 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       // R54：历史上的今天卡点击 → 打开全年收录弹窗
       const hist = e.target.closest('.wp-history[data-history-open]');
       if(hist){ openHistoryAll(); return; }
-      // R250-2 / R251-1：取消「整卡点击直接打卡」；卡片主体点击先弹确认框，确认后才跳转（非平台内部任务不跳转）
-      const item = e.target.closest('.wp-task-item');
-      if(item && !item.classList.contains('dragging')){
-        const t0 = S.load().tasks.find(x => x.id === item.dataset.taskId);
-        const dest = homeTaskPage(t0);
-        if(dest){
-          e.preventDefault();
-        const pageName = taskJumpLabel(dest) || (t0 && t0.name) || '对应';
-          // R260-3.1：提示文字单行完整展示（不允许折行 —— 加 .cm-one-line + 弹窗加宽）
-          openCustomModal('确认跳转',
-            '<span class="cm-one-line">确定要前往「<b>' + esc(pageName) + '</b>」页面吗？</span>'
-            + '<div style="margin-top:8px;color:#5b6b85;font-size:13px">如需打卡，请点卡片左侧的圆形打卡按钮。</div>',
-            ()=>{ goPage(dest); });
-        }
-        return;
-      }
+      /* R392-1/2：首页必做/选做内容卡主体不再有任何点击效果（不跳转、不弹窗、不发声）；
+         唯一反馈入口是左侧圆形打卡键 —— 点击后卡片立即变绿并播放打卡音效。 */
     });
-  }
-  // R251-1：首页任务跳转确认弹窗里展示的板块名
-  const HOME_TASK_PAGE_LABELS = {
-    math:'乐读数学', xueersi:'学而思英语', newworld:'新世界',
-    'newworld-yuwen':'新世界·语文专区', 'newworld-english':'新世界·英语专区',
-    'newworld-math':'新世界·数学专区', 'newworld-suzhi':'新世界·拓展素养'
-  };
-  // R301-3.1：跳转目标完整名称（支持「板块:次级页」形式，如 math:calc → 乐读数学 · 计算小超市）
-  function taskJumpLabel(page){
-    const key = String(page || '');
-    if(!key) return '';
-    // R303-1：优先从三级树解析完整路径名（新世界 · 语文专区 · 课文朗读）
-    const tree = (window.Store && window.Store.TASK_JUMP_TREE) ? window.Store.TASK_JUMP_TREE : [];
-    for(let i=0;i<tree.length;i++){
-      const nav = tree[i];
-      const navLabel = String(nav.label || '');
-      const children = nav.children || [];
-      for(let j=0;j<children.length;j++){
-        const c = children[j];
-        if(String(c.page) === key){
-          if(String(c.label) === '首页' || String(c.page) === String(nav.nav)) return navLabel;
-          return navLabel + ' · ' + String(c.label || '');
-        }
-        const subs = c.children || [];
-        for(let k=0;k<subs.length;k++){
-          if(String(subs[k].page) === key){
-            return navLabel + ' · ' + String(c.label || '') + ' · ' + String(subs[k].label || '');
-          }
-        }
-      }
-    }
-    const list = (window.Store && window.Store.TASK_JUMP_PAGES) ? window.Store.TASK_JUMP_PAGES : [];
-    const p = list.find(x => String(x.page) === key);
-    if(p){
-      const g = String(p.group || ''), l = String(p.label || '');
-      if(!l || l === '首页') return g || l;
-      return g ? (g + ' · ' + l) : l;
-    }
-    return HOME_TASK_PAGE_LABELS[key] || '';
-  }
-  // R252-2 / R301-3.1：原仅「新世界 / 乐读数学 / 学而思英语」三大板块支持跳转
-  // R304-3：一级目标扩展到导航栏各板块，白名单向后追加（保留 math|xueersi|newworld 前缀兼容旧断言）；
-  //         默认映射 HOME_TASK_PAGE_MAP / 关键词兜底仍只覆盖三大板块，未显式配置的任务行为不变。
-  // R303-1：允许三级标题次级段含数字（如 newworld-english:w3500）
-  /* R306-2：次级段落允许中文（百科讲堂主题 = baike:历史文化；通史视图 = zhts:timeline） */
-  const HOME_TASK_ALLOWED_PAGES = /^(math|xueersi|newworld(?:-[a-z-]+)?|home|zhts|reading|baike|knowledge|farm|archive|settings)(?::[^:]+)?$/;
-  // R250-2 / R252-2：首页任务卡片 → 三大板块内部页面映射；未命中返回空串
-  // R253-2：逐条任务可在「设置中心 · 打卡任务设置 · 🧭 跳转」里单独配置开关与目标板块，
-  //         配置优先于默认映射；关闭跳转后卡片主体点击不弹窗、不跳转（圆形打卡键不受影响）。
-  const HOME_TASK_PAGE_MAP = {
-    // R297-1.3：清单导入后 17-30 / 27-2 两段的任务名为「乐读计算」，与 3-16 段的「乐读计算小超市」同源，
-    //            这里补一条前缀映射，避免换个日期段首页卡片就失去「跳到乐读数学」的能力。
-    '乐读计算小超市':'math', '乐读计算':'math', '乐读数学':'math',
-    '学而思作业':'xueersi', 'KET学习':'newworld-english',
-    '古诗词背默':'newworld-yuwen', '小作文/看图写话':'newworld-yuwen'
-  };
-  function homeTaskPage(t){
-    if(!t) return '';
-    const n = String(t.name||'');
-    const resolve = p => (p && HOME_TASK_ALLOWED_PAGES.test(String(p))) ? String(p) : '';
-    if(t.jumpEnabled === false) return '';
-    const cfgPage = resolve(t.jumpPage);
-    if(cfgPage) return cfgPage;
-    if(t.page){ const r = resolve(t.page); if(r) return r; }
-    if(HOME_TASK_PAGE_MAP[n]) return HOME_TASK_PAGE_MAP[n];
-    // 兼容旧存档 / 家长自定义命名：按三大板块关键词兜底（大阅读 / 围棋等不再跳转）
-    if(/乐读|计算小超市/.test(n)) return 'math';
-    if(/学而思/.test(n)) return 'xueersi';
-    if(/KET|英语小知识|3500/.test(n)) return 'newworld-english';
-    if(/古诗|看图写话|作文专项|课文朗读/.test(n)) return 'newworld-yuwen';
-    return '';
   }
   // V19-3：首页头像渲染（自定义 DataURL 或默认 emoji）
   function renderHomeAvatar(st){
@@ -55821,7 +55623,7 @@ function renderKMAdmin(){
     set('farmCurFert', (st.inventory&&st.inventory.fert)||0);
     set('farmCurCoins', st.archive.totalCoins||0);
   }
-  function openFarmSetting(){
+  function openFarmSetting(inline){
     // R90-4：种植园排版改为「填空选择」（列数下拉 + 间距/地块数值填空）
     const layout = S.getFarmLayout();
     const c = $('#farmEditCols'), r = $('#farmEditRows'), g = $('#farmEditGap'), s = $('#farmEditSize');
@@ -55837,6 +55639,7 @@ function renderKMAdmin(){
     // R124：游戏开放时间（工作日时段窗 + 周末/节假日 + 自定义开放日）
     initFarmOpenSetting();
     renderFarmCurrency(); // R150-7：打开种植园设置时回填货币数值
+    if(inline === true) return true;   // R392-6②：在游戏设置弹窗内就地展示，不另开独立弹窗
     showModal('#modalFarmSetting');
   }
   // R83：种植园设置弹窗交互绑定（保存/恢复默认排版 + 市集/小卖部列表事件）
@@ -59238,6 +59041,9 @@ function renderKMAdmin(){
     // R155-1：补齐「新世界」各子页内部打卡键选择器，杜绝「内部按键音效重复触发（双音效）」
     // R292-1.1：打卡键清单收敛为 CHECKIN_SFX_SEL 单一来源
     if(t.closest(CHECKIN_SFX_SEL)) return null;
+    /* R392-2：首页必做 / 选做内容卡主体点击不再播放任何音效；
+       只有圆形打卡键（已在上面 CHECKIN_SFX_SEL 里返回 null）交给打卡音效链路发声。 */
+    if(t.closest('#wpCardRequired, #wpCardOptional')) return null;
     // ① 导航键（含「返回」键）：R241-5 起返回键也必须发声，此前它不在任何分支里 → 真正的返回点击一声都没有
     if(t.closest('.nav-btn[data-page], [data-go], [data-nw-back], .br-back, [data-sfx="nav"]')) return 'nav';
     // ② 显式层级标注优先（便于后续逐个页面精调，不必改分发逻辑）
@@ -60590,100 +60396,6 @@ function renderKMAdmin(){
   let editingTaskId = null;
   // V11.4：任务附加日期（除 7 天复选 + 主日期外的额外具体日期）
   let taskExtraDates = [];
-  /* R258-3.1：任务卡片跳转配置（新增 / 编辑任务弹窗内）
-     · 开关：task.jumpEnabled（缺省视为开启）
-     · 目标：task.jumpPage（空 = 按任务类型自动匹配，与首页既有规则一致） */
-  let _tJumpOn = true;
-  let _tJumpTouched = false;   // R306-2.6：本次编辑是否在三级组件里改过跳转（改过则以库内值为准）
-  function syncTaskJumpUI(){
-    const sw = document.getElementById('tJumpEnabled');
-    const sel = document.getElementById('tJumpPage');
-    const state = document.getElementById('tJumpState');
-    const blk = document.getElementById('tJumpBlock');
-    const on = !!_tJumpOn;
-    if(sw){ sw.classList.toggle('is-on', on); sw.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-    if(state) state.textContent = on ? '已开启' : '未开启';
-    if(sel) sel.disabled = !on;
-    if(blk) blk.classList.toggle('is-off', !on);
-  }
-  /* R311-1.1：目标选择面板从独立弹窗下沉到编辑任务卡内、「已开启」行下方，
-     随容器宽度自适应；再次点「选择目标」可收起。 */
-  let _jumpInlineOpen = false;
-  let _syncJumpPicker = null;   // R312-1：编辑卡开关切换时同步三级联动面板可用态
-  function _mountJumpPicker(inline){
-    const p = document.getElementById('jumpPicker');
-    if(!p) return;
-    if(inline){
-      const host = document.getElementById('tJumpInlineHost');
-      if(host){ host.appendChild(p); host.hidden = false; }
-    }else{
-      /* 设置中心仍用原弹窗：把同一个 #jumpPicker 挂回弹窗 body（hint 之前） */
-      const modal = document.getElementById('modalTaskJump');
-      const body = modal ? modal.querySelector('.modal-body') : null;
-      const hint = modal ? modal.querySelector('.parent-edit-hint') : null;
-      if(body){ if(hint) body.insertBefore(p, hint); else body.appendChild(p); }
-    }
-    const foot = document.getElementById('tJumpInlineFoot');
-    if(foot) foot.hidden = !inline;
-    const pick = document.getElementById('tJumpPickBtn');
-    if(pick){
-      pick.setAttribute('aria-expanded', inline ? 'true' : 'false');
-      pick.textContent = inline ? '收起目标 ⌃' : '选择目标 ›';
-    }
-    _jumpInlineOpen = !!inline;
-  }
-  function _collapseJumpInline(){
-    const host = document.getElementById('tJumpInlineHost');
-    if(host) host.hidden = true;
-    const foot = document.getElementById('tJumpInlineFoot');
-    if(foot) foot.hidden = true;
-    const pick = document.getElementById('tJumpPickBtn');
-    if(pick){ pick.setAttribute('aria-expanded','false'); pick.textContent = '选择目标 ›'; }
-    _jumpInlineOpen = false;
-  }
-  /* R312-1：编辑任务卡内删除「选择目标」按键 —— 三级联动设置卡默认常显在「已开启」下方。
-     已保存任务：改动即时写库；新增任务：先记草稿，保存任务时随任务一起落库。 */
-  let _tJumpDraftPage = '';
-  let _tJumpDraftFor = null;   // R313-1：草稿归属任务 id（新增任务为 null），避免跨任务串用草稿
-  function initTaskJumpEditor(task){
-    /* R313-1：一律以库内最新数据回显 —— 调用方若传入陈旧对象（列表渲染快照），
-       旧值会把刚配置好的跳转覆盖回去，表现为「再次打开编辑任务，跳转配置丢失」。 */
-    let src = task;
-    if(task && task.id){
-      const fresh = (S.load().tasks || []).find(x=>String(x.id)===String(task.id));
-      if(fresh) src = fresh;
-    }
-    const lab = document.getElementById('tJumpPageLabel');
-    const want = (src && src.jumpPage) ? String(src.jumpPage) : '';
-    if(lab){
-      /* R311-2.1：未配置跳转目标时回显为空（不再显示默认兜底文案） */
-      lab.textContent = want ? (taskJumpLabel(want) || want) : '';
-      lab.title = want || '';
-    }
-    _tJumpTouched = false;
-    _tJumpOn = src ? (src.jumpEnabled !== false) : true;
-    _tJumpDraftPage = want;
-    _tJumpDraftFor = (src && src.id) ? String(src.id) : null;
-    syncTaskJumpUI();
-    const sw = document.getElementById('tJumpEnabled');
-    if(sw && !sw._bound){
-      sw._bound = true;
-      sw.onclick = ()=>{
-        _tJumpOn = !_tJumpOn; syncTaskJumpUI();
-        if(typeof _syncJumpPicker === 'function') _syncJumpPicker();
-        /* R313-1：已保存任务的开关即时写库（与三级目标选择一致），关掉编辑框也不会丢 */
-        if(editingTaskId){ try{ S.setTaskJump(editingTaskId, { enabled: !!_tJumpOn }); }catch(e){} }
-      };
-    }
-    /* 常显挂载：已保存任务直接以库内数据渲染；新增任务以草稿对象渲染（id 为空则不写库） */
-    const draft = src ? src : {
-      id: null,
-      name: (($('#tName') || {}).value || '新任务'),
-      jumpEnabled: _tJumpOn,
-      jumpPage: ''
-    };
-    _openJumpSetting(draft, true);
-  }
   function openTaskEdit(task, presetSubject){
     /* R313-1：编辑既有任务时以库内最新数据为准，避免列表快照/闭包里的旧对象把刚保存的配置盖回去 */
     if(task && task.id){
@@ -60693,7 +60405,9 @@ function renderKMAdmin(){
     editingTaskId = task? task.id : null;
     $('#taskEditTitle').textContent = task? '编辑任务' : '新增任务';
     $('#tSubject').value = task? task.subject : (presetSubject || '语文');
-    $('#tType').value = task? task.type : (presetSubject==='习惯家务' ? '选做拓展任务' : '必做任务');
+    /* R392-5②：从选做分区（运动 / 家务 / 作息 / 围棋）新增的任务默认落为「选做拓展任务」 */
+    const R392_OPT_PRESETS = ['习惯家务','家务小帮手','运动','作息','围棋'];
+    $('#tType').value = task? task.type : (R392_OPT_PRESETS.indexOf(presetSubject) >= 0 ? '选做拓展任务' : '必做任务');
     $('#tName').value = task? task.name : '';
     $('#tMinutes').value = task? task.minutes : 15;
     $('#tDesc').value = task? task.desc||'' : '';
@@ -60715,8 +60429,6 @@ function renderKMAdmin(){
   }
   /* R311：测试钩子 —— 供探针直接打开编辑弹窗（不改变任何业务行为） */
   try{ window.__r311OpenTaskEdit = openTaskEdit; }catch(e){}
-  /* R313-1：测试钩子 —— 供探针校验「配置的跳转目标是否真正生效」 */
-  try{ window.__r313HomeTaskPage = homeTaskPage; }catch(e){}
   /* R313：测试钩子 —— 探针需要真实进入页面 / 打开题库弹窗做端到端校验 */
   try{
     window.__r313GoPage = goPage;
@@ -60841,15 +60553,7 @@ function renderKMAdmin(){
         return cur ? !!cur.weekendOnly : false;
       })(),
       stars: Math.max(0, parseInt($('#tStars').value)||0),
-      // R313-1：跳转开关 / 目标一律以编辑卡内的当前状态写库（开关即时落库 + 草稿落库双保险），
-      //         不再用 _tJumpTouched 反向读库值 —— 否则「先选目标再关开关」会被旧库值覆盖成开启。
-      jumpEnabled: !!_tJumpOn,
-      jumpPage: (function(){
-        const owner = editingTaskId ? String(editingTaskId) : null;
-        if(owner === _tJumpDraftFor) return String(_tJumpDraftPage || '');
-        const cur = editingTaskId ? (S.load().tasks || []).find(x=>String(x.id)===String(editingTaskId)) : null;
-        return cur ? String(cur.jumpPage || '') : '';
-      })()
+      /* R392-1：页面跳转设置已彻底移除；已有任务内的历史 jumpEnabled/jumpPage 字段原样保留，不读写、不清空 */
     };
     if(editingTaskId) S.updateTask(editingTaskId, data);
     else S.addTask(data);
@@ -61260,7 +60964,7 @@ function renderKMAdmin(){
         <div class="sfx-row">
           <span class="sfx-row-label">${label}</span>
           <select class="sfx-sel" data-sfx-slot="${slot}" ${(slot==='checkin' ? (soundOn||checkinOn) : soundOn)?'':'disabled'}>${slot==='checkin'?checkinOpts:opts}</select>
-          <button class="pbtn sfx-preview" data-sfx-preview="${slot}" ${(slot==='checkin' ? (soundOn||checkinOn) : soundOn)?'':'disabled'}>▶ 试听</button>
+          <button class="pbtn sfx-preview" data-sfx-preview="${slot}">▶ 试听</button>
         </div>`).join('')}
     `;
     const master = box.querySelector('#sfxMasterOn');
@@ -61270,11 +60974,11 @@ function renderKMAdmin(){
         const txt = box.querySelector('.sfx-switch-txt'); if(txt) txt.textContent = master.checked?'已开启':'已关闭';
         const ck = box.querySelector('#sfxCheckinOn');
         const ckOn = !!(ck && ck.checked);
-        box.querySelectorAll('.sfx-sel,.sfx-preview').forEach(el=>{
-          const isCk = el.getAttribute('data-sfx-slot')==='checkin' || el.getAttribute('data-sfx-preview')==='checkin';
+        box.querySelectorAll('.sfx-sel').forEach(el=>{
+          const isCk = el.getAttribute('data-sfx-slot')==='checkin';
           el.disabled = isCk ? !(master.checked || ckOn) : !master.checked;
         });
-        if(master.checked) playClickSfx('nav'); // 开启时给一声反馈
+        /* R392-7：试听键默认无声、只在点击时发声；开关切换本身不再主动播放任何声音。 */
       };
     }
     // R300-3：打卡音效独立开关 —— 关闭后「打卡成功 / 取消打卡」都不再发声，其余音效不受影响
@@ -61286,11 +60990,10 @@ function renderKMAdmin(){
         const txt = wrap ? wrap.querySelector('.sfx-switch-txt') : null;
         if(txt) txt.textContent = ckBox.checked ? '已开启' : '已关闭';
         const m = box.querySelector('#sfxMasterOn');
-        box.querySelectorAll('.sfx-sel,.sfx-preview').forEach(el=>{
-          const isCk = el.getAttribute('data-sfx-slot')==='checkin' || el.getAttribute('data-sfx-preview')==='checkin';
-          if(isCk) el.disabled = !(ckBox.checked || (m && m.checked));
+        box.querySelectorAll('.sfx-sel').forEach(el=>{
+          if(el.getAttribute('data-sfx-slot')==='checkin') el.disabled = !(ckBox.checked || (m && m.checked));
         });
-        if(ckBox.checked) playCheckinSound();
+        /* R392-7：开关切换不发声，只有点「试听」才播放 */
       };
     }
     box.querySelectorAll('.sfx-sel').forEach(sel=>{
@@ -61298,7 +61001,8 @@ function renderKMAdmin(){
       sel.value = cfg[slot] || defaultClickSfx()[slot];
       /* R391：旧档打卡音效值已下线，下拉统一回显到 ck1，避免空白选中 */
       if(slot==='checkin' && CHECKIN_SFX_IDS.indexOf(sel.value)<0) sel.value='ck1';
-      sel.onchange = ()=>{ setClickSfxConfig(slot, sel.value); playClickSfx(slot); };
+      /* R392-7：只保存选择，不自动试听；声音只在点击「试听」按钮后播放 */
+      sel.onchange = ()=>{ setClickSfxConfig(slot, sel.value); };
     });
     box.querySelectorAll('.sfx-preview').forEach(btn=>{
       // R60-2：试听 —— 用 playSfxPreview（恢复 AudioContext + 放大音量 + 只响当前一个），并给出「试听中」反馈
@@ -62121,184 +61825,7 @@ function renderKMAdmin(){
         item.appendChild(btn);
       });
     });
-    /* R391：逐条任务的「任务卡跳转」设置项已移除 */
   }
-  // R253-2：设置中心「打卡任务」弹窗 —— 每条任务注入「任务卡跳转」配置项
-  // R257-2.1：升级为「逐条任务独立开关」——开关直接切换是否开启跳转，右侧「目标」可选跳转板块
-  /* R391：跳转设置 UI 已整体移除，仅保留空函数以兼容旧调用 */
-  function applyTaskJumpButtons(){}
-  /* R306-2：任务卡片跳转 —— 分级跳转选择组件（重建）
-     一级：6 个板块（新世界 / 乐读数学 / 学而思英语 / 中华通史 / 大阅读 / 百科讲堂）
-     二级：该板块下的子板块；三级：子板块下的三级页面
-     二级无三级页面时，三级行隐藏并给出提示，保存后直接跳二级页面 */
-  function openTaskJumpSetting(taskId){ return false; }
-  /* R311-1.1：编辑任务弹窗内联入口 —— 面板展开在「已开启」行下方；R312-1 起默认常显 */
-  function openTaskInlinePick(taskId){ return false; }
-  function _openJumpSetting(taskOrId, inline){
-    if(!document.getElementById('modalTaskJump')) return false;
-    /* R312-1：支持传入任务对象（新增任务尚未落库时用草稿对象渲染，不写库） */
-    const isDraft = !!taskOrId && typeof taskOrId === 'object';
-    const t = isDraft ? taskOrId : S.load().tasks.find(x=>String(x.id)===String(taskOrId));
-    if(!t) return;
-    const taskId = (t && t.id) ? t.id : null;
-    const cfg = isDraft ? { enabled: t.jumpEnabled !== false, page: String(t.jumpPage || '') } : S.getTaskJump(t);
-    const tree = (S.TASK_JUMP_TREE || []).slice();
-    const nameEl = $('#jumpTaskName');
-    if(nameEl) nameEl.textContent = t.name || '未命名任务';
-    const enEl = $('#jumpEnabledSel');
-    if(enEl) enEl.value = cfg.enabled ? '1' : '0';
-    const gEl = $('#jumpGroupSel');
-    const pgEl = $('#jumpPageSel');
-    const sbEl = $('#jumpSubSel');
-    const sbRow = $('#jumpSubRow');
-    const sbNote = $('#jumpSubNote');
-    const prevEl = $('#jumpPreview');
-    if(!gEl || !pgEl || !tree.length) return;
-
-    /* R311-2.1：严格回显已保存落点 —— 不再用 homeTaskPage(t) 兜底。
-       否则「未配置」会被自动匹配值伪装成已配置，保存后落点与回显不一致。 */
-    const cur = String(cfg.page || '');
-    const kids = n => (n && n.children) || [];
-    const navByKey = k => tree.find(n => String(n.nav) === String(k)) || null;
-    const secondOf = (nav, p) => kids(nav).find(c => String(c.page) === String(p)) || null;
-    const thirdOf = (nav, p) => {
-      for(let i=0;i<kids(nav).length;i++){
-        const c = kids(nav)[i];
-        const hit = kids(c).find(x=>String(x.page)===String(p));
-        if(hit) return { parent:c, node:hit };
-      }
-      return null;
-    };
-    let curNav = null, curPage = '', curSub = '';
-    if(cur){
-      curNav = navByKey(cur);                       /* 一级落点（如 math） */
-      if(!curNav){
-        curNav = tree.find(n => kids(n).some(c => String(c.page)===cur || kids(c).some(x=>String(x.page)===cur))) || null;
-        if(curNav){
-          const second = secondOf(curNav, cur);
-          if(second){ curPage = String(second.page); }
-          else {
-            const t3 = thirdOf(curNav, cur);
-            if(t3){ curPage = String(t3.parent.page); curSub = String(t3.node.page); }
-            else { curNav = null; }
-          }
-        }
-      }
-    }
-
-    function refreshPreview(){
-      if(!gEl.value){ if(prevEl) prevEl.textContent = '落点：（未配置）'; return; }
-      const nav = navByKey(gEl.value);
-      if(!nav){ if(prevEl) prevEl.textContent = '落点：' + (taskJumpLabel(gEl.value) || gEl.value); return; }
-      const second = secondOf(nav, pgEl.value);
-      const parts = [String(nav.label || nav.nav)];
-      if(second){
-        parts.push(String(second.label || second.page));
-        const third = (sbEl && sbEl.value) ? kids(second).find(x=>String(x.page)===String(sbEl.value)) : null;
-        if(third) parts.push(String(third.label || third.page));
-      }
-      if(prevEl) prevEl.textContent = '落点：' + parts.join(' › ');
-    }
-    function fillGroups(){
-      let html = '<option value="">（未配置）</option>';
-      html += tree.map(n=>`<option value="${esc(n.nav)}">${esc(n.label)}</option>`).join('');
-      /* 兼容旧存档 / 非三级树内的历史落点：原样保留，保存时不丢失 */
-      if(cur && !curNav) html += `<option value="${esc(cur)}">当前：${esc(taskJumpLabel(cur) || cur)}</option>`;
-      gEl.innerHTML = html;
-      gEl.value = curNav ? String(curNav.nav) : (cur ? String(cur) : '');
-    }
-    function fillPages(nav, keepPage, keepSub){
-      if(!nav){
-        pgEl.innerHTML = '<option value="">—</option>'; pgEl.value = ''; pgEl.disabled = true;
-        if(sbEl){ sbEl.innerHTML = '<option value="">—</option>'; sbEl.value = ''; sbEl.disabled = true; }
-        if(sbRow) sbRow.hidden = true;
-        if(sbNote) sbNote.hidden = true;
-        refreshPreview();
-        return;
-      }
-      pgEl.disabled = false;
-      pgEl.innerHTML = `<option value="">（整个「${esc(nav.label)}」）</option>`
-        + kids(nav).map(p=>`<option value="${esc(p.page)}">${esc(p.label || p.page)}</option>`).join('');
-      pgEl.value = (keepPage && kids(nav).some(p=>String(p.page)===String(keepPage))) ? String(keepPage) : '';
-      fillSubs(nav, keepSub || '');
-    }
-    function fillSubs(nav, keepSub){
-      const second = nav ? secondOf(nav, pgEl.value) : null;
-      const subs = second ? kids(second) : [];
-      const has = subs.length > 0;
-      if(sbRow) sbRow.hidden = !has;
-      if(sbNote) sbNote.hidden = has;
-      if(!sbEl) return;
-      if(!has){
-        sbEl.innerHTML = '<option value="">—</option>'; sbEl.value = ''; sbEl.disabled = true;
-        refreshPreview();
-        return;
-      }
-      sbEl.disabled = false;
-      sbEl.innerHTML = `<option value="">（整个「${esc(second.label || second.page)}」）</option>`
-        + subs.map(x=>`<option value="${esc(x.page)}">${esc(x.label || x.page)}</option>`).join('');
-      sbEl.value = (keepSub && subs.some(x=>String(x.page)===String(keepSub))) ? String(keepSub) : '';
-      refreshPreview();
-    }
-
-    fillGroups();
-    fillPages(curNav, curPage, curSub);
-    refreshPreview();
-
-    /* R311-2.1：保存值 = 当前选择值，逐级映射，绝不夹带自动匹配值 */
-    function currentJumpPage(){
-      if(!gEl.value) return '';
-      const nav = navByKey(gEl.value);
-      if(!nav) return String(gEl.value);                 /* 历史落点原样保留 */
-      if(!pgEl.value) return String(nav.nav);            /* 仅一级 = 板块首页 */
-      const second = secondOf(nav, pgEl.value);
-      if(!second) return String(pgEl.value);
-      if(sbEl && sbEl.value) return String(sbEl.value);  /* 三级 */
-      return String(second.page);                        /* 二级 */
-    }
-    function sync(){
-      /* R312-1：内联态以编辑卡「已开启」开关为准；设置中心弹窗以弹窗下拉为准 */
-      const off = inline ? !_tJumpOn : !!(enEl && enEl.value === '0');
-      if(gEl) gEl.disabled = off;
-      if(pgEl) pgEl.disabled = off || !gEl.value;
-      if(sbEl) sbEl.disabled = off || !gEl.value || !pgEl.value || !!(sbRow && sbRow.hidden);
-    }
-    try{ _syncJumpPicker = sync; }catch(e){}
-    gEl.onchange = ()=>{ fillPages(navByKey(gEl.value), '', ''); sync(); doSave(true); };
-    pgEl.onchange = ()=>{ fillSubs(navByKey(gEl.value), ''); refreshPreview(); sync(); doSave(true); };
-    if(sbEl) sbEl.onchange = ()=>{ refreshPreview(); doSave(true); };
-    if(enEl) enEl.onchange = ()=>{ sync(); };
-    sync();
-
-    function doSave(silent){
-      /* 内联保存以编辑卡开关状态为准；设置中心弹窗以弹窗下拉为准 */
-      const enabled = inline ? !!_tJumpOn : (enEl ? (enEl.value === '1') : true);
-      const page = currentJumpPage();
-      /* R312-1：内联常显卡改动即记录草稿；已保存任务立即写库，新增任务等保存时随任务落库 */
-      _tJumpDraftPage = page;
-      _tJumpTouched = true;
-      if(taskId) S.setTaskJump(taskId, { enabled, page });
-      /* R306-2.6：任务编辑弹窗若同屏打开，实时回显并标记「已在三级组件改过」 */
-      const lab = document.getElementById('tJumpPageLabel');
-      if(lab){ lab.textContent = page ? (taskJumpLabel(page) || page) : ''; lab.title = page || ''; }
-      if(silent) return page;
-      refreshSettingsTaskLists();
-      const label = page ? (taskJumpLabel(page) || page) : '';
-      toast(enabled ? ('🧭 已开启跳转：' + (t.name||'') + (label ? (' → ' + label) : '')) : ('🧭 已关闭跳转：' + (t.name||'')));
-      return page;
-    }
-    const save = $('#btnJumpSave');
-    if(save) save.onclick = ()=>{ doSave(); hideModal('#modalTaskJump'); };
-
-    if(inline){
-      _mountJumpPicker(true);
-      hideModal('#modalTaskJump');
-    }else{
-      _mountJumpPicker(false);
-      showModal('#modalTaskJump');
-    }
-  }
-
   // ============ R85：设置中心 —— 各卡片弹窗路由 ============
   // R150-6：家长模式 —— 各板块打卡任务⭐奖励设置（新世界 / 乐读数学 / 学而思英语 / 大阅读 / 百科讲堂）
   // 修改写入 st.taskStars，打卡链路实时读取 getTaskStars(id)；addStars 同步累加 st.archive.totalStars（即种植园星星统计）。
@@ -62389,11 +61916,11 @@ function renderKMAdmin(){
       b.title = '作息任务不可删除';
     });
     renderSettingsGoTask(S.load(), '#settingsTaskGoContent');
-    renderTodayMaoStar('#settingsTaskMaoContent');
+    /* R392-5①：错题/订正/复盘设置卡与诗词打卡设置卡已删除，不再渲染 */
     renderTaskStarSettings(); // R150-6：⭐奖励设置（家长模式）
-    const addHouse = $('#settingsTaskHouse').querySelector('#btnAddHouse');
-    if(addHouse) addHouse.onclick = ()=> openTaskEdit(null, '家务小帮手');
-    const ow = $('#btnSettingsOpenWrong'); if(ow) ow.onclick = ()=> r314OpenWrongModal();
+    const addHouse = $('#settingsTaskHouse') && $('#settingsTaskHouse').querySelector('#btnAddHouse');
+    /* R392-5②：移入选做分区的四张卡，新增任务一律按「选做拓展任务」落库 */
+    if(addHouse) addHouse.onclick = ()=>{ openTaskEdit(null, '家务小帮手'); const t=$('#tType'); if(t) t.value='选做拓展任务'; };
     const addReq = $('#btnSettingsAddReq'); if(addReq) addReq.onclick = ()=>{ openTaskEdit(null); const t=$('#tType'); if(t) t.value='必做任务'; };
     const addOpt = $('#btnSettingsAddOpt'); if(addOpt) addOpt.onclick = ()=>{ openTaskEdit(null); const t=$('#tType'); if(t) t.value='选做拓展任务'; };
     // R136-2：注入「锁定 / 解锁」开关（设置中心内对每个任务可一键切换）
@@ -63061,7 +62588,7 @@ function renderKMAdmin(){
     showModal('#modalNavCal');
   }
 
-  function openKMSetting(){
+  function openKMSetting(inline){
     window.__r273KMSettingOpened = true;   /* R273-4.1：标记难度/奖励字段可被兜底采集 */
     const s = S.getKMSettings();
     const setVal = (id, v)=>{ const el = document.getElementById(id); if(el) el.value = v; };
@@ -63083,8 +62610,48 @@ function renderKMAdmin(){
        避免两套监听抢同一标记，也避免 addEventListener 先于 onclick 造成草稿被旧值覆盖。 */
     // R217-2：题库管理 / 主题色 / 各关卡音乐 / 数据管理 已合并进本弹窗，打开时即时渲染
     try { renderKMAdmin(); } catch(e){}
+    if(inline === true) return true;   // R392-6②：在游戏设置弹窗内就地展示，不另开独立弹窗
     showModal('#modalKMSetting');
   }
+
+  /* ============ R392-6②：游戏设置弹窗内置「种植园 / 知识秘境」主题卡 ============
+     点击主题卡时把对应设置区整体搬到当前弹窗的内容区展示；离开时原样搬回，
+     所有设置项的 id / 事件绑定 / 保存链路完全沿用，不复制 DOM、不产生重名节点。 */
+  let _r392GameHome = null;
+  function r392GameRestore(){
+    const panel = document.getElementById('r392GamePanel');
+    if(_r392GameHome && _r392GameHome.node && _r392GameHome.parent){
+      try{ _r392GameHome.parent.insertBefore(_r392GameHome.node, _r392GameHome.next || null); }catch(e){}
+    }
+    _r392GameHome = null;
+    if(panel){ panel.innerHTML = ''; panel.hidden = true; }
+    $$('#modalGameSettings .r392-game-theme').forEach(function(c){ c.classList.remove('is-active'); });
+  }
+  function openGameSettings(){
+    r392GameRestore();
+    showModal('#modalGameSettings');
+  }
+  function r392GameShow(kind){
+    const panel = document.getElementById('r392GamePanel'); if(!panel) return;
+    r392GameRestore();
+    const card = document.getElementById(kind === 'farm' ? 'r392GameFarmCard' : 'r392GameKMCard');
+    if(card) card.classList.add('is-active');
+    /* 先回填控件（节点仍在原弹窗内，ID 查询稳定），再把整块内容搬到当前弹窗 */
+    try{ if(kind === 'farm') openFarmSetting(true); else openKMSetting(true); }catch(e){}
+    const src = (kind === 'farm') ? $('#modalFarmSetting .modal-body') : $('#modalKMSetting .modal-body');
+    if(!src) return;
+    _r392GameHome = { node:src, parent:src.parentNode, next:src.nextSibling };
+    panel.appendChild(src);
+    panel.hidden = false;
+  }
+  try{
+    if(typeof document !== 'undefined' && document.addEventListener){
+      document.addEventListener('click', function(e){
+        try{ if(e.target && e.target.closest && e.target.closest('#modalGameSettings [data-close]')) r392GameRestore(); }catch(_){}
+      }, true);
+    }
+  }catch(e){}
+  try{ window.__r392GameShow = r392GameShow; window.__r392GameRestore = r392GameRestore; }catch(e){}
 
   /* ============ R124：种植园「游戏开放时间」设置 + 非开放时间锁定 ============ */
   // 规则：家长自定义开放日/时段 > 法定节假日（可关）> 周末（可关）> 工作日时段窗（默认 21:00-24:00，可关）。
@@ -63208,9 +62775,19 @@ function renderKMAdmin(){
   function bindEvents(){
     // 导航
     // R121-1：知识秘境在非开放日锁定 —— 点击不进入，仅提示（其余板块不受影响）
-    /* R391：设置中心首页「学生 / 家长」切换键右侧的关闭键 */
+    /* R392-4：修复模式选择右侧关闭键失效 —— 设置中心嵌在功能中心弹窗里，旧实现只切底层页面、
+       没有关闭功能中心遮罩，看起来就是「点了没反应」。现在先收起功能中心再回首页。 */
     const homeClose = document.getElementById('btnSettingsHomeClose');
-    if(homeClose) homeClose.onclick = ()=>{ try{ hideModal('#modalSyncSettings'); hideModal('#modalTaskSettings'); }catch(e){} goPage('home'); };
+    if(homeClose && !homeClose._r392Bound){
+      homeClose._r392Bound = true;
+      homeClose.onclick = (e)=>{
+        if(e){ e.preventDefault(); e.stopPropagation(); }
+        try{ if(typeof r392GameRestore === 'function') r392GameRestore(); }catch(err){}
+        try{ hideModal('#modalSyncSettings'); hideModal('#modalTaskSettings'); hideModal('#modalGameSettings'); hideModal('#modalMusicSettings'); }catch(err){}
+        try{ if(typeof close === 'function') close(); }catch(err){}
+        try{ goPage('home'); }catch(err){}
+      };
+    }
     $$('.nav-btn[data-page]').forEach(b=>b.onclick=()=>{ if(!kmEntryAllowed(b.dataset.page)) return; if(!farmEntryAllowed(b.dataset.page)) return; goPage(b.dataset.page); });
     $$('[data-go]').forEach(b=>b.onclick=()=>{ if(!kmEntryAllowed(b.dataset.go)) return; if(!farmEntryAllowed(b.dataset.go)) return; goPage(b.dataset.go); });
     // R215：点击导航栏日期(侧栏时钟) → 弹出万年历窗口（纯查看）；回到本月按钮
@@ -63309,7 +62886,7 @@ function renderKMAdmin(){
     function r358BindSettingsCards(){
       const map = {
         cardTaskSettings:    parentOnly(openSettingsTask),
-        cardGameSettings:    parentOnly(()=>showModal('#modalGameSettings')),
+        cardGameSettings:    parentOnly(openGameSettings),
         cardMusicSettings:   parentOnly(openMusicSettings),
         cardSyncSettings:    parentOnly(openSyncSettings),
         cardVersionSettings: parentOnly(openVersionSettings)
@@ -63322,9 +62899,11 @@ function renderKMAdmin(){
     r358BindSettingsCards();
     window.__r358BindSettingsCards = r358BindSettingsCards;
     // R270-6.1：独立「分类导出文件」卡已移除（并入数据同步弹窗），不再单独绑定
-    // 游戏设置弹窗内：种植园 / 知识秘境
-    bindCard('btnSettingsFarmSet', parentOnly(openFarmSetting));
-    bindCard('btnSettingsKMSet', parentOnly(openKMSetting));
+    // R392-6①：种植园 / 知识秘境独立按键已删除；游戏设置直达设置页，内置主题卡就地展开
+    $$('#modalGameSettings .r392-game-theme').forEach(function(c){
+      if(c._r392Bound) return; c._r392Bound = true;
+      c.onclick = parentOnly(function(){ r392GameShow(c.getAttribute('data-r392-game')); });
+    });
     // R131-2：注入设置中心【保存设置】按钮（每张卡片 + 全局）
     ensureSettingsSaveButtons();
     // R118-1：节日【已学习】打卡键（弹窗内静态元素，绑定一次）
@@ -66918,6 +66497,17 @@ function init(){
      默认只显示一枚 ⚡，原来常驻的五个功能按键收起隐藏；
      点击 ⚡ 后它上方的托盘展开，五个按键以「图标 + 名称」逐个出现，点任一键
      执行原动作并自动收起。不做弹窗、不铺遮罩，避免遮挡页面内容。 */
+  /* R392-3：⚡ 托盘「用户转换 / 模式切换」图标改为彩色双人头像（与设置中心家长模式头像同源） */
+  const R392_DOCK_MODE_ICO = '<svg viewBox="0 0 28 24" width="26" height="22" aria-hidden="true" style="display:block">'
+    + '<g><circle cx="7" cy="8" r="4.5" fill="#ffdbac"/><path d="M3,5 Q5,2 9,2" fill="none" stroke="#4a3b2a" stroke-width="1.5"/>'
+    + '<circle cx="5.8" cy="8" r="0.7" fill="#333"/><circle cx="8.2" cy="8" r="0.7" fill="#333"/>'
+    + '<path d="M6.2,10 Q7,11 7.8,10" fill="none" stroke="#333" stroke-width="0.8" stroke-linecap="round"/>'
+    + '<rect x="4" y="12" width="6" height="8" rx="2" fill="#4fa8e0"/></g>'
+    + '<g><circle cx="20" cy="8" r="4.5" fill="#ffdbac"/><circle cx="20" cy="5" r="3.5" fill="#4a3b2a"/>'
+    + '<circle cx="17.5" cy="4.5" r="1.8" fill="#4a3b2a"/><circle cx="22.5" cy="4.5" r="1.8" fill="#4a3b2a"/>'
+    + '<circle cx="18.8" cy="8" r="0.7" fill="#333"/><circle cx="21.2" cy="8" r="0.7" fill="#333"/>'
+    + '<path d="M19.2,10 Q20,11 20.8,10" fill="none" stroke="#333" stroke-width="0.8" stroke-linecap="round"/>'
+    + '<path d="M16,12 L24,12 L22,22 L18,22 Z" fill="#ff7fae"/></g></svg>';
   const DOCK_SHORTCUTS = [
     { act:'help', ico:'❓', label:'使用说明' },
     /* R335-6.1：删除「字号档位」「回到顶部」两枚托盘键；
@@ -66925,8 +66515,8 @@ function init(){
        R336-1.2：名称精简为【模式切换】。
        R349-全局2：设置中心已整合进功能中心，⚡ 托盘不再单列「设置中心」入口。
        R351-闪电1：功能中心移到模式切换下方。 */
-    /* R391：图标与功能含义对齐 —— 模式切换=学生/家长，设置中心=设置齿轮 */
-    { act:'mode', ico:'👥', label:'模式切换' },
+    /* R392-3：用户转换图标由 emoji 换为彩色双人头像 SVG（html 字段仅用于图标渲染） */
+    { act:'mode', ico:'👥', html:R392_DOCK_MODE_ICO, label:'模式切换' },
     { act:'open', ico:'⚙️', label:'设置中心' }
   ];
   const DOCK_ACTS = DOCK_SHORTCUTS.map(function(x){ return x.act; });
@@ -66978,8 +66568,8 @@ function init(){
       + '<div class="r271-dock-tray" id="r271DockMenu" hidden aria-expanded="false">'
       + DOCK_SHORTCUTS.map(function(x){
           /* R357-闪电1：托盘按键只保留图标，文字移到 title / aria-label，不再显示标签 */
-          return '<button class="r271-dock-pill r357-pill-icon" data-act="' + E(x.act) + '" title="' + E(x.label) + '" aria-label="' + E(x.label) + '">'
-            + '<span class="r271-dock-pill-ico">' + E(x.ico) + '</span></button>';
+          return '<button class="r271-dock-pill r357-pill-icon' + (x.html ? ' r392-dock-avatar' : '') + '" data-act="' + E(x.act) + '" title="' + E(x.label) + '" aria-label="' + E(x.label) + '">'
+            + '<span class="r271-dock-pill-ico">' + (x.html || E(x.ico)) + '</span></button>';
         }).join('')
       + '</div>'
       + '<button class="r271-dock-btn r271-dock-shortcut" id="r271DockShortcutBtn" data-act="shortcuts" title="快捷键" aria-expanded="false">⚡</button>'
@@ -67159,6 +66749,10 @@ function init(){
   window.__r349OpenPrefs = function(tab){ if(tab && tab !== 'prefs'){ shell(); curTab = tab; render(); } r351OpenSettings('direct'); };
   function render(){
     shell();
+    /* R392-4：删除设置中心主题栏（功能中心标题条）右侧原有关闭按键；
+       关闭统一走「使用模式」条右侧的 #btnSettingsHomeClose，其它页签保持原样。 */
+    const fcHeadX = q('#r271Mask .r271-x');
+    if(fcHeadX) fcHeadX.hidden = (curTab === 'prefs');
     const tabs = q('#r271Tabs');
     if(tabs) tabs.innerHTML = TABS.map(t => '<button class="r271-tab' + (t.id === curTab ? ' on' : '') + '" data-act="tab" data-v="' + t.id + '">' + t.ico + ' ' + t.name + '</button>').join('');
     const b = q('#r271Body'); if(!b) return;
