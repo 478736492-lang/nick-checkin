@@ -13575,9 +13575,9 @@ body.theme-dark-r271 [style*="background-image"]{
 /* ============ R393：页面调整批次（仅本条需求） ============ */
 /* R393-3：平台打卡星规配置 —— 每行 1 个 */
 .r389-star-grid{grid-template-columns:1fr}
-/* R393-5：打卡提醒弹窗排版对齐打卡任务弹窗（设置卡内的三段式内容去掉自带外框） */
+/* R393-5：打卡提醒弹窗排版对齐打卡任务弹窗 */
 .r393-remind-grid .settings-task-section{padding:12px 14px}
-.r393-remind-grid .r269-sec{border:none;border-radius:0;padding:0;margin:0;background:transparent}
+/* R394：四个设置项（打卡提醒 / 护眼 / 家长管控 / 安全）恢复独立卡片外观（去掉 R393 的「无框」覆盖） */
 .r393-remind-grid .settings-task-sec-title{margin-bottom:6px}
 .r393-remind-grid .r269-sec-ico{font-size:15px}
 .r393-remind-grid .r268-modal-row{margin:8px 0 6px}
@@ -13620,6 +13620,41 @@ body.theme-dark-r271 [style*="background-image"]{
 }
 /* R393-4：游戏设置页面内不再显示 📌 说明文字（种植园 / 知识秘境设置块自带的那条） */
 #r392GamePanel .parent-edit-hint{display:none}
+
+/* ============ R394：页面调整批次 ============ */
+/* 打卡提醒：四个设置项各自成卡（2 列网格），卡片内边距与打卡任务弹窗一致 */
+.r393-remind-grid > .settings-task-section{padding:12px 14px;background:#fff}
+.r393-remind-grid > .settings-task-section > .settings-task-sec-title{margin-bottom:8px}
+/* 打卡任务设置：运动 / 作息 / 家务 / 文明 卡内统一「语文」同款学科卡排版 */
+.settings-task-list > .subject-col{margin-bottom:8px}
+.settings-task-list > .subject-col:last-child{margin-bottom:0}
+.r392-opt-sub .subject-col{padding:8px 9px;margin-bottom:6px}
+.r392-opt-sub .subject-col:last-child{margin-bottom:0}
+.r392-opt-sub .subject-col-head{font-size:12px;margin-bottom:5px}
+/* 星值 / 星规两卡：行排版与必做任务行一致（任务行卡片 + 右侧输入） */
+.r394-star-item{margin-bottom:6px;padding:7px 10px}
+.r394-star-item:last-child{margin-bottom:0}
+.r394-star-item .task-main{flex:1 1 auto;min-width:0}
+.r394-star-item .task-name{font-size:13px}
+.r394-star-item .star-set-input{flex:0 0 60px;width:60px;padding:5px 6px;font-size:13px}
+.r394-star-item .r389-star-in{flex:0 0 66px;width:66px;padding:5px 6px}
+.r394-star-item .pbtn.small{padding:4px 9px;font-size:12px;white-space:nowrap}
+.settings-task-grid .settings-star-list{max-height:320px;overflow-y:auto;padding-right:2px}
+.settings-task-grid .r389-star-grid{max-height:320px;overflow-y:auto;padding-right:2px}
+/* 游戏设置 · 种植园：设置卡两列 —— 货币管理在种植园排版左侧，云上小卖部在作物兑换金币右侧 */
+.r394-farm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.r394-farm-grid > .parent-edit-group,
+#r392GamePanel .r394-farm-grid > .parent-edit-group{margin-bottom:0}
+.r394-farm-grid > .r394-wide{grid-column:1 / -1}
+/* 种植园排版卡内设置项一行 2 个 */
+.r394-farm-grid .peg-input-grid.r394-grid2,
+.r394-farm-grid [data-page-node-id="R83farmLayoutGrp"] .peg-input-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+/* 货币管理卡在左半栏时，行内 5 个控件单列排布更易点 */
+.r394-farm-grid .r394-farm-cur{grid-template-columns:1fr}
+@media (max-width:820px){
+  .r394-farm-grid{grid-template-columns:1fr}
+  .r394-farm-grid > .r394-wide{grid-column:auto}
+}
 
 </style>
 </head>
@@ -16029,9 +16064,35 @@ body.theme-dark-r271 [style*="background-image"]{
     </div>
     <div class="modal-body" style="overflow-y:auto" data-page-node-id="R83farmBody">
       <div class="parent-edit-hint" data-page-node-id="R83farmHint">📌 在此调整种植园排版（列数 × 行数）、管理农场市集（种子/水/阳光/肥料）与云上小卖部（礼物）；所有修改只对家长模式可见、可编辑。</div>
-      <div class="parent-edit-group" data-page-node-id="R83farmLayoutGrp">
+      <!-- R394：设置卡两列排布 —— 货币管理在种植园排版左侧；云上小卖部在作物兑换金币右侧 -->
+      <div class="r394-farm-grid">
+      <div class="parent-edit-group r393-farm-cur r394-farm-cur" data-page-node-id="R150farmCurGrp">
+        <div class="peg-title" data-page-node-id="R150farmCurTitle">💰 货币管理（星星 / 水滴 / 阳光 / 肥料 / 金币）</div>
+        <div class="farm-cur-row"><span class="farm-cur-name">⭐ 星星</span><span class="farm-cur-val" id="farmCurStars">0</span>
+          <button class="pbtn farm-cur-dec" data-cur="stars" data-page-node-id="R150cStarsDec">−5</button>
+          <button class="pbtn farm-cur-inc" data-cur="stars" data-page-node-id="R150cStarsInc">+5</button>
+          <button class="pbtn farm-cur-clear" data-cur="stars" data-page-node-id="R150cStarsClr">清零</button></div>
+        <div class="farm-cur-row"><span class="farm-cur-name">💧 水滴</span><span class="farm-cur-val" id="farmCurWater">0</span>
+          <button class="pbtn farm-cur-dec" data-cur="water" data-page-node-id="R150cWaterDec">−5</button>
+          <button class="pbtn farm-cur-inc" data-cur="water" data-page-node-id="R150cWaterInc">+5</button>
+          <button class="pbtn farm-cur-clear" data-cur="water" data-page-node-id="R150cWaterClr">清零</button></div>
+        <div class="farm-cur-row"><span class="farm-cur-name">☀️ 阳光</span><span class="farm-cur-val" id="farmCurSun">0</span>
+          <button class="pbtn farm-cur-dec" data-cur="sun" data-page-node-id="R150cSunDec">−5</button>
+          <button class="pbtn farm-cur-inc" data-cur="sun" data-page-node-id="R150cSunInc">+5</button>
+          <button class="pbtn farm-cur-clear" data-cur="sun" data-page-node-id="R150cSunClr">清零</button></div>
+        <div class="farm-cur-row"><span class="farm-cur-name"><svg class="fert-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.2 3.2h7.6l-1.1 2.6H9.3L8.2 3.2Z" fill="#c79a5b"/><path d="M9.3 5.8h5.4l2.3 14.1c.13.8-.5 1.5-1.3 1.5H8.3c-.8 0-1.43-.7-1.3-1.5L9.3 5.8Z" fill="#f0d9b5" stroke="#b8863f" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.1 11.2h7.8l.9 5.5H7.2l.9-5.5Z" fill="#6fb44a"/><path d="M12 10.4c0-1.9 1.2-3.1 3-3.3-.1 1.9-1.1 3.1-3 3.3Z" fill="#8fce63"/><text x="12" y="15.6" font-size="4" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="Arial,Helvetica,sans-serif">NPK</text></svg> 肥料</span><span class="farm-cur-val" id="farmCurFert">0</span>
+          <button class="pbtn farm-cur-dec" data-cur="fert" data-page-node-id="R255cFertDec">−5</button>
+          <button class="pbtn farm-cur-inc" data-cur="fert" data-page-node-id="R255cFertInc">+5</button>
+          <button class="pbtn farm-cur-clear" data-cur="fert" data-page-node-id="R255cFertClr">清零</button></div>
+        <div class="farm-cur-row"><span class="farm-cur-name">💰 金币</span><span class="farm-cur-val" id="farmCurCoins">0</span>
+          <button class="pbtn farm-cur-dec" data-cur="coins" data-page-node-id="R150cCoinsDec">−5</button>
+          <button class="pbtn farm-cur-inc" data-cur="coins" data-page-node-id="R150cCoinsInc">+5</button>
+          <button class="pbtn farm-cur-clear" data-cur="coins" data-page-node-id="R150cCoinsClr">清零</button></div>
+        <div class="farm-cur-hint" data-page-node-id="R150farmCurHint">家长模式下可对任意货币增减（±5）或一键清零；修改即时同步至种植园统计与首页。</div>
+      </div>
+      <div class="parent-edit-group r394-farm-layout" data-page-node-id="R83farmLayoutGrp">
         <div class="peg-title" data-page-node-id="EFlGg4U3ymB2Nkg7uAjuPQ">🌱 种植园排版</div>
-        <div class="peg-farm-row peg-input-grid" data-page-node-id="O5kf782JAFVXsmxAm0OUWm">
+        <div class="peg-farm-row peg-input-grid r394-grid2" data-page-node-id="O5kf782JAFVXsmxAm0OUWm">
           <label data-page-node-id="gdzSVNkrHri3XFLO4lohoT">列数
             <select id="farmEditCols" class="peg-input" data-page-node-id="hQND2b6jMaUxFhFAbeWGf4">
               <option value="2">2 列</option>
@@ -16061,33 +16122,7 @@ body.theme-dark-r271 [style*="background-image"]{
           <button class="pbtn" id="btnFarmEditReset" data-page-node-id="R362B3PWJjTfmEUZ2mncRp">↺ 恢复默认</button>
         </div>
       </div>
-      <!-- R150-7：种植园货币管理（星星 / 水滴 / 阳光 / 金币 增减 + 一键清零；仅家长模式可操作） -->
-      <div class="parent-edit-group r393-farm-cur" data-page-node-id="R150farmCurGrp">
-        <div class="peg-title" data-page-node-id="R150farmCurTitle">💰 货币管理（星星 / 水滴 / 阳光 / 肥料 / 金币）</div>
-        <div class="farm-cur-row"><span class="farm-cur-name">⭐ 星星</span><span class="farm-cur-val" id="farmCurStars">0</span>
-          <button class="pbtn farm-cur-dec" data-cur="stars" data-page-node-id="R150cStarsDec">−5</button>
-          <button class="pbtn farm-cur-inc" data-cur="stars" data-page-node-id="R150cStarsInc">+5</button>
-          <button class="pbtn farm-cur-clear" data-cur="stars" data-page-node-id="R150cStarsClr">清零</button></div>
-        <div class="farm-cur-row"><span class="farm-cur-name">💧 水滴</span><span class="farm-cur-val" id="farmCurWater">0</span>
-          <button class="pbtn farm-cur-dec" data-cur="water" data-page-node-id="R150cWaterDec">−5</button>
-          <button class="pbtn farm-cur-inc" data-cur="water" data-page-node-id="R150cWaterInc">+5</button>
-          <button class="pbtn farm-cur-clear" data-cur="water" data-page-node-id="R150cWaterClr">清零</button></div>
-        <div class="farm-cur-row"><span class="farm-cur-name">☀️ 阳光</span><span class="farm-cur-val" id="farmCurSun">0</span>
-          <button class="pbtn farm-cur-dec" data-cur="sun" data-page-node-id="R150cSunDec">−5</button>
-          <button class="pbtn farm-cur-inc" data-cur="sun" data-page-node-id="R150cSunInc">+5</button>
-          <button class="pbtn farm-cur-clear" data-cur="sun" data-page-node-id="R150cSunClr">清零</button></div>
-        <div class="farm-cur-row"><span class="farm-cur-name"><svg class="fert-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.2 3.2h7.6l-1.1 2.6H9.3L8.2 3.2Z" fill="#c79a5b"/><path d="M9.3 5.8h5.4l2.3 14.1c.13.8-.5 1.5-1.3 1.5H8.3c-.8 0-1.43-.7-1.3-1.5L9.3 5.8Z" fill="#f0d9b5" stroke="#b8863f" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.1 11.2h7.8l.9 5.5H7.2l.9-5.5Z" fill="#6fb44a"/><path d="M12 10.4c0-1.9 1.2-3.1 3-3.3-.1 1.9-1.1 3.1-3 3.3Z" fill="#8fce63"/><text x="12" y="15.6" font-size="4" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="Arial,Helvetica,sans-serif">NPK</text></svg> 肥料</span><span class="farm-cur-val" id="farmCurFert">0</span>
-          <button class="pbtn farm-cur-dec" data-cur="fert" data-page-node-id="R255cFertDec">−5</button>
-          <button class="pbtn farm-cur-inc" data-cur="fert" data-page-node-id="R255cFertInc">+5</button>
-          <button class="pbtn farm-cur-clear" data-cur="fert" data-page-node-id="R255cFertClr">清零</button></div>
-        <div class="farm-cur-row"><span class="farm-cur-name">💰 金币</span><span class="farm-cur-val" id="farmCurCoins">0</span>
-          <button class="pbtn farm-cur-dec" data-cur="coins" data-page-node-id="R150cCoinsDec">−5</button>
-          <button class="pbtn farm-cur-inc" data-cur="coins" data-page-node-id="R150cCoinsInc">+5</button>
-          <button class="pbtn farm-cur-clear" data-cur="coins" data-page-node-id="R150cCoinsClr">清零</button></div>
-        <div class="farm-cur-hint" data-page-node-id="R150farmCurHint">家长模式下可对任意货币增减（±5）或一键清零；修改即时同步至种植园统计与首页。</div>
-      </div>
-      <!-- R124：种植园 游戏开放时间（默认工作日 21:00-24:00 + 周末/法定节假日；支持自定义开放日/时段；非开放时间锁定） -->
-      <div class="parent-edit-group" data-page-node-id="R124farmOpenGrp">
+      <div class="parent-edit-group r394-wide" data-page-node-id="R124farmOpenGrp">
         <div class="peg-title" data-page-node-id="R124farmOpenTitle">📅 游戏开放时间</div>
         <div class="km-open-hint" id="farmOpenToday" data-page-node-id="R124farmOpenToday">--</div>
         <label class="km-open-chk" data-page-node-id="R124farmWeekdayLbl">
@@ -16110,19 +16145,19 @@ body.theme-dark-r271 [style*="background-image"]{
         </div>
         <div class="km-open-list" id="farmOpenDateList" data-page-node-id="R124farmOpenList"></div>
       </div>
-      <div class="parent-edit-group r393-farm-market" data-page-node-id="R83farmMarketGrp">
+      <div class="parent-edit-group r393-farm-market r394-wide" data-page-node-id="R83farmMarketGrp">
         <div class="peg-title" data-page-node-id="qvi7DFg2FE8XoWu8fHvNM5">🛒 农场市集（种子 / 水 / 阳光 / 肥料）</div>
         <div id="farmSetMarketList" class="peg-shop-list" data-page-node-id="R83farmMarketList"></div>
       </div>
-      <!-- R296-1：作物兑换金币（成熟卖出回收价；家长可改，卖出结算读同一份配置） -->
-      <div class="parent-edit-group" data-page-node-id="R296farmSellGrp">
+      <div class="parent-edit-group r394-farm-sell" data-page-node-id="R296farmSellGrp">
         <div class="peg-title" data-page-node-id="R296farmSellTitle">💰 作物兑换金币（成熟卖出回收价）</div>
         <div id="farmSetSellList" class="peg-shop-list" data-page-node-id="R296farmSellList"></div>
         <div class="farm-cur-hint" data-page-node-id="R296farmSellHint">修改后即时生效：种植园「仓库 → 卖」与卖出结算都按这里的金币数计价。</div>
       </div>
-      <div class="parent-edit-group" data-page-node-id="R83farmShopGrp">
+      <div class="parent-edit-group r394-farm-shop" data-page-node-id="R83farmShopGrp">
         <div class="peg-title" data-page-node-id="hELnK9ByzhZNtuMmiYPKhe">🎁 云上小卖部（礼物）</div>
         <div id="farmSetShopList" class="peg-shop-list" data-page-node-id="R83farmShopList"></div>
+      </div>
       </div>
     </div>
       <div class="modal-foot" data-page-node-id="R83farmFoot">
@@ -16169,6 +16204,11 @@ body.theme-dark-r271 [style*="background-image"]{
               <div class="settings-task-sec-title" data-page-node-id="R85taskHouseTitle">🧼 家务小帮手</div>
               <div id="settingsTaskHouse" class="settings-task-list" data-page-node-id="R85taskHouseList"></div>
               <div id="settingsTaskHouseTip" data-page-node-id="R85taskHouseTip"></div>
+            </div>
+            <!-- R394：文明小标兵从「选做任务」列表中拆出，排在家务小帮手下方 -->
+            <div class="settings-task-section r392-opt-sub" data-page-node-id="R394taskCivSec">
+              <div class="settings-task-sec-title" data-page-node-id="R394taskCivTitle">🏅 文明小标兵</div>
+              <div id="settingsTaskCiv" class="settings-task-list" data-page-node-id="R394taskCivList"></div>
             </div>
           </div>
           <!-- R393-2：新增选做任务键移到选做任务卡最下方 -->
@@ -16328,8 +16368,7 @@ body.theme-dark-r271 [style*="background-image"]{
           <span style="font-size:13px;color:var(--tiffany-deep);font-weight:600" data-page-node-id="R85farmMusicStyleLbl">选择音乐</span>
           <select id="farmMusicStyle" style="padding:6px 10px;border:1.5px solid var(--tiffany-light);border-radius:8px;font-size:13px;color:var(--tiffany-deep);background:#fff;max-width:280px" data-page-node-id="R85farmMusicStyle"></select>
           <button class="pbtn" id="farmMusicPreview" style="border-color:#4fa8e0;color:#4fa8e0" data-page-node-id="R85farmMusicPreview">▶ 试听</button>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap" data-page-node-id="R85farmMusicUpWrap">
+          <!-- R394：上传按键移到试听按键后面 -->
           <label class="farm-music-upload settings-music-upload" id="farmMusicUpload" title="上传自定义背景音乐(mp3/wav/ogg)" data-page-node-id="R85farmMusicUp">📤 上传<input type="file" accept="audio/*" id="farmMusicFile" hidden data-page-node-id="R85farmMusicFile"></label>
           <span id="farmMusicFileName" style="font-size:12px;color:var(--muted)" data-page-node-id="R85farmMusicFName"></span>
         </div>
@@ -16345,12 +16384,11 @@ body.theme-dark-r271 [style*="background-image"]{
           <span style="font-size:13px;color:var(--tiffany-deep);font-weight:600" data-page-node-id="R85kmMusicStyleLbl">选择音乐</span>
           <select id="kmMusicStyle" style="padding:6px 10px;border:1.5px solid var(--tiffany-light);border-radius:8px;font-size:13px;color:var(--tiffany-deep);background:#fff;max-width:280px" data-page-node-id="R85kmMusicStyle"></select>
           <button class="pbtn" id="kmMusicPreview" style="border-color:#4fa8e0;color:#4fa8e0" data-page-node-id="R85kmMusicPreview">▶ 试听</button>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap" data-page-node-id="R85kmMusicUpWrap">
+          <!-- R394：上传按键移到试听按键后面 -->
           <label class="km-music-upload settings-music-upload" id="kmMusicUpload" title="上传自定义背景音乐(mp3/wav/ogg)" data-page-node-id="R85kmMusicUp">📤 上传<input type="file" accept="audio/*" id="kmMusicFile" hidden data-page-node-id="R85kmMusicFile"></label>
           <span id="kmMusicFileName" style="font-size:12px;color:var(--muted)" data-page-node-id="R85kmMusicFName"></span>
         </div>
-        <div class="form-warn" style="margin-top:8px" data-page-node-id="R85kmMusicTip">10 首内置音乐全部为程序实时合成，无需联网；其中 5 首为中国风（茉莉花 / 高山流水 / 春江花月夜 / 渔舟唱晚 / 彩云追月）。</div>
+        <!-- R394：删除卡片最下方说明文字 -->
       </div>
       </div>
 <div id="settingsSfxBody" data-page-node-id="R85sfxBody"></div>
@@ -16371,35 +16409,13 @@ body.theme-dark-r271 [style*="background-image"]{
     </div>
     <div class="modal-body" style="overflow-y:auto" id="settingsSyncBody" data-page-node-id="R85modalSyncBody">
       <div class="set-card r391-safe-card" id="r391DataSafetyCard" data-page-node-id="R391safeCard"></div>
-      <!-- R331：数据存储方式选择（默认浏览器本地存储）+ 精简备份工具 + 云备份折叠区 -->
+      <!-- R331：数据存储方式（默认浏览器本地存储）+ 精简备份工具 + 云备份折叠区 -->
+      <!-- R394：冗余设置项清理 —— 云备份（需 CloudBase 环境 ID、实际未启用）与「本地/云」二选一开关移除，
+           只保留「本地实时保存始终开启」这一条真实有效的策略说明 -->
       <div class="set-card r331-store-card" data-page-node-id="R85syncCard">
         <div class="set-card-title" data-page-node-id="R85syncTitle">💾 数据存储方式 <span class="r331-store-badge" id="r331StoreBadge">浏览器本地存储</span></div>
-        <div class="r331-store-modes" id="r331StoreModes" data-page-node-id="R331storeModes">
-          <button type="button" class="r331-store-mode is-on" data-r331-mode="local" id="r331ModeLocal">
-            <span class="r331-mode-ico">📱</span>
-            <span class="r331-mode-body"><b>浏览器本地存储（默认）</b><small>数据实时写入本机，离线可用；刷新 / 更新 / 断网都不丢</small></span>
-            <span class="r331-mode-check">✓</span>
-          </button>
-          <button type="button" class="r331-store-mode" data-r331-mode="cloud" id="r331ModeCloud">
-            <span class="r331-mode-ico">☁️</span>
-            <span class="r331-mode-body"><b>本地存储 + 云备份（可选）</b><small>本地照常实时保存，额外把数据同步到云端多设备共享</small></span>
-            <span class="r331-mode-check">✓</span>
-          </button>
-        </div>
         <div class="r331-save-guard" id="r331SaveGuard" data-page-node-id="R331saveGuard">✅ 本地实时保存始终开启、不可关闭：每一次操作都会立即写入本机主库与多重备份。</div>
-        <details class="r331-cloud-fold" id="r331CloudFold">
-          <summary>☁️ 云备份设置（可选 · 需 CloudBase 环境）</summary>
-          <div class="r331-cloud-body" data-page-node-id="R85cloudBox">
-            <label data-page-node-id="R85cloudEnvLbl">环境 ID <input type="text" id="cloudEnvId" placeholder="your-env-id-xxxxx" data-page-node-id="R85cloudEnvId"></label>
-            <input type="checkbox" id="cloudEnabled" hidden data-page-node-id="R85cloudEnabled">
-            <input type="text" id="ocrUrl" hidden data-page-node-id="R85ocrUrl">
-            <div class="r331-cloud-btns" data-page-node-id="R85cloudTestRow">
-              <button class="pbtn" id="btnCloudTest" data-page-node-id="R85btnCloudTest">🔍 测试连接</button>
-              <button class="pbtn" id="btnCloudSave" data-page-node-id="R85btnCloudSave">💾 保存</button>
-              <span id="cloudStatus" data-page-node-id="R85cloudStatus"></span>
-            </div>
-          </div>
-        </details>
+        <div class="form-warn" style="margin-top:8px" data-page-node-id="R394storeWarn">数据只保存在本机浏览器（IndexedDB 主库 + 多重备份），不需要联网、不会上传云端；换设备或清理浏览器数据前，请用下方「一键全量备份导出」保存 JSON 备份。</div>
       </div>
       <!-- R270-7.2：本地数据库管理（手动本地化入口：备份导出 / 导入恢复 / 占用 / 校验 / 修复） -->
       <div class="set-card localdb-card" id="localDbCard" data-page-node-id="R270localDbCard">
@@ -37158,51 +37174,16 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
       }
     };
   }
-  // 种植园背景音乐 10 首（田园 / 自然 / 治愈；其中 3 首为日本民谣）
+  /* R394：种植园背景音乐曲库精简 —— 删除「百鸟齐鸣」到「星空摇篮曲」10 首合成曲，
+     只保留两首真实音频（菊次郎的夏天 / 夜、萤火虫和你）。默认曲目随之为第一首。 */
   const FARM_BGM_TRACKS = [
-    { id:'birds',       label:'百鸟齐鸣（默认）', legacy:'birds' },
-    { id:'summerNight', label:'夏夜柔板',         legacy:'summerNight' },
-    { id:'qqFarm',      label:'QQ 农场 8-bit 旋律', legacy:'qqFarm' },
-    { id:'sakura',      label:'🌸 樱花 さくら（日本民谣）', wave:'triangle', beat:0.46, gain:0.20, noteGain:0.085, bass:true, amb:'birds',
-      notes:['A4','A4','B4','A4','A4','B4','A4','B4','C5','D5','C5','B4','A4','B4','C5','B4','A4','B4','A4','R','C5','B4','A4','B4','C5','B4','A4','R','D5','C5','B4','C5','D5','C5','B4','A4','R','A4','A4','B4','A4','A4','B4','A4','B4','C5','B4','A4','A4','R'] },
-    { id:'akatombo',    label:'🎏 红蜻蜓 赤とんぼ（日本童谣）', wave:'sine', beat:0.44, gain:0.20, noteGain:0.09, bass:true, amb:'birds',
-      notes:['E4','E4','E4','D4','C4','C4','C4','A3','G3','A3','C4','D4','E4','R','E4','E4','E4','D4','C4','C4','C4','A3','G3','A3','C4','D4','C4','R','A3','C4','D4','E4','D4','C4','A3','G3','A3','R','C4','D4','E4','G4','E4','D4','C4','D4','C4','A3','G3','A3','R','E4','E4','E4','D4','C4','C4','C4','A3','G3','A3','C4','D4','E4','R','E4','D4','C4','A3','G3','A3','C4','D4','C4','R'] },
-    { id:'kojo',        label:'🏯 荒城之月（日本民谣）', wave:'triangle', beat:0.52, gain:0.20, noteGain:0.085, bass:true, amb:'night',
-      notes:['B4','B4','E5','F#5','G5','F#5','E5','R','F#5','E5','B4','C#5','D5','C#5','B4','R','B4','B4','E5','F#5','G5','A5','G5','F#5','E5','R','G5','A5','G5','F#5','E5','D5','C#5','D5','E5','R','E5','F#5','G5','E5','F#5','G5','A5','B5','A5','G5','F#5','E5','R','F#5','E5','D5','C#5','B4','A4','B4','R'] },
-    { id:'pastorale',   label:'🌾 田园牧歌', wave:'sine', beat:0.46, gain:0.20, noteGain:0.085, bass:true, amb:'birds',
-      notes:['C5','E5','G5','E5','C5','D5','E5','G5','A5','G5','E5','D5','C5','R','E5','G5','C6','B5','A5','G5','A5','G5','E5','D5','C5','R','D5','E5','F5','E5','D5','C5','D5','E5','G5','E5','D5','C5','R','C5','D5','E5','G5','A5','G5','E5','D5','C5','E5','D5','C5','R'] },
-    { id:'brookDawn',   label:'💧 溪畔晨光', wave:'sine', beat:0.42, gain:0.19, noteGain:0.08, bass:false, amb:'birds',
-      notes:['G4','B4','D5','A4','C5','E5','D5','B4','G4','A4','B4','D5','C5','B4','A4','G4','R','B4','D5','G5','F5','E5','D5','E5','D5','B4','A4','G4','R','A4','C5','E5','D5','C5','B4','C5','B4','A4','G4','A4','B4','A4','G4','R'] },
-    { id:'harvestWaltz',label:'🌻 丰收圆舞曲', wave:'triangle', beat:0.34, gain:0.19, noteGain:0.075, bass:true,
-      notes:['C5','D5','E5','F5','G5','A5','G5','E5','F5','E5','D5','C5','G4','C5','E5','G5','C5','R','E5','F5','G5','A5','B5','C6','B5','A5','G5','E5','C5','R','F5','G5','A5','G5','F5','E5','D5','E5','F5','E5','D5','C5','R','E5','D5','C5','D5','E5','G5','C5','E5','C5','R'] },
-    { id:'starLullaby', label:'✨ 星空摇篮曲', wave:'sine', beat:0.62, gain:0.20, noteGain:0.085, bass:true, amb:'night',
-      notes:['E5','C5','G4','C5','F4','A4','C5','A4','D5','C5','A4','F4','G4','C5','E5','C5','R','E5','G5','E5','C5','A4','C5','F5','E5','D5','C5','A4','F4','G4','C5','R','C5','E5','G5','E5','F5','D5','B4','G4','C5','E5','C5','R'] },
     // R225：导入真实音频曲目（菊次郎的夏天 / 夜萤火虫和你），零重编码逐字节还原原曲
     { id:'farmKikujiroSummer', label:'🎹 菊次郎的夏天（久石让）', src:'assets_audio/farm_kikujiro_summer.mp3' },
     { id:'farmNightFirefly', label:'🌙 夜、萤火虫和你', src:'assets_audio/farm_night_firefly.mp3' }
   ];
-  // 知识秘境背景音乐 10 首（探险 / 神秘；其中 5 首为中国风）
+  /* R394：知识秘境背景音乐曲库精简 —— 删除「茉莉花」到「胜利号角」10 首合成曲，
+     只保留 7 首导入的真实闯关音频；「各关卡内置音」仍由 KM_BGM_DEFAULT 合成逻辑兜底。 */
   const KM_BGM_TRACKS = [
-    { id:'molihua',    label:'🏮 茉莉花（中国风）', wave:'sine', beat:0.40, gain:0.20, noteGain:0.085, bass:false,
-      notes:['E5','E5','G5','A5','C6','C6','A5','G5','G5','A5','G5','R','E5','E5','G5','A5','C6','C6','A5','G5','G5','A5','G5','R','G5','G5','G5','E5','G5','A5','A5','G5','E5','G5','E5','D5','E5','R','G5','G5','A5','G5','E5','D5','E5','G5','E5','D5','C5','D5','E5','R','D5','E5','D5','C5','A4','C5','D5','C5','C5','R'] },
-    { id:'gaoshan',    label:'🏔️ 高山流水（中国风）', wave:'triangle', beat:0.44, gain:0.20, noteGain:0.085, bass:true,
-      notes:['D5','E5','G5','A5','C6','A5','G5','E5','D5','E5','D5','A4','D5','R','A4','D5','E5','G5','A5','G5','E5','D5','E5','G5','A5','C6','D6','C6','A5','G5','R','G5','E5','D5','E5','G5','A5','G5','E5','D5','E5','D5','A4','D5','R','E5','G5','A5','C6','A5','G5','E5','D5','A4','D5','R'] },
-    { id:'chunjiang',  label:'🌕 春江花月夜（中国风）', wave:'sine', beat:0.56, gain:0.20, noteGain:0.08, bass:true,
-      notes:['A4','C5','D5','E5','G5','A5','G5','E5','D5','C5','A4','R','D5','E5','G5','A5','C6','A5','G5','E5','D5','C5','A4','R','A4','B4','C5','D5','E5','D5','C5','B4','A4','R','E5','G5','A5','G5','E5','D5','C5','D5','E5','D5','C5','A4','R','C5','D5','E5','G5','E5','D5','C5','A4','A4','R'] },
-    { id:'yuzhou',     label:'🎣 渔舟唱晚（中国风）', wave:'triangle', beat:0.38, gain:0.20, noteGain:0.085, bass:false,
-      notes:['G5','A5','C6','D6','C6','A5','G5','E5','D5','E5','G5','A5','G5','R','A5','C6','D6','E6','D6','C6','A5','G5','A5','C6','A5','G5','E5','G5','R','E5','G5','A5','C6','A5','G5','E5','D5','E5','G5','E5','D5','C5','D5','R','C6','A5','G5','A5','C6','D6','E6','D6','C6','A5','G5','G5','R'] },
-    { id:'caiyun',     label:'☁️ 彩云追月（中国风）', wave:'sine', beat:0.40, gain:0.20, noteGain:0.085, bass:true,
-      notes:['C5','D5','E5','G5','A5','G5','E5','D5','C5','A4','C5','D5','E5','G5','A5','C6','A5','G5','E5','D5','C5','R','E5','G5','A5','C6','A5','G5','E5','G5','A5','C6','D6','C6','A5','G5','E5','D5','C5','R','D5','E5','G5','E5','D5','C5','A4','C5','D5','E5','D5','C5','C5','R'] },
-    { id:'kmOverture', label:'🗝️ 秘境序曲', wave:'triangle', beat:0.40, gain:0.19, noteGain:0.085, bass:true,
-      notes:['D4','A4','D5','F5','A5','F5','D5','A4','D5','F5','A5','D6','A5','F5','D5','A4','R','C5','F5','A5','C6','A5','F5','C5','A4','C5','F5','A5','F5','C5','R','B4','D5','G5','B5','A5','G5','F5','E5','D5','A4','D5','R'] },
-    { id:'kmGalaxy',   label:'🌌 智慧星河', wave:'sine', beat:0.36, gain:0.19, noteGain:0.08, bass:false,
-      notes:['C5','E5','G5','B5','A5','G5','E5','C5','D5','F5','A5','G5','F5','D5','C5','R','E5','G5','B5','C6','B5','G5','E5','D5','E5','G5','F5','E5','D5','C5','R','A4','C5','E5','G5','F5','E5','D5','E5','C5','R'] },
-    { id:'kmMarch',    label:'🛡️ 勇者进行曲', wave:'square', beat:0.30, gain:0.16, noteGain:0.055, bass:true,
-      notes:['C5','C5','D5','E5','C5','E5','F5','G5','E5','G5','A5','G5','F5','E5','D5','C5','R','G5','G5','A5','B5','C6','B5','A5','G5','E5','G5','C6','C5','R','F5','F5','E5','D5','C5','D5','E5','G5','E5','D5','C5','C5','R'] },
-    { id:'kmForest',   label:'🌳 魔法森林', wave:'sine', beat:0.42, gain:0.19, noteGain:0.08, bass:false,
-      notes:['E5','G5','B5','A5','G5','E5','D5','E5','A4','C5','E5','G5','F5','E5','D5','E5','R','G5','B5','D6','C6','B5','A5','G5','E5','G5','A5','G5','E5','D5','E5','R','A4','C5','E5','A5','G5','E5','D5','C5','E5','R'] },
-    { id:'kmVictory',  label:'🎺 胜利号角', wave:'triangle', beat:0.34, gain:0.19, noteGain:0.08, bass:true,
-      notes:['C5','E5','G5','C6','G5','C6','E6','C6','G5','E5','C5','E5','G5','C6','E6','G6','C6','G5','R','D5','F5','A5','D6','A5','F5','D5','A4','D5','F5','A5','F5','D5','R','E5','G5','C6','E6','D6','C6','G5','E5','G5','C6','C6','R'] },
     // R225：导入真实闯关音频（7 首），零重编码逐字节还原原曲
     { id:'kmCuriousExplorer',    label:'🧭 The Curious Explorer', src:'assets_audio/km_curious_explorer.mp3' },
     { id:'kmLevelCompletePizza', label:'🍕 Level Complete (Pizza Tower)', src:'assets_audio/km_level_complete_pizza.mp3' },
@@ -37217,6 +37198,36 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     return null;
   }
 
+  /* R394：统一的安全暂停 —— jsdom 与部分浏览器对「从未播放过」的 <audio> 调 pause()
+     会抛 "Not implemented" 运行时错误（会污染回归日志）；这里只在确实在播放时暂停。 */
+  /* R394：媒体内核探测 —— 用 canPlayType 判断当前环境是否真的能播音频。
+     jsdom 等无媒体内核的环境返回 ''，此时不调用 play()/pause()（否则只会抛
+     "Not implemented" 污染回归日志）；真实浏览器返回 'maybe'/'probably'，行为不变。 */
+  let _mediaEngineReady = null;
+  function mediaEngineReady(){
+    if(_mediaEngineReady !== null) return _mediaEngineReady;
+    try{
+      const a = document.createElement('audio');
+      const t = (a && typeof a.canPlayType === 'function') ? a.canPlayType('audio/mpeg; codecs="mp3"') : '';
+      _mediaEngineReady = !!t;
+    }catch(e){ _mediaEngineReady = false; }
+    return _mediaEngineReady;
+  }
+  function safeMediaPause(el){
+    try{
+      if(!el || typeof el.pause !== 'function') return;
+      if(!mediaEngineReady()) return;
+      if(el.paused === false) el.pause();
+    }catch(e){}
+  }
+  /* R394：统一的安全播放（同上，无媒体内核时静默跳过） */
+  function safeMediaPlay(el){
+    try{
+      if(!el || typeof el.play !== 'function') return;
+      if(!mediaEngineReady()) return;
+      const p = el.play(); if(p && p.catch) p.catch(function(){});
+    }catch(e){}
+  }
   // R225：播放导入的真实音频文件（<audio> 循环），用于带 src 的曲目（种植园 / 知识秘境）
   function playFarmAudioSrc(src){
     try{
@@ -37224,10 +37235,10 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
       let a = document.getElementById('farmBgAudio');
       if(!a){ a = document.createElement('audio'); a.id='farmBgAudio'; a.loop=true; a.preload='auto'; document.body.appendChild(a); }
       a.src = src; a.volume = 0.6;
-      const pr = a.play(); if(pr && pr.catch) pr.catch(()=>{});
+      safeMediaPlay(a);
       _farmAmbient = {
         stop(){
-          try { a.pause(); } catch(e){}
+          safeMediaPause(a);
           _farmAmbient = null;
         }
       };
@@ -37238,19 +37249,20 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
   // V53：默认改为 "summer night"（夏夜柔板风格：低频氛围 pad + 缓慢中频琶音 + 稀疏夜虫鸣），
   //        保留旧 8-bit QQ 农场旋律作为可选样式（仅当用户勾选过旧版音乐时）
   // R76-3：曲库扩展到 10 首（原有 3 首保留旧实现，新增 7 首走通用合成播放器）
+  /* R394：曲库精简后默认曲目取当前列表第一首（原默认「百鸟齐鸣」已下线） */
+  function farmDefaultTrackId(){ return (FARM_BGM_TRACKS[0] && FARM_BGM_TRACKS[0].id) || ''; }
   function startFarmAmbient(style){
     if(_farmAmbient) return; // 已在跑
-    const _style = style || (typeof window !== 'undefined' && window.__farmMusicStyle) || 'birds';
+    const _style = style || (typeof window !== 'undefined' && window.__farmMusicStyle) || farmDefaultTrackId();
     // V15-T3：优先播放用户上传的自定义音乐
     if(_farmCustomBlob && _farmCustomAudio && _farmCustomAudio.src){
       try {
         _farmCustomAudio.currentTime = 0;
         _farmCustomAudio.volume = 0.6;
-        const p = _farmCustomAudio.play();
-        if(p && p.catch) p.catch(()=>{});
+        safeMediaPlay(_farmCustomAudio);
         _farmAmbient = {
           stop(){
-            try { _farmCustomAudio.pause(); } catch(e){}
+            safeMediaPause(_farmCustomAudio);
             _farmAmbient = null;
           }
         };
@@ -37274,14 +37286,14 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
       startFarmAmbientQQ();
       return;
     }
-    // R76-3：新增 7 首内置曲目走通用合成播放器
-    const tk = bgmTrackById(FARM_BGM_TRACKS, _style);
-    // R225：若曲目带 src（导入的真实音频），走 <audio> 循环播放，逐字节还原原曲
+    /* R394：曲库只剩真实音频曲目；旧存档里已删除的曲目 id / 未知 id 一律落到第一首 */
+    const tk = bgmTrackById(FARM_BGM_TRACKS, _style) || FARM_BGM_TRACKS[0];
+    // R225：曲目带 src（导入的真实音频），走 <audio> 循环播放，逐字节还原原曲
     if(tk && tk.src){
       playFarmAudioSrc(tk.src);
       return;
     }
-    if(tk && !tk.legacy){
+    if(tk){
       try{
         const ctx = getAudio(); if(!ctx) return;
         const handle = bgmPlayTrack(ctx, tk, {});
@@ -37291,8 +37303,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
         }
       }catch(e){ /* fall through */ }
     }
-    // 兜底：summerNight 夏夜柔板
-    startFarmAmbientSummer();
+    /* 曲库已无合成曲兜底：宁可不发声，也不再回退到已下线的曲目 */
   }
   // V53：夏夜柔板风格（synth pad + 缓慢琶音 + 稀疏夜虫）
   function startFarmAmbientSummer(){
@@ -37633,7 +37644,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
   }
   function stopFarmAmbient(){
     if(_farmAmbient){ try { _farmAmbient.stop(); } catch(e){} _farmAmbient = null; }
-    try { const fa = document.getElementById('farmBgAudio'); if(fa) fa.pause(); } catch(e){}
+    try { const fa = document.getElementById('farmBgAudio'); if(fa) safeMediaPause(fa); } catch(e){}
   }
 
   // V15-T3：种植园音乐支持自定义上传（mp3/wav/ogg），存于 IndexedDB
@@ -37681,7 +37692,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
         if(lbl) lbl.classList.add('has-file');
         // 立即播放（若背景音乐开关为开，且当前在种植园）
         if(window.__farmMusicOn !== false && !document.querySelector('.page[data-page="farm"]').hidden){
-          try { await el.play(); } catch(err){ /* ignore */ }
+          safeMediaPlay(el);
         }
         toast('✓ 已上传自定义音乐：' + f.name);
       } catch(err){
@@ -51755,12 +51766,14 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     const root = $(target || '#settingsTaskGoContent');
     const goTask = (st.tasks||[]).find(t=>t.subject==='围棋');
     const records = (st.goRecords||[]).slice(0,5);
-    let html = '';
+    /* R394：围棋任务行与「语文」同款学科卡排版 */
+    let html = '<div class="subject-col">';
     if(goTask){
       html += renderTaskItem(goTask, st);
     } else {
-      html += '<div style="color:var(--muted);font-size:13px;padding:4px 0">尚未配置围棋对弈任务，点击下方「＋ 新增」按钮添加。</div>';
+      html += '<div style="color:var(--muted);font-size:13px;padding:4px 0">尚未配置围棋对弈任务，请在「＋ 新增选做任务」里添加（科目选围棋）。</div>';
     }
+    html += '</div>';
     html += `
       <div class="go-section-label">♟️ 对弈记录</div>
       <div class="go-record-list">
@@ -54059,7 +54072,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       let a = document.getElementById('kmBgmAudio');
       if(!a){ a = document.createElement('audio'); a.id='kmBgmAudio'; a.loop=true; a.preload='auto'; document.body.appendChild(a); }
       a.src = set.src; a.volume = ((set.volume||60)/100);
-      const pr = a.play(); if(pr && pr.catch) pr.catch(()=>{});
+      safeMediaPlay(a);
       return;
     }
     // 无上传：按关卡特点播放不同的内置合成音（Web Audio）
@@ -54074,8 +54087,8 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         let a = document.getElementById('kmBgmAudio');
         if(!a){ a = document.createElement('audio'); a.id='kmBgmAudio'; a.loop=true; a.preload='auto'; document.body.appendChild(a); }
         a.src = _tk.src; a.volume = Math.max(0.25, (set.volume||60)/100);
-        const pr = a.play(); if(pr && pr.catch) pr.catch(()=>{});
-        _kmTrackHandle = { stop(){ try{ a.pause(); }catch(e){} } };
+        safeMediaPlay(a);
+        _kmTrackHandle = { stop(){ safeMediaPause(a); } };
         return;
       }
       if(_tk){
@@ -54096,7 +54109,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
   function kmBgmStop(){
     kmBgmOn = false;
     if(_kmTrackHandle){ try{ _kmTrackHandle.stop(); }catch(e){} _kmTrackHandle = null; }
-    const a = document.getElementById('kmBgmAudio'); if(a){ try{ a.pause(); }catch(e){} }
+    const a = document.getElementById('kmBgmAudio'); if(a){ safeMediaPause(a); }
     if(kmBgmTimer){ clearInterval(kmBgmTimer); kmBgmTimer = null; }
     if(kmBgmGain){ try{ kmBgmGain.disconnect(); }catch(e){} kmBgmGain = null; }
   }
@@ -58069,7 +58082,18 @@ function renderKMAdmin(){
     let started = false;
     try{
       stopFarmPreview();
-      const tk = bgmTrackById(FARM_BGM_TRACKS, id);
+      /* R394：曲库只剩真实音频，试听直接播 <audio>（8 秒自动停），点一下就有声 */
+      const tk0 = bgmTrackById(FARM_BGM_TRACKS, id) || FARM_BGM_TRACKS[0];
+      if(tk0 && tk0.src){
+        let a = document.getElementById('farmPreviewAudio');
+        if(!a){ a = document.createElement('audio'); a.id='farmPreviewAudio'; a.loop=false; a.preload='auto'; document.body.appendChild(a); }
+        a.src = tk0.src; a.volume = 0.75;
+        safeMediaPlay(a);
+        _farmPreviewHandle = { stop(){ safeMediaPause(a); } };
+        _farmPreviewTimer = setTimeout(stopFarmPreview, 8000);
+        return true;
+      }
+      const tk = tk0;
       if(tk && !tk.legacy){
         const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return false;
         const ctx = new AC();
@@ -58153,7 +58177,7 @@ function renderKMAdmin(){
         // 再点一次即停止
         if(_farmPreviewHandle || _farmPreviewLegacy){ stopFarmPreview(); farmPrevBtn.textContent = farmPrevBtn.dataset.oldText || '▶ 试听'; return; }
         const sel = document.getElementById('farmMusicStyle');
-        const id = sel ? sel.value : (window.__farmMusicStyle || 'birds');
+        const id = sel ? sel.value : (window.__farmMusicStyle || farmDefaultTrackId());
         const started = farmPreviewTrack(id);
         farmPrevBtn.textContent = started ? '⏹ 停止试听' : (farmPrevBtn.dataset.oldText || '▶ 试听');
         clearTimeout(farmPrevBtn._t);
@@ -58166,20 +58190,34 @@ function renderKMAdmin(){
   function initFarmMusicState(){
     const on = localStorage.getItem('farmMusicOn');
     window.__farmMusicOn = on === null ? true : (on === '1');
+    /* R394①：音乐默认开启 —— 一次性把历史存档里的「关」抬成「开」（与本轮「默认开启音乐」一致） */
+    try{
+      if(!localStorage.getItem('__r394MusicOn')){
+        S.kvSet('__r394MusicOn', '1');
+        if(localStorage.getItem('farmMusicOn') !== '1') S.kvSet('farmMusicOn', '1');
+        if(localStorage.getItem('kmMusicOn') !== '1') S.kvSet('kmMusicOn', '1');
+        window.__farmMusicOn = true; window.__kmBgmOn = true;
+      }
+    }catch(e){}
     const style = localStorage.getItem('farmMusicStyle');
     if(style) window.__farmMusicStyle = style;
-    else if(window.__farmMusicStyle === undefined) window.__farmMusicStyle = 'birds';
+    else if(window.__farmMusicStyle === undefined) window.__farmMusicStyle = farmDefaultTrackId();
+    /* R394：已删除曲目的历史选择归一为当前第一首 */
+    if(!bgmTrackById(FARM_BGM_TRACKS, window.__farmMusicStyle)){
+      window.__farmMusicStyle = farmDefaultTrackId();
+      try{ S.kvSet('farmMusicStyle', window.__farmMusicStyle); }catch(e){}
+    }
     renderFarmMusicOptions();
     try{ syncFarmMusicQuickToggle(); }catch(e){}
   }
-  // R76-3：种植园背景音乐下拉 —— 10 首内置曲目（含 3 首日本民谣）
+  // R394：种植园背景音乐下拉 —— 曲库精简为 2 首真实音频
   function renderFarmMusicOptions(){
     const sel = document.getElementById('farmMusicStyle');
     if(!sel) return;
     sel.innerHTML = FARM_BGM_TRACKS.map(t=>`<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
-    const cur = window.__farmMusicStyle || 'birds';
+    const cur = window.__farmMusicStyle || farmDefaultTrackId();
     if(bgmTrackById(FARM_BGM_TRACKS, cur)) sel.value = cur;
-    else sel.value = 'birds';
+    else { window.__farmMusicStyle = farmDefaultTrackId(); sel.value = window.__farmMusicStyle; }
   }
   /* ============ R76-3：知识秘境背景音乐设置（种植园背景音乐下方） ============
      内置 10 首（含 5 首中国风），另支持家长上传自定义音乐；闯关时由 kmBgmStart 播放。
@@ -58192,6 +58230,11 @@ function renderKMAdmin(){
     const style = localStorage.getItem('kmMusicStyle');
     if(style) window.__kmBgmStyle = style;
     else if(window.__kmBgmStyle === undefined) window.__kmBgmStyle = 'auto';
+    /* R394：已删除曲目的历史选择归一为「各关卡内置音」 */
+    if(window.__kmBgmStyle !== 'auto' && !bgmTrackById(KM_BGM_TRACKS, window.__kmBgmStyle)){
+      window.__kmBgmStyle = 'auto';
+      try{ S.kvSet('kmMusicStyle', 'auto'); }catch(e){}
+    }
     renderKMMusicOptions();
     bindKMMusicToggle();
     loadKMCustomAudio();
@@ -58298,9 +58341,9 @@ function renderKMAdmin(){
       kmPreviewStop();
       let tk = bgmTrackById(KM_BGM_TRACKS, id);
       if(!tk){
-        // 选「各关卡内置音」时没有具体曲目，试听默认曲目，保证点下去一定有声音
-        tk = bgmTrackById(KM_BGM_TRACKS, 'kmOverture');
-        if(tk) toast('当前为各关卡内置音，先为你试听默认曲目：秘境序曲');
+        /* R394：原默认试听曲「秘境序曲」已随 10 首合成曲下线，改为试听曲库第一首 */
+        tk = KM_BGM_TRACKS[0];
+        if(tk) toast('当前为各关卡内置音，先为你试听默认曲目：' + String(tk.label || '').replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, ''));
       }
       if(!tk) return false;
       if(tk.src){
@@ -58308,8 +58351,8 @@ function renderKMAdmin(){
         let a = document.getElementById('kmPreviewAudio');
         if(!a){ a = document.createElement('audio'); a.id='kmPreviewAudio'; a.loop=false; a.preload='auto'; document.body.appendChild(a); }
         a.src = tk.src; a.volume = 0.75;
-        const pr = a.play(); if(pr && pr.catch) pr.catch(()=>{});
-        _kmPreviewHandle = { stop(){ try{ a.pause(); }catch(e){} } };
+        safeMediaPlay(a);
+        _kmPreviewHandle = { stop(){ safeMediaPause(a); } };
         started = true;
         _kmPreviewT = setTimeout(kmPreviewStop, 8000);
         return started;
@@ -59112,6 +59155,8 @@ function renderKMAdmin(){
     // R155-1：补齐「新世界」各子页内部打卡键选择器，杜绝「内部按键音效重复触发（双音效）」
     // R292-1.1：打卡键清单收敛为 CHECKIN_SFX_SEL 单一来源
     if(t.closest(CHECKIN_SFX_SEL)) return null;
+    /* R394：音乐设置页的所有「试听」键不播按键音效 —— 只按所选曲目/音效本身发声，避免叠音 */
+    if(t.closest('#farmMusicPreview, #kmMusicPreview, .sfx-preview, [data-sfx-preview]')) return null;
     /* R392-2：首页必做 / 选做内容卡主体点击不再播放任何音效；
        只有圆形打卡键（已在上面 CHECKIN_SFX_SEL 里返回 null）交给打卡音效链路发声。 */
     if(t.closest('#wpCardRequired, #wpCardOptional')) return null;
@@ -60983,9 +61028,10 @@ function renderKMAdmin(){
     const child = st.profile.mode === 'child';
     setModeUI(child ? 'child' : 'parent');
     // v4 填充 CloudBase 配置
-    $('#cloudEnabled').checked = !!st.cloud.enabled;
-    $('#cloudEnvId').value = st.cloud.envId || '';
-    $('#ocrUrl').value = (st.ocr && st.ocr.url) || '';
+    /* R394：数据同步页的云备份设置项已移除，这里全部做存在性判断，避免旧节点缺失时抛错 */
+    const ceBox = $('#cloudEnabled'); if(ceBox) ceBox.checked = !!st.cloud.enabled;
+    const ceInput = $('#cloudEnvId'); if(ceInput) ceInput.value = st.cloud.envId || '';
+    const ocrInput = $('#ocrUrl'); if(ocrInput) ocrInput.value = (st.ocr && st.ocr.url) || '';
     setCloudStatus(st.cloud.enabled ? '已启用' : '未启用');
     renderPinSettings();
     syncBannerModal();
@@ -61233,9 +61279,11 @@ function renderKMAdmin(){
     toast('已导出 JSON 数据文件，可用 AirDrop/微信传到另一台设备后导入');
   }
   function importJson(){
-    /* R391：导入控件已移入数据同步弹窗，按需先打开该板块再触发 */
-    let f = document.getElementById('importJsonFile');
-    if(!f){ try{ openSyncSettings(); }catch(e){} f = document.getElementById('importJsonFile'); }
+    /* R391：导入控件已移入数据同步弹窗，按需先打开该板块再触发
+       R394：数据同步页只保留「🗄️ 备份与恢复」这一处导入入口（#localRestoreFile），
+             原数据安全卡里的 #importJsonFile 已下线，这里改为优先取新入口。 */
+    let f = document.getElementById('localRestoreFile') || document.getElementById('importJsonFile');
+    if(!f){ try{ openSyncSettings(); }catch(e){} f = document.getElementById('localRestoreFile') || document.getElementById('importJsonFile'); }
     if(f) f.click();
   }
   async function handleImportFile(file){
@@ -61866,7 +61914,7 @@ function renderKMAdmin(){
   // R136-2：设置中心任务列表的「锁定 / 解锁」开关 —— 暂时不需要打卡的任务可锁定（从打卡视图隐藏），
   // 需要时再解锁。仅作用于设置弹窗克隆出的列表，不影响首页打卡视图本身。
   function applyTaskLockToggles(){
-    const BOXES = ['#settingsTaskReq','#settingsTaskOpt','#settingsTaskSport','#settingsTaskRoutine','#settingsTaskHouse'];
+    const BOXES = ['#settingsTaskReq','#settingsTaskOpt','#settingsTaskSport','#settingsTaskRoutine','#settingsTaskHouse','#settingsTaskCiv'];
     BOXES.forEach(sel=>{
       const box = $(sel); if(!box) return;
       box.querySelectorAll('.task-item, .wp-task-item').forEach(item=>{
@@ -61910,19 +61958,27 @@ function renderKMAdmin(){
       return;
     }
     const books = (typeof ktxsBooksAll === 'function') ? ktxsBooksAll() : [];
+    /* R394：星值行改用「必做任务」同款任务行排版 —— 名称 + 当前⭐徽标 + 说明在左，输入 / 保存键在右 */
     const bookRows = books.map(function(b){
       const bv = (S.getBookReadStars ? S.getBookReadStars(b.title) : 5);
-      return '<div class="star-set-row book-star-row" data-book-star="'+esc(b.title)+'">'
-        + '<span class="star-set-label">《'+esc(b.title)+'》</span>'
+      return '<div class="task-item r394-star-item book-star-row" data-book-star="'+esc(b.title)+'">'
+        + '<div class="task-main">'
+        +   '<div class="task-name">《'+esc(b.title)+'》 <span class="task-star-badge">⭐'+bv+'</span></div>'
+        +   '<div class="task-extra">读至 100% 可得 · 可设 0~20⭐</div>'
+        + '</div>'
         + '<input type="number" class="star-set-input" min="0" max="20" step="1" value="'+bv+'">'
         + '<span class="star-set-unit">⭐</span>'
         + '<button class="pbtn small" data-book-star-save="'+esc(b.title)+'">保存</button>'
         + '</div>';
     }).join('');
     el.innerHTML = defs.map(function(d){
-      return '<div class="star-set-row" data-star-id="'+esc(d.id)+'" title="默认 '+d.def+'⭐ · 可设 0~20">'
-        + '<span class="star-set-label">'+esc(d.label)+'</span>'
-        + '<input type="number" class="star-set-input" min="0" max="20" step="1" value="'+S.getTaskStars(d.id)+'">'
+      const v = S.getTaskStars(d.id);
+      return '<div class="task-item r394-star-item" data-star-id="'+esc(d.id)+'" title="默认 '+d.def+'⭐ · 可设 0~20">'
+        + '<div class="task-main">'
+        +   '<div class="task-name">'+esc(d.label)+' <span class="task-star-badge">⭐'+v+'</span></div>'
+        +   '<div class="task-extra">默认 '+d.def+'⭐ · 可设 0~20⭐</div>'
+        + '</div>'
+        + '<input type="number" class="star-set-input" min="0" max="20" step="1" value="'+v+'">'
         + '<span class="star-set-unit">⭐</span>'
         + '<button class="pbtn small" data-star-save="'+esc(d.id)+'">保存</button>'
         + '</div>';
@@ -61941,6 +61997,8 @@ function renderKMAdmin(){
         const map = {}; map[id] = v;
         S.setTaskStars(map);
         if(inp) inp.value = v;
+        /* R394：保存后同步行内⭐徽标，避免徽标与输入值不一致 */
+        const _bd = row && row.querySelector('.task-star-badge'); if(_bd) _bd.textContent = '⭐' + v;
         const def = defs.find(function(x){ return x.id === id; });
         toast('✓ 已保存：' + (def ? def.label : id) + ' → +' + v + '⭐');
       };
@@ -61958,9 +62016,27 @@ function renderKMAdmin(){
         let v = parseInt(inp && inp.value, 10); if(isNaN(v) || v < 0) v = 0; v = Math.max(0, Math.min(20, v));
         const m = {}; m[title] = v; if(S.setBookReadStars) S.setBookReadStars(m);
         if(inp) inp.value = v;
+        const bd = row.querySelector('.task-star-badge'); if(bd) bd.textContent = '⭐' + v;
         toast('✓ 已保存：《'+title+'》读至 100% → +'+v+'⭐');
       };
     });
+  }
+  /* R394：打卡任务设置页 —— 运动 / 作息 / 家务 / 文明四张卡内部统一为「语文」同款学科卡排版
+     （.subject-col 白卡 + .subject-col-head 科目标题 + .task-item 任务行 + 📷/✏️ 操作键），
+     不再沿用首页的运动 pill 头 / 家务自定义行，四张卡与「必做任务」里的语文、选做里的文明完全一致。 */
+  function r394SubjectCardHtml(subjects, icon, title, noHead){
+    const st = S.load();
+    /* 只取不属于「必做任务」卡的任务：必做卡里已有同科目任务时不重复展示 */
+    const list = S.tasksForDate(S.todayStr()).filter(function(t){
+      return subjects.indexOf(t.subject) >= 0 && homeTaskCardOf(t) !== 'required';
+    });
+    /* noHead：这些子卡外层分区标题已写明科目（如「⚽ 运动打卡」），卡内不再重复一遍 */
+    const head = noHead ? '' : '<div class="subject-col-head"><span class="ico">' + icon + '</span> ' + esc(title) + '</div>';
+    if(!list.length){
+      return '<div class="subject-col">' + head
+        + '<div style="color:var(--muted);text-align:center;padding:10px;font-size:12px">暂无' + esc(title) + '任务</div></div>';
+    }
+    return '<div class="subject-col">' + head + list.map(function(t){ return renderTaskItem(t, st); }).join('') + '</div>';
   }
   // R87：把设置中心「打卡任务」弹窗的列表刷新封装为可复用函数（删除/保存后刷新用）
   function refreshSettingsTaskLists(){
@@ -61969,9 +62045,18 @@ function renderKMAdmin(){
     const clone = (from, to)=>{ const f=$(from), t=$(to); if(f && t) t.innerHTML = f.innerHTML; };
     clone('#todayReq', '#settingsTaskReq');
     clone('#todayOpt', '#settingsTaskOpt');
-    clone('#todaySport', '#settingsTaskSport');
-    clone('#todayRoutine', '#settingsTaskRoutine');
-    clone('#todayHouse', '#settingsTaskHouse');
+    /* R394：文明小标兵从选做列表拆出（下方单独成卡，排在家务小帮手之后） */
+    const _optBox = $('#settingsTaskOpt');
+    if(_optBox){
+      Array.prototype.slice.call(_optBox.querySelectorAll('.subject-col')).forEach(function(col){
+        const hd = col.querySelector('.subject-col-head');
+        if(hd && hd.textContent && hd.textContent.indexOf('文明小标兵') >= 0) col.parentNode.removeChild(col);
+      });
+    }
+    const _sp = $('#settingsTaskSport');   if(_sp) _sp.innerHTML = r394SubjectCardHtml(['运动'], '⚽', '运动', true);
+    const _rt = $('#settingsTaskRoutine'); if(_rt) _rt.innerHTML = r394SubjectCardHtml(['作息'], '😴', '作息', true);
+    const _hs = $('#settingsTaskHouse');   if(_hs) _hs.innerHTML = r394SubjectCardHtml(['家务小帮手','习惯家务'], '🧼', '家务小帮手', true);
+    const _cv = $('#settingsTaskCiv');     if(_cv) _cv.innerHTML = r394SubjectCardHtml(['文明小标兵'], '🏅', '文明小标兵', true);
     clone('#todayHouseTip', '#settingsTaskHouseTip');
     // R255-5：作息打卡支持修改（原 R169-1 把编辑键一起禁用，导致「作息打卡设置」无法修改）
     //          仅保留「删除」禁用：作息是固定时段的健康习惯卡，可改时间/名称/⭐，但不希望被误删。
@@ -62006,9 +62091,14 @@ function renderKMAdmin(){
     let rules = {}, defs = [];
     try{ rules = S.getStarRules() || {}; }catch(e){ rules = {}; }
     try{ defs = (S.STAR_RULE_DEFS || []).slice(); }catch(e){ defs = []; }
+    /* R394：星规行与「必做任务」同款任务行排版（名称 + 当前⭐徽标 + 说明在左，输入在右） */
     host.innerHTML = defs.map(function(d){
       const v = (rules[d.key] == null) ? d.def : rules[d.key];
-      return '<div class="r389-star-row"><span class="r389-star-name">'+esc(d.label)+'</span>'
+      return '<div class="task-item r394-star-item" data-star-rule-row="'+esc(d.key)+'">'
+        + '<div class="task-main">'
+        +   '<div class="task-name">'+esc(d.label)+' <span class="task-star-badge">⭐'+esc(String(v))+'</span></div>'
+        +   '<div class="task-extra">平台结算规则 · 可设 0~'+(d.max||20)+'⭐</div>'
+        + '</div>'
         + '<input class="r271-in r389-star-in" type="number" min="0" max="'+(d.max||20)+'" step="1" value="'+esc(String(v))+'" data-star-rule="'+esc(d.key)+'" aria-label="'+esc(d.label)+'" />'
         + '<span class="r389-star-unit">⭐</span></div>';
     }).join('');
@@ -62018,7 +62108,14 @@ function renderKMAdmin(){
         let n = Math.floor(Number(String(inp.value==null?'':inp.value).trim()));
         if(!isFinite(n) || n < 0) n = 0;
         n = Math.max(0, Math.min(n, 20));
-        try{ const r = S.setStarRule(k, n); inp.value = String((r && typeof r.value==='number') ? r.value : n); toast('⭐ 已更新：'+n+' 星（实时生效）'); }catch(e){}
+        try{
+          const r = S.setStarRule(k, n);
+          const vv = (r && typeof r.value==='number') ? r.value : n;
+          inp.value = String(vv);
+          const row = inp.closest ? inp.closest('.r394-star-item') : null;
+          const bd = row && row.querySelector('.task-star-badge'); if(bd) bd.textContent = '⭐' + vv;
+          toast('⭐ 已更新：'+n+' 星（实时生效）');
+        }catch(e){}
       };
     });
     const rst = document.getElementById('btnTaskStarRuleReset');
@@ -62035,7 +62132,12 @@ function renderKMAdmin(){
   function openMusicSettings(){
     initFarmMusicState();
     bindFarmMusicToggle();
-    initKMBgmState();    // R76-3：知识秘境背景音乐设置（10 首内置曲目 + 上传 + 试听）
+    initKMBgmState();    // R76-3：知识秘境背景音乐设置（内置曲目 + 上传 + 试听）
+    /* R394：打开即回显真实状态 —— 种植园音乐开关默认开启时勾选框必须是勾上的 */
+    const _fmOn = document.getElementById('farmMusicOn');
+    if(_fmOn) _fmOn.checked = (window.__farmMusicOn !== false);
+    const _kmOn = document.getElementById('kmMusicOn');
+    if(_kmOn) _kmOn.checked = (window.__kmBgmOn !== false);
     renderSfxSettings('settingsSfxBody'); // R51-2：点击音效设置
     showModal('#modalMusicSettings');
   }
@@ -62219,9 +62321,8 @@ function renderKMAdmin(){
       + row('上次导出', lastTxt)
       + '</div>'
       + '<div class="r391-safe-btns">'
-      + '<button type="button" class="pbtn" id="btnExportJson">📤 导出备份文件</button>'
-      + '<button type="button" class="pbtn" id="btnImportJson">📥 导入备份文件</button>'
-      + '<input type="file" id="importJsonFile" accept=".json" hidden>'
+      /* R394：导出 / 导入备份与本弹窗下方「🗄️ 备份与恢复」完全重复，这里只保留检测类按键，
+         避免同一页出现两个一模一样的备份入口。 */
       + '<button type="button" class="pbtn" id="btnSafeRecheck">🔄 重新检测</button></div>'
       + '<div class="form-warn">数据同时保存在主库与每 60 秒刷新的本机副本中；换设备 / 清理浏览器数据前请先导出备份。</div>';
   }
@@ -63043,11 +63144,13 @@ function renderKMAdmin(){
     if($('#btnExportCate')) $('#btnExportCate').onclick = doExportCate;
     if($('#btnExportAll')) $('#btnExportAll').onclick = doExportAll;
     populateExportBoards();
-    $('#btnCloudTest').onclick = testCloud;
-    $('#btnCloudSave').onclick = () => {
-      const enabled = $('#cloudEnabled').checked;
-      const envId = $('#cloudEnvId').value;
-      const ocrUrl = $('#ocrUrl').value;
+    /* R394：云备份设置区（环境 ID / 测试连接 / 保存）已按「冗余设置项」下线；
+       这里保留存在性判断，旧缓存 HTML 里若仍有节点也能正常工作。 */
+    const cloudTestBtn = $('#btnCloudTest'); if(cloudTestBtn) cloudTestBtn.onclick = testCloud;
+    const cloudSaveBtn = $('#btnCloudSave'); if(cloudSaveBtn) cloudSaveBtn.onclick = () => {
+      const enabled = !!((($('#cloudEnabled')||{}).checked));
+      const envId = String((($('#cloudEnvId')||{}).value) || '');
+      const ocrUrl = String((($('#ocrUrl')||{}).value) || '');
       const st = S.load();
       st.cloud.enabled = enabled;
       st.cloud.envId = envId.trim();
@@ -63120,7 +63223,7 @@ function renderKMAdmin(){
     $('#todaySport').addEventListener('click',handleTodayClick);
     // R88fix：设置中心「打卡任务」弹窗内任务列表（clone 自今日）的编辑/删除委托
     // R255-5：补上「😴 作息打卡」容器 —— 之前未绑定委托，编辑键点了没反应，作息设置无法修改
-    ['#settingsTaskReq','#settingsTaskOpt','#settingsTaskHouse','#settingsTaskSport','#settingsTaskGoContent','#settingsTaskRoutine','#todayRoutine'].forEach(sel=>{
+    ['#settingsTaskReq','#settingsTaskOpt','#settingsTaskHouse','#settingsTaskSport','#settingsTaskGoContent','#settingsTaskRoutine','#settingsTaskCiv','#todayRoutine'].forEach(sel=>{
       const el=$(sel); if(el && !el._taskBound){ el._taskBound=true; el.addEventListener('click', handleTodayClick); }
     });
     function handleTodayClick(e){
@@ -67140,8 +67243,8 @@ function init(){
       case 'close': close(); break;
       /* R349-全局2 / R351-闪电3：设置中心入口直接打开置顶弹窗 */
       case 'settings': go(()=>{ r351OpenSettings('direct'); }); break;
-      /* R390：数据安全卡 —— 一键导出 / 重新检测 */
-      case 'r390-export': go(()=>{ const b = document.querySelector('#btnExportJson'); if(b) b.click(); else tip('未找到导出入口'); }); break;
+      /* R390：数据安全卡 —— 一键导出 / 重新检测（R394：导出入口统一到「备份与恢复」） */
+      case 'r390-export': go(()=>{ const b = document.querySelector('#btnLocalBackup') || document.querySelector('#btnExportJson'); if(b) b.click(); else tip('未找到导出入口'); }); break;
       case 'r390-recheck': go(()=>{ render(); }); break;
       case 'tab': if(v === 'prefs'){ r351OpenSettings('tab'); break; } curTab = v; render(); break;
       case 'r351-settings-back': go(()=>{ r351ReturnFromSettings(); }); break;
@@ -67970,8 +68073,10 @@ function init(){
       }
     }
     function mount(){
+      /* R394：模式选择开关已下线，但保存保障提示仍要按当前引擎刷新 */
       var box = document.getElementById('r331StoreModes');
-      if(!box || box.__r331Bound) return;
+      if(!box){ refreshGuard(); return; }
+      if(box.__r331Bound) return;
       box.__r331Bound = true;
       var btns = box.querySelectorAll('[data-r331-mode]');
       for(var i=0;i<btns.length;i++){
