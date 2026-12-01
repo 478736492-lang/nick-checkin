@@ -13594,6 +13594,12 @@ body.theme-dark-r271 [style*="background-image"]{
   filter:invert(1) hue-rotate(180deg)
 }
 
+/* ===== R390：设置中心 · 数据安全卡 ===== */
+.r390-safe{display:flex;flex-direction:column;gap:6px;margin:2px 0 10px}
+.r390-safe-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 10px;border-radius:10px;background:var(--tone-050,#f4f9ff);font-size:13px;color:#33445e}
+.r390-safe-row span{opacity:.72;flex:0 0 auto}
+.r390-safe-row b{font-weight:700;text-align:right;word-break:break-all}
+
 </style>
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
@@ -20624,6 +20630,12 @@ window.XS_A2_VOCAB = [
   /* ----------------------------- 状态 ----------------------------- */
   var _db = null, _opening = null, _available = null;
   var _openRetry = 0;
+  /* R390：IndexedDB 打不开绝不等于永久不可用。iPad Safari 首次启动时建库 + 迁移
+     可能超过 4 秒，旧逻辑一次超时就把 _available 钉死为 false，此后所有保存
+     永远走 localStorage 整份镜像（5MB 上限，必炸）——这是「数据反复丢失」的核心死链。 */
+  var _lastOpenFailAt = 0;
+  var _openWatchdogMs = 15000;
+  var OPEN_RETRY_WINDOW = 20000;   // 失败后的静默期，期间不重复拉起 open
   var _degraded = false, _persisted = false, _migrated = false;
   var _primaryRaw = null, _primaryTs = 0;
   /* R378：hydration 完成前不落主表。此标记只在 _hydrate() 真正 resolve 后置位；
@@ -20886,10 +20898,13 @@ window.XS_A2_VOCAB = [
       var _watch = setTimeout(function(){
         if(_settled) return;
         _settled = true; _opening = null;
-        _available = false; _degraded = true;
-        log('open-timeout', { ms:4000 });
+        _available = false; _degraded = true; _lastOpenFailAt = _now();
+        log('open-timeout', { ms:_openWatchdogMs });
         resolve(null);
-      }, 4000);
+        /* R390：超时只代表「这次没等到」，5 秒后在后台继续试；
+           一旦成功立即切回 IndexedDB 主库，并把内存里更新的存档补写进去。 */
+        setTimeout(function(){ try{ _r390RecoverIdb(); }catch(e){} }, 5000);
+      }, _openWatchdogMs);
       function _done(db){
         if(_settled){ _opening = null; return; }
         _settled = true;
@@ -20914,28 +20929,81 @@ window.XS_A2_VOCAB = [
         }catch(e){}
       };
       req.onsuccess = function(){
+        var wasLate = _settled;   // R390：看门狗先放行后连接才成功
         _db = req.result || null; _available = !!_db; _opening = null;
         if(_db){
           try{ _db.onversionchange = function(){ try{ _db.close(); }catch(e){} _db = null; }; }catch(e){}
         }
         _done(_db);
+        if(wasLate && _db){ try{ _r390RecoverIdb(); }catch(e){} }
       };
       /* R274-1.1：启动瞬间旧标签页 / 旧 SW 可能还没释放连接，onblocked / onerror
          往往是「暂时性」的。直接判定不可用会让整页退化到 localStorage 镜像，
          之后每次保存都走降级链。这里先退避 300ms 重开一次，仍失败才真正降级。 */
       function _failOpen(){
         _opening = null;
+        _lastOpenFailAt = _now();
         if(_openRetry < 1){
           _openRetry++;
           try{ setTimeout(function(){ Promise.resolve(_open()).then(_done, function(){ _done(null); }); }, 300); }catch(e){ _done(null); }
           return;
         }
-        _available = false; _degraded = true; _done(null);
+        _available = false; _degraded = true;
+        _lastOpenFailAt = _now();
+        _done(null);
+        setTimeout(function(){ try{ _r390RecoverIdb(); }catch(e){} }, 5000);
       }
       req.onerror = function(){ _failOpen(); };
       req.onblocked = function(){ _failOpen(); };
     });
     return _opening;
+  }
+  /* R390：写库前统一入口 —— IDB 曾经打不开时允许在静默期后重试，
+     不再把一次失败当成「永久没有 IndexedDB」。 */
+  function _ensureIdb(){
+    if(_db) return Promise.resolve(_db);
+    if(_opening) return _opening;
+    if(_available === false && (_now() - _lastOpenFailAt) < OPEN_RETRY_WINDOW) return Promise.resolve(null);
+    _openRetry = 0;
+    return _open();
+  }
+  /* R390：后台把 IndexedDB 接回来。成功后对账「内存 vs 磁盘」，谁新用谁，
+     并把降级期间新增的打卡补写进主库，避免「这次能用、下次又空」的循环。 */
+  var _r390Recovering = false;
+  function _r390Reconcile(){
+    _available = true; _degraded = false;
+    return read().then(function(rec){
+      var disk = (rec && jsonOk(rec.raw)) ? rec.raw : null;
+      var mem  = (jsonOk(_primaryRaw)) ? _primaryRaw : null;
+      if(!mem && disk){
+        _primaryRaw = disk; _primaryTs = rec.ts || _now(); _recoveredFrom = 'indexeddb';
+        try{ if(W.Store && W.Store.r272Invalidate) W.Store.r272Invalidate(); }catch(e){}
+        return null;
+      }
+      if(mem && (!disk || _newer({raw:mem,ts:_primaryTs},{raw:disk,ts:(rec&&rec.ts)||0}))){
+        return write(mem, _primaryTs, { reason:'r390-idb-recover' });
+      }
+      if(disk && mem && _newer({raw:disk,ts:(rec&&rec.ts)||0},{raw:mem,ts:_primaryTs})){
+        _primaryRaw = disk; _primaryTs = rec.ts || _now(); _recoveredFrom = 'indexeddb';
+        try{ if(W.Store && W.Store.r272Invalidate) W.Store.r272Invalidate(); }catch(e){}
+      }
+      /* R390：磁盘回来了就是可用主库 —— 立刻让 R369 的 live 判定成立，
+         同步桥（localStorage）随下一次保存自动回到 <50KB 形态。 */
+      try{ if(W.Store && W.Store.r272Invalidate) W.Store.r272Invalidate(); }catch(e){}
+      return null;
+    });
+  }
+  function _r390RecoverIdb(){
+    if(_r390Recovering) return;
+    if(_db) { try{ _r390Reconcile(); }catch(e){} return; }
+    _r390Recovering = true;
+    _openRetry = 0;
+    _open().then(function(db){
+      _r390Recovering = false;
+      if(!db) return null;
+      log('open-recovered', {});
+      return _r390Reconcile();
+    }, function(){ _r390Recovering = false; });
   }
   function _get(store, key){
     return _open().then(function(db){
@@ -21154,7 +21222,7 @@ window.XS_A2_VOCAB = [
       var attempt = 0;
       /* R272-6.2：浏览器根本不支持 IndexedDB（或已确认不可用）时直接降级。
          降级本身就是可用的安全存储，绝不能当成写入失败弹提示。 */
-      if(!_idbFactory() || _available === false){
+      if(!_idbFactory()){
         return _degradeWrite(raw, stamps, true).then(function(x){
           _lastWriteOk = !!x.ok;
           if(x.ok) _lastSuccessSeq = seq;
@@ -21210,7 +21278,16 @@ window.XS_A2_VOCAB = [
           });
         });
       }
-      return loop();
+      /* R390：先确认主库可用；暂时打不开时才落镜像，且不标记为永久降级 */
+      return _ensureIdb().then(function(db){
+        if(db) return loop();
+        return _degradeWrite(raw, stamps, false).then(function(x){
+          _lastWriteOk = false; _lastWrittenRaw = null;
+          log('idb-unavailable-retry-later', { bytes:raw.length, mirror:x.ok, seq:seq });
+          return { ok:false, code:'degraded', retries:0, degraded:x, seq:seq,
+                   error:'indexeddb-unavailable' };
+        });
+      });
     }).then(function(res){
       _lastWrite = Promise.resolve(res);
       return res;
@@ -21766,7 +21843,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     { key:'enPanel',   label:'英语阅读（板块全部完成）',       def:3, max:20 },
     { key:'sucai',     label:'作文素材（单条打卡）',           def:1, max:20 },
     { key:'baike',     label:'百科讲堂（当日全部完成）',       def:5, max:20 },
-    { key:'wordUse',   label:'好词使用（单条打卡）',           def:1, max:20 },
+    /* R390：好词使用不再单独发星，并入「语文阅读（板块全部完成）」统一结算，配置项随之下线 */
     { key:'suzhi',     label:'拓展素养（每篇打卡）',           def:1, max:20 },
     { key:'calcDaily', label:'计算小超市（全对打卡）',         def:2, max:20 },
     { key:'en3500',    label:'3500 词（每个分类）',            def:5, max:20 }
@@ -22418,6 +22495,20 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     return false;
   }
 
+  /* R390：IndexedDB 模式下的轻档滚动写。旧逻辑只在「IDB 不可用」时才写轻档，
+     IDB 一旦被 iPad 系统清掉，本机就只剩 <50KB 的桥梁摘要 → 打卡记录无法复原。
+     这里让 live 模式也每 60 秒刷新一次轻档（380KB 以内，含全部关键业务字段），
+     并在 pagehide 时强制写一次，保证任何时刻都有一份可复原的用户数据副本。 */
+  let _r390LightAt = 0;
+  function _r390LightTick(st, force){
+    try{
+      const now = Date.now();
+      if(!force && (now - _r390LightAt) < 60000) return false;
+      _r390LightAt = now;
+      return _r318LightWrite(st, true);
+    }catch(e){ return false; }
+  }
+
   /* R318：平台级「独立键」写入通道 —— 与主档同一套持久化能力。
      页面里除主档之外还有十几处 localStorage 直写（历史事件编辑 / 知识点照片缓存 /
      音乐开关 / 上次浏览位置 / 每日小旗标 …）。它们原本是裸 setItem + 空 catch：
@@ -22763,6 +22854,8 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       lightBytes: (_safeGet(KEY_LIGHT)||'').length,
       tombKeys: r318TombCount(),
       persisted: (function(){ try{ return !!(window.R272P && window.R272P.isPersisted && window.R272P.isPersisted()); }catch(e){ return false; } })(),
+      /* R390：设置中心「数据安全」要显示最后一次成功落库时间，旧口径没暴露该字段 */
+      savedAt: _lastSavedAt(),
       journal: journalInfo()
     };
   }
@@ -22900,13 +22993,17 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       const _merged = _r318LightMerge(_picked);
       return { raw:_merged, from:(_merged !== _picked.raw ? KEY_LIGHT : _picked.from) };
     }
-    // 兜底：序号 / 结构都不成立时退回原有「主档 → 双代备份」顺序，绝不返回空档新建
+    // 兜底：序号 / 结构都不成立时退回「主档 → 本机副本 → 双代备份」，绝不返回空档新建
     const main = _safeGet(KEY);
     if(_rawUsable(main)) return {raw:main, from:KEY};
-    for(const k of [KEY_BAK1, KEY_BAK2, KEY_LIGHT]){
-      const b = _safeGet(k);
-      if(_rawUsable(b)){ _recoveredFrom = k; return {raw:b, from:k}; }
-    }
+    /* R390：IDB 主库被系统清掉、主键只剩桥梁占位时，旧代码按「bak1 → bak2 → 轻档」取第一份可用，
+       而 R369 之后 bak 基本不再滚动（live 模式不写备份），于是会恢复到几个月前的旧档。
+       轻档每 60 秒刷新一次，必须按提交序号参与裁决，而不是排在最后。 */
+    const _fbs = [KEY_LIGHT, KEY_BAK1, KEY_BAK2]
+      .map(k => ({ k:k, raw:_safeGet(k) }))
+      .filter(x => _rawUsable(x.raw))
+      .sort((a, b) => (_r318Head(b.raw).seq || 0) - (_r318Head(a.raw).seq || 0));
+    if(_fbs.length){ _recoveredFrom = _fbs[0].k; return {raw:_fbs[0].raw, from:_fbs[0].k}; }
     return {raw:main, from:KEY};
   }
   // 滚动备份：raw 为刚写入主存档的完整串；20 秒节流，避免每次点击都重复写 MB 级数据
@@ -23020,6 +23117,8 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       }
       try{ _r318LastRaw = raw; _r318LastLen = raw.length; _r318LastOk = true; }catch(e){}
       if(!_r369FLive) try{ _r318LightWrite(st, false); }catch(e){}
+      /* R390：切后台 / 关页面前强制刷新轻档，保证「最后一次操作」也有本机副本 */
+      else try{ _r390LightTick(st, true); }catch(e){}
       _touchSavedAt(raw.length, _fts);
       _snapshotClear();   // R258-1.1：主档已整体落盘，应急设置快照作废
       _pendingClear();    // R261-5.1：主档已整体落盘，差异补丁作废
@@ -27230,12 +27329,17 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     /* R318：记下本次成功落库的业务内容（已剔提交戳）用于写入去重；
        同时滚动刷新轻档 —— 主档某一次突然写不进时，跨刷新仍有一份完整的用户业务副本。 */
     try{ _r318LastRaw = raw; _r318LastLen = raw.length; _r318LastOk = true; }catch(e){}
-    /* R327-1：轻档 + 双代备份挪到空闲时段（见 _r327DeferSecondary 注释） */
-    if(!_r369Live) _r327DeferSecondary(function(){
-      try{ _r318LightWrite(st, false); }catch(e){}
-      // R255-5：备份属于「附加保险」，它失败绝不能让主存档被判定为失败
-      if(!_skipBak) try{ _rotateBackup(raw, false); }catch(e){}
-    });
+    /* R327-1：轻档 + 双代备份挪到空闲时段（见 _r327DeferSecondary 注释）
+       R390：IDB live 时同样滚动刷新轻档（60s 节流），不再让「只有 IDB 一份完整档」。 */
+    if(_r369Live){
+      _r390LightTick(st, false);
+    } else {
+      _r327DeferSecondary(function(){
+        try{ _r318LightWrite(st, false); }catch(e){}
+        // R255-5：备份属于「附加保险」，它失败绝不能让主存档被判定为失败
+        if(!_skipBak) try{ _rotateBackup(raw, false); }catch(e){}
+      });
+    }
     return true;
   }
   function getSaveError(){ return _saveError; }
@@ -30389,7 +30493,8 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     // R248-4：撤销打卡统一按 kind 扣回（en3500cat 5⭐ / mathExercise 1⭐ / 阅读类 3·2·1⭐）
     // R300-1.2：cnWordUse（好词使用逐词）与 cnWords 同为 +1⭐，取消时同样扣回 1⭐
     // R388：语文 / 英语阅读面板内的逐条卡不再发星，取消时也不扣回（板块奖励由 readingPanelDone 单独结算）
-    const map = {cnEssay:0, enPassage:0, cnPoem:0, cnPoemUse:0, cnWords:0, cnSentence:0, cnWordUse:getStarRule('wordUse'), enSpeaking:0, en3500cat:getStarRule('en3500'), mathExercise:1};
+    // R390：cnWordUse 同样并入语文面板统一结算，取消逐条不再扣星
+    const map = {cnEssay:0, enPassage:0, cnPoem:0, cnPoemUse:0, cnWords:0, cnSentence:0, cnWordUse:0, enSpeaking:0, en3500cat:getStarRule('en3500'), mathExercise:1};
     return map[kind] || 0;
   }
   // v10 兼容旧调用（保留）
@@ -30680,10 +30785,9 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     let reward = 0;
     let rewardLabel = '';
     // R389：以下四项数值均可在设置中心「打卡任务配置」里改，改完立即按新值结算
-    // R316-2：【古诗词应用】按主题打卡（与好词使用同为逐条工具卡，可撤销 / 可扣回）
-    if(kind==='cnWordUse'){ reward=getStarRule('wordUse'); rewardLabel='好词使用 +'+reward+'⭐'; }
+    // R390：好词使用不再单独发星（reward 恒为 0），与语文阅读其余卡一起「全部完成」结算 5⭐
     // R59-1：人文拓展 / 综合素养 每篇
-    else if(SUZHI_UNLOCK_KINDS.indexOf(kind) >= 0){ reward=getStarRule('suzhi'); rewardLabel='拓展素养 +'+reward+'⭐'; }
+    if(SUZHI_UNLOCK_KINDS.indexOf(kind) >= 0){ reward=getStarRule('suzhi'); rewardLabel='拓展素养 +'+reward+'⭐'; }
     // R228：计算小超市每日全对并完成打卡
     else if(kind==='calcDaily'){ reward=getStarRule('calcDaily'); rewardLabel='计算小超市全对 +'+reward+'⭐'; }
     // R247-2：新世界·英语专区·拓展练习「3500 词」——单个分类卡片（readFlags 幂等，不重复发放）
@@ -37961,7 +38065,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
   function goPage(page){
     /* R372：功能中心恢复 R369 形态 —— 回到 #r271Mask 弹窗 + 8 页签，不再走独立页 */
     if(String(page) === 'function-center'){
-      try{ if(window.R271 && typeof window.R271.open==='function') window.R271.open('tasks'); }catch(e){}
+      try{ if(window.R271 && typeof window.R271.open==='function') window.R271.open('prefs'); }catch(e){}
       return;
     }
     /* R349-全局2（R372 复位）：设置中心入口恢复 R369 的 __r349OpenPrefs */
@@ -53177,9 +53281,9 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     try{ checkReadingPanelAllDone(true); }catch(e){}
   }
   /* R300-2：阅读面板「当日全部打卡完成」奖励
-     语文阅读面板 = 好词好句（含卡内每日成语 / 文学小常识）+ 古诗词鉴赏 + 优秀作文 → 全部打卡 +5⭐
+     语文阅读面板 = 好词好句（含卡内每日成语 / 文学小常识）+ 古诗词鉴赏 + 古诗词应用 + 优秀作文 + 好词使用 → 全部打卡 +5⭐
      英语阅读面板 = 日常交流 + 英语短文 → 全部打卡 +3⭐
-     只统计两张面板里当日的阅读卡（好词使用是「全量词库工具卡」，不参与完成度判定），
+     R390：好词使用不再单独发星，改为并入语文面板完成度（按当日词集全量核对，不受分页影响），
      集齐即发、缺一张即按同额扣回，奖励按天记录在 readingPanelDone，刷新/重进不会重复发放。 */
   function checkReadingPanelAllDone(silent){
     const PANELS = { cn:['cnColWords','cnColPoem','cnColPoemUse','cnColEssay'], en:['enColSpeak','enColPassage'] };
@@ -53197,6 +53301,16 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
           if(S.isReadingRead(raw.slice(0,i), raw.slice(i+2))) done++;
         });
       });
+      /* R390：好词使用按数据层「当日词集」核对（卡片分页只渲染当页 12 个，不能只数 DOM） */
+      if(panel === 'cn'){
+        try{
+          const _huList = haociUseListOf(haociDisplayGroups());
+          _huList.forEach(function(x){
+            total++;
+            if(S.isReadingRead('cnWordUse', x.w)) done++;
+          });
+        }catch(e){}
+      }
       if(!total) return;
       if(done === total){
         const r = S.markReadingPanelComplete(panel);
@@ -61365,6 +61479,8 @@ function renderKMAdmin(){
     const ts = new Date().toISOString().slice(0,10);
     a.download = `学习打卡数据-${ts}.json`;
     a.click();
+    /* R390：记录上次导出时间，设置中心「数据安全」据此提醒定期留档 */
+    try{ localStorage.setItem('zoo_checkin_v3_last_export', String(Date.now())); }catch(e){}
     toast('已导出 JSON 数据文件，可用 AirDrop/微信传到另一台设备后导入');
   }
   function importJson(){
@@ -66853,7 +66969,7 @@ function init(){
       + '<div class="r271-mask" id="r271Mask" hidden><div class="r271-modal" id="r271Modal">'
       + '<div class="r271-head r352-fc-head">'
       + '<button class="r271-x" data-act="close" title="关闭">✕</button></div>'
-      + '<div class="r271-tabs" id="r271Tabs"></div>'
+      /* R390：删除「⚙️ 设置中心」次级主题按键行，全部设置项直接平铺在首页 */
       + '<div class="r271-body" id="r271Body"></div>'
       + '</div></div>'
       /* R354-功能2：设置中心不再用独立弹窗，改为功能中心内普通页签 */
@@ -67052,6 +67168,48 @@ function init(){
 
   /* R357-功能1：原「设置与安全」页签并入设置中心，只保留其独有项（家长 PIN / 孩子模式 / 主题外观）；
      备份增强归入「数据同步」、存储诊断归入「数据净化」、提醒归入设置中心的提醒卡，重复项已清除。 */
+  /* R390：数据安全卡 —— 让家长在 iPad 上一眼看到「数据到底存在哪、最后一次保存是什么时候」，
+     并提供一键导出，避免数据问题只能靠反复刷新猜测。 */
+  function r390StorageCardHtml(){
+    let h = {};
+    try{ h = (S.storageHealth && S.storageHealth()) || {}; }catch(e){ h = {}; }
+    let d = {};
+    try{ d = (S.r369Diag && S.r369Diag()) || {}; }catch(e){ d = {}; }
+    const _pad = function(n){ return (n < 10 ? '0' : '') + n; };
+    const _at = Number(h.savedAt || 0);
+    const _fmt = _at ? (function(){ const t = new Date(_at); return (t.getMonth()+1) + '月' + t.getDate() + '日 ' + _pad(t.getHours()) + ':' + _pad(t.getMinutes()); })() : '尚未保存';
+    let _recN = 0;
+    try{ _recN = ((S.load().records) || []).length; }catch(e){ _recN = 0; }
+    /* R390：新设备首次打开时 IndexedDB 已就绪但还没写入过，「live」为假，
+       旧文案会误报「浏览器未开放主库」。这里区分「主库待首次落库」与「确实没有主库」。 */
+    const _idbOK = !!(d && d.idb && d.idb.ready && !d.idb.degraded);
+    const _engine = d.live ? 'IndexedDB 主库（推荐）'
+      : (_idbOK ? 'IndexedDB 主库（已就绪，首次保存后启用）' : '本机存储（浏览器未开放主库）');
+    const _mirror = h.lightBytes ? (Math.round(h.lightBytes / 1024) + ' KB 本机副本') : '生成中';
+    return '<div class="r271-h3 r357-sec-title">💾 数据安全</div>'
+      + card('💾 数据安全（存储引擎 · 本机副本 · 一键导出）',
+        '<div class="r390-safe">'
+        + '<div class="r390-safe-row"><span>存储引擎</span><b>' + _engine + '</b></div>'
+        + '<div class="r390-safe-row"><span>最近保存</span><b>' + _fmt + '</b></div>'
+        + '<div class="r390-safe-row"><span>打卡记录</span><b>' + _recN + ' 条</b></div>'
+        + '<div class="r390-safe-row"><span>本机副本</span><b>' + _mirror + '</b></div>'
+        + '<div class="r390-safe-row"><span>系统持久化</span><b>' + (h.persisted ? '已授权' : '未授权（建议“添加到主屏幕”后使用）') + '</b></div>'
+        + '<div class="r390-safe-row"><span>访问地址</span><b>' + E((typeof location !== 'undefined' && location.host) || '本机文件') + '</b></div>'
+        + '<div class="r390-safe-row"><span>上次导出</span><b>' + _fmtExport() + '</b></div>'
+        + '</div>'
+        + row(btn('r390-export','导出备份文件', '', 'primary') + btn('r390-recheck','重新检测', '', ''))
+        + muted('数据同时保存在 IndexedDB 主库与每 60 秒刷新的本机副本中；换设备 / 清理浏览器数据前请先导出备份，并在新设备用「导入 JSON」恢复。'));
+  }
+  /* R390：上次导出备份时间（超过 7 天提示留档，不做弹窗打扰） */
+  function _fmtExport(){
+    let t = 0;
+    try{ t = Number(localStorage.getItem('zoo_checkin_v3_last_export') || 0); }catch(e){ t = 0; }
+    if(!t) return '从未导出（建议立即导出一次）';
+    const d = new Date(t);
+    const days = Math.floor((Date.now() - t) / 86400000);
+    const s = (d.getMonth()+1) + '月' + d.getDate() + '日';
+    return days >= 7 ? (s + '（已 ' + days + ' 天，建议再导出一次）') : s;
+  }
   function r357SecHtml(){
     const c = cfg(), pin = (() => { try{ return S.getPin(); }catch(e){ return ''; } })();
     /* R389：删除「孩子模式界面」与「主题 / 字号 / 触控 / Nick IP」两张设置卡；
@@ -67071,6 +67229,7 @@ function init(){
         row('<label class="r271-chk"><input type="checkbox" id="pinOn"' + (c.pin.enabled?' checked':'') + '/>启用家长锁</label>'
           + input('pinVal','','设置 4 位数字密码','password') + btn('pin-save','保存 PIN', '', 'primary'))
         + muted('当前 PIN：' + (pin ? '已设置' : '未设置') + '　孩子模式无法修改高危设置。'))
+      + r390StorageCardHtml()
       + '<div class="r271-h3 r357-sec-title">🖥️ 平台显示选择</div>'
       + card('🖥️ 平台显示选择',
         row('<label class="r271-chk"><input type="radio" name="r389Display" value="light" data-display-sel="light"' + (_disp === 'light' ? ' checked' : '') + '/>浅色</label>'
@@ -67083,17 +67242,17 @@ function init(){
         + muted('每项可填 0–20；修改后立即按新数值结算，已发放的星星不追溯。'))
       + '</div>';
   }
-  /* R354-功能2：设置中心页签 —— 整页内容内嵌到功能中心内容区，与其他页签展示方式一致 */
+  /* R354-功能2：设置中心页签 —— 整页内容内嵌到功能中心内容区，与其他页签展示方式一致
+     R390：全部设置项平铺在设置中心首页（无次级主题按键） */
   RENDER.prefs = function(){
-    return '<div id="r349PrefsHost" class="r354-prefs-host"></div>' + r357SecHtml();
+    return '<div id="r349PrefsHost" class="r354-prefs-host"></div>' + r357SecHtml() + r390TaskAdminHtml();
   };
 
-  RENDER.tasks = function(){
+  /* R390：设置中心改为单层首页 —— 删除「⚙️ 设置中心」次级主题按键，
+     原页签内的全部设置项（安全 / 平台显示 / 打卡任务配置 + 设置卡片网格 + 任务循环 / 假期 / 请假）
+     直接平铺在设置中心首页；「任务模板库」设置项按需求删除。 */
+  function r390TaskAdminHtml(){
     const st = S.load(), c = cfg(), ls = leaveState();
-    const tpls = allTemplates().map(t => '<div class="r271-item"><div class="r271-item-main"><b>' + E(t.name) + '</b>'
-      + '<span class="r271-tag">' + (t.builtin ? '内置' : '自定义') + ' · ' + tplTasks(t).length + ' 项</span></div>'
-      + '<div class="r271-item-act">' + btn('tpl-apply','追加复用', t.id) + btn('tpl-copy','复制为自定义', t.id)
-      + btn('tpl-switch','整套切换', t.id, 'danger') + '</div></div>').join('');
     const rules = (st.tasks || []).map(t => {
       const r = (c.rules || {})[t.id] || { kind:'daily' };
       const extra = r.kind === 'weekly' ? (r.days || []).join(',') : (r.onceDate || '');
@@ -67105,9 +67264,7 @@ function init(){
     const holTasks = (st.tasks || []).map(t => '<label class="r271-chk"><input type="checkbox" data-hol-task="' + E(t.id) + '"' + ((hol.taskIds||[]).indexOf(t.id)>=0 ? ' checked' : '') + '/>' + E(t.name) + '</label>').join('');
     const todayTasks = (() => { try{ return S.tasksForDate(today()) || []; }catch(e){ return []; } })();
     const leaves = (ls.log || []).slice(0,8).map(l => '<div class="r271-log">📌 ' + E(l.d) + ' · ' + E(l.name) + ' <span>请假</span></div>').join('') || muted('本周还没有请假记录');
-    return card('📚 任务模板库（小学 2-6 年级内置 + 自定义整套计划）',
-        row(input('tplName','','给当前整套计划起个名字') + btn('tpl-save','保存当前计划为模板')) + '<div class="r271-list">' + tpls + '</div>'
-        + muted('「追加复用」只增不删；「整套切换」会先把当前计划自动存成模板再替换，可随时复原。'))
+    return '<div class="r271-h3 r357-sec-title">🔁 任务与请假</div>'
       + card('🔁 任务循环规则（每日 / 指定星期 / 工作日 / 周末 / 一次性）',
         '<div class="r271-list">' + rules + '</div>' + row(btn('rule-save','保存全部规则', '', 'primary'))
         + muted('指定星期填 0-6（0=周日）；一次性任务填 YYYY-MM-DD。未配置的规则沿用原有打卡设置。'))
@@ -67121,7 +67278,9 @@ function init(){
         + '<div class="r271-list">' + todayTasks.map(t => '<div class="r271-item"><div class="r271-item-main"><b>' + E(t.name) + '</b></div><div class="r271-item-act">'
           + ((ls.days[today()] || {})[t.id] ? btn('leave-undo','取消请假', t.id) : btn('leave-do','请假', t.id)) + '</div></div>').join('') + '</div>'
         + '<div class="r271-h4">请假记录</div>' + leaves);
-  };
+  }
+  /* 兼容旧调用：任务与请假的独立页签入口已下线，统一返回同一块内容 */
+  RENDER.tasks = function(){ return r390TaskAdminHtml(); };
   RENDER.poster = function(){
     const p = posterData();
     return card('🖼️ 打卡海报（Nick 形象 + 今日完成项 + 连续天数 + 星星统计）',
@@ -67349,10 +67508,14 @@ function init(){
         if(target) target.click();
         break;
       }
-      case 'open': open('tasks'); break;
+      /* R390：设置中心入口直接进首页（无次级主题按键） */
+      case 'open': go(()=>{ r351OpenSettings('direct'); }); break;
       case 'close': close(); break;
       /* R349-全局2 / R351-闪电3：设置中心入口直接打开置顶弹窗 */
       case 'settings': go(()=>{ r351OpenSettings('direct'); }); break;
+      /* R390：数据安全卡 —— 一键导出 / 重新检测 */
+      case 'r390-export': go(()=>{ const b = document.querySelector('#btnExportJson'); if(b) b.click(); else tip('未找到导出入口'); }); break;
+      case 'r390-recheck': go(()=>{ render(); }); break;
       case 'tab': if(v === 'prefs'){ r351OpenSettings('tab'); break; } curTab = v; render(); break;
       case 'r351-settings-back': go(()=>{ r351ReturnFromSettings(); }); break;
       case 'pomo': open('tools'); setTimeout(()=>{ try{ const el = q('#r271PomoBox'); if(el) el.scrollIntoView({block:'center'}); }catch(e){} }, 60); break;
@@ -72528,15 +72691,10 @@ function init(){
           r370Num('readGoal',20,5,240,'分钟 / 天')),
         r370Card('🧭','板块开关','时光长河 / 百科讲堂 / 大阅读独立开关，关闭仅隐藏入口',
           r370Chk('zhtsOn','时光长河',true)+r370Chk('baikeOn','百科讲堂',true)+r370Chk('readingOn','大阅读',true)),
-        r370Card('🗃️','任务模板快捷切换','保存日常 / 周末 / 寒暑假三套任务配置并一键切换',
-          '<select data-r370-key="tplSlot">'+[['daily','日常模板'],['weekend','周末模板'],['holiday','寒暑假模板']].map(function(o){ return '<option value="'+o[0]+'">'+o[1]+'</option>'; }).join('')+'</select>'
-          +'<button class="r271-btn" data-r370-act="tpl-slot">切换模板</button><button class="r271-btn" data-r370-act="tpl-save-slot">保存当前</button>'),
         r370Card('🔤','学而思英语子模块开关','按子模块隐藏页签，数据完整保留',
           xsKeys.map(function(x){ const k=x[0]; return '<label class="r370-mini"><input type="checkbox" data-r370-key="xs:'+k+'"'+(xs[k]===false?'':' checked')+'/>'+esc(x[1])+'</label>'; }).join('')),
         r370Card('🔁','循环规则 / 假期任务 / 请假管理','原有任务循环规则、假期任务集与每周请假次数完整回补',
-          '<button class="r271-btn" data-r370-act="adv" data-v="tasks">打开任务与请假</button>'),
-        r370Card('📋','内置任务模板复用','小学 2-6 年级模板可复制 / 追加 / 整套切换（整套切换自动存档原计划）',
-          '<button class="r271-btn" data-r370-act="adv" data-v="tasks">打开模板列表</button>')
+          '<button class="r271-btn" data-r370-act="adv" data-v="tasks">打开任务与请假</button>')
       ]},
       data:{ico:'📊',name:'数据与统计',cards:[
         r370Card('📈','读书轨迹展示参数','最近轨迹显示条数（最多 50 条）',r370Num('trackRows',12,3,50,'条')),
