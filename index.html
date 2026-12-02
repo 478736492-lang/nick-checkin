@@ -45,7 +45,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css">
+<link rel="stylesheet" href="./app_core.css?v=2bbd153ecc1b">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -2803,11 +2803,10 @@
       <button class="modal-x" data-close data-page-node-id="R85modalSyncX">×</button>
     </div>
     <div class="modal-body" style="overflow-y:auto" id="settingsSyncBody" data-page-node-id="R85modalSyncBody">
-      <div class="r397-sync-grid">
+      <div class="r398-sync-stack">
+      <!-- R398：数据安全 → 数据存储方式（移到下方、与数据安全卡同宽）→ 分类导出 → 备份与恢复，单列通栏 -->
       <div class="set-card r391-safe-card" id="r391DataSafetyCard" data-page-node-id="R391safeCard"></div>
-      <!-- R331：数据存储方式（默认浏览器本地存储）+ 精简备份工具 + 云备份折叠区 -->
-      <!-- R394：冗余设置项清理 —— 云备份（需 CloudBase 环境 ID、实际未启用）与「本地/云」二选一开关移除，
-           只保留「本地实时保存始终开启」这一条真实有效的策略说明 -->
+      <!-- R331：数据存储方式（默认浏览器本地存储） -->
       <div class="set-card r331-store-card" data-page-node-id="R85syncCard">
         <div class="set-card-title" data-page-node-id="R85syncTitle">💾 数据存储方式 <span class="r331-store-badge" id="r331StoreBadge">浏览器本地存储</span></div>
         <div class="r331-save-guard" id="r331SaveGuard" data-page-node-id="R331saveGuard">✅ 本地实时保存始终开启、不可关闭：每一次操作都会立即写入本机主库与多重备份。</div>
@@ -2834,8 +2833,14 @@
               <option value="pdf">PDF 文档</option>
             </select>
           </label>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px" data-page-node-id="R85exportBtns">
+          <button class="pbtn" id="btnExportCate" data-page-node-id="R85btnExportCate">📤 导出所选</button>
+          <button class="pbtn" id="btnExportAll" style="border-color:#4fa8e0;color:#4fa8e0" data-page-node-id="R85btnExportAll">📦 导出全部板块</button>
+          <span id="exportCount" class="export-count" data-page-node-id="R85exportCount"></span>
+        </div>
+        <div id="exportPreview" class="export-preview" data-page-node-id="R85exportPreview"></div>
       </div>
-      <!-- R270-7.2：本地数据库管理（手动本地化入口：备份导出 / 导入恢复 / 占用 / 校验 / 修复） -->
       <div class="set-card localdb-card" id="localDbCard" data-page-node-id="R270localDbCard">
         <div class="set-card-title" data-page-node-id="R270localDbTitle">🗄️ 备份与恢复（手动兜底）</div>
         <div class="form-warn" style="margin-bottom:8px" data-page-node-id="R270localDbWarn">全部数据已实时保存在本机；导入采用<b>合并</b>策略，不清空现有数据。<b>浏览器清理缓存、无痕模式会丢失本地存储数据，请定期备份。</b></div>
@@ -2849,13 +2854,6 @@
         <input type="file" id="localRestoreFile" accept=".json,application/json" hidden data-page-node-id="R270localRestoreFile">
         <div class="localdb-report" id="localDbReport" data-page-node-id="R270localDbReport" hidden></div>
       </div>
-    </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px" data-page-node-id="R85exportBtns">
-          <button class="pbtn" id="btnExportCate" data-page-node-id="R85btnExportCate">📤 导出所选</button>
-          <button class="pbtn" id="btnExportAll" style="border-color:#4fa8e0;color:#4fa8e0" data-page-node-id="R85btnExportAll">📦 导出全部板块</button>
-          <span id="exportCount" class="export-count" data-page-node-id="R85exportCount"></span>
-        </div>
-        <div id="exportPreview" class="export-preview" data-page-node-id="R85exportPreview"></div>
       </div>
     </div>
       <div class="modal-foot" data-page-node-id="R85modalSyncFoot">
@@ -6700,10 +6698,10 @@ window.XS_A2_VOCAB = [
 
 </script>
 <script src="./assets/seed_ket_phrases_seed.js"></script>
-<script src="./app_img_store.js"></script>
-<script src="./app_persist.js"></script>
-<script src="./app_store.js"></script>
-<script src="./app_core.js"></script>
+<script src="./app_img_store.js?v=2bbd153ecc1b"></script>
+<script src="./app_persist.js?v=2bbd153ecc1b"></script>
+<script src="./app_store.js?v=2bbd153ecc1b"></script>
+<script src="./app_core.js?v=2bbd153ecc1b"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
@@ -6737,22 +6735,71 @@ window.XS_A2_VOCAB = [
   }
   window.addEventListener('load', function(){
     navigator.serviceWorker.register('./sw.js').then(function(reg){
-      // 上一轮已下载好的新版正在等待 → 立刻切入，避免还要等到下次打开
-      if(reg.waiting && navigator.serviceWorker.controller) safeReload();
+      /* 🔴 R398：旧实现在 updatefound→installed 时立刻 safeReload()。
+         那一刻页面刚加载完（甚至核心 2.1MB 脚本还在解析），整页重载等于把下载重来一遍，
+         iPad 上就是「刷新后长时间没反应」；若重载时脚本再被中断，页面就只剩骨架。
+         现在改为：让新 SW 就绪（发 SKIP_WAITING），但**不在前台重载**；
+         只在页面切到后台（visibilitychange→hidden）或用户主动点「检查更新」时才重载，
+         用户无感，且下一次打开必然是新版。 */
+      var hasNew = false;
+      function markNew(nw){
+        hasNew = true;
+        try{ if(nw && nw.state === 'installed') nw.postMessage({ type:'SKIP_WAITING' }); }catch(e){}
+        try{ if(reg.waiting) reg.waiting.postMessage({ type:'SKIP_WAITING' }); }catch(e){}
+      }
+      // 上一轮已下载好的新版正在等待 → 让它就绪，但不打断当前使用
+      if(reg.waiting && navigator.serviceWorker.controller) markNew(reg.waiting);
       reg.addEventListener('updatefound', function(){
         var nw = reg.installing || reg.waiting;
         if(!nw) return;
         nw.addEventListener('statechange', function(){
-          // installed 时新版 index.html 已完成预缓存；controller 存在说明不是首次安装
-          if(nw.state === 'installed' && navigator.serviceWorker.controller) safeReload();
+          if(nw.state === 'installed' && navigator.serviceWorker.controller) markNew(nw);
         });
       });
+      // 切到后台再重载：用户看不到闪烁，也不会打断任何点击
+      document.addEventListener('visibilitychange', function(){
+        if(hasNew && document.visibilityState === 'hidden') safeReload();
+      });
+      window.__r398ApplyUpdate = function(){
+        if(hasNew || reg.waiting) safeReload();
+      };
       // 每次启动主动比对一次 sw.js（仅 2KB，离线时静默失败不影响使用）
       if(reg.update) reg.update().catch(function(){});
     }).catch(function(err){
       console.warn('[SW] 注册失败（离线功能不可用）：', err);
     });
   });
+})();
+</script>
+
+<!-- R398：启动守护 —— 核心脚本没下全时，给一个能点的「重新加载」，
+     而不是让用户对着半截页面反复戳（旧 SW 离线兜底返回空脚本时就是这个症状）。 -->
+<script>
+(function(){
+  function bootFailShow(msg){
+    if(document.getElementById('r398BootFail')) return;
+    var d = document.createElement('div');
+    d.id = 'r398BootFail';
+    d.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;' +
+      'background:#fff;border:2px solid #e0574f;border-radius:14px;padding:13px 18px;' +
+      'box-shadow:0 10px 30px rgba(0,0,0,.18);font:14px/1.6 -apple-system,system-ui,sans-serif;' +
+      'color:#14335f;max-width:min(520px,92vw);text-align:center';
+    d.innerHTML = '<div style="font-weight:800;margin-bottom:5px">页面程序未完整加载</div>' +
+      '<div style="font-size:13px;color:#5b6b84;margin-bottom:10px">' + msg + '</div>' +
+      '<button id="r398BootRetry" style="font-weight:800;color:#fff;background:#1e3a8a;border:none;' +
+      'border-radius:999px;padding:8px 22px;font-size:14px">重新加载</button>';
+    document.body.appendChild(d);
+    document.getElementById('r398BootRetry').onclick = function(){ try{ location.reload(); }catch(e){} };
+  }
+  function check(){
+    if(document.documentElement.getAttribute('data-boot-incomplete') === '1'){
+      bootFailShow('核心程序文件下载未完成，请检查网络后重试。');
+      return;
+    }
+    if(!window.Store){ bootFailShow('程序初始化超时，请点击重试。'); }
+  }
+  var t = setTimeout(check, 20000);
+  window.__r398BootOK = function(){ clearTimeout(t); };
 })();
 </script>
 
