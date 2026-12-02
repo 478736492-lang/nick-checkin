@@ -50,10 +50,10 @@ var PRECACHE = ['./', './index.html'];
 var NAV_TIMEOUT = 2500;      // R119.1：有缓存时的快速回退窗口（原 6000ms 偏长）
 var HARD_TIMEOUT = 30000;    // R119.1：无缓存且网络长时间无响应时的兜底，避免无限转圈
 var PRECACHE_TIMEOUT = 25000; // R119.1：预缓存最多占用这么久，超时就先激活 SW
-/* R70：构建指纹。部署脚本会把 904d7982fd78 替换为当期 index.html 的 sha256 前 12 位。
+/* R70：构建指纹。部署脚本会把 bb483c07150e 替换为当期 index.html 的 sha256 前 12 位。
  * 作用：只在站点内容真的变化时，sw.js 本身才变化，从而触发浏览器 SW 更新流程
  * （install → 重新预缓存新 index.html → installed → 页面自动重载到新版）。 */
-var BUILD = '904d7982fd78';
+var BUILD = 'bb483c07150e';
 /* R244-6：缓存名绑定构建指纹 —— 版本更新时 activate 会清掉上一版缓存，
  * 避免外置种子脚本停留在旧内容（表现为百科等板块数据「被清零」）。 */
 var CACHE_NAME = 'zoo-checkin-v1-' + BUILD;
@@ -62,11 +62,11 @@ var CACHE_NAME = 'zoo-checkin-v1-' + BUILD;
    Cache Storage 里的静态 shell 与内置素材。USER_DATA_TOUCH_FORBIDDEN 供静态门禁校验。 */
 var USER_DATA_TOUCH_FORBIDDEN = true;
 var USER_DB_NAME_ISOLATED = 'nick_checkin_main_db';
-/* R93：版本号与版本更新时间。部署脚本会把 R396 替换为当期轮次号（如 R93）、
- * 2026-12-02 13:05 替换为本次部署时间（北京时间，格式 YYYY-MM-DD HH:mm）。
+/* R93：版本号与版本更新时间。部署脚本会把 R397 替换为当期轮次号（如 R93）、
+ * 2026-12-02 17:34 替换为本次部署时间（北京时间，格式 YYYY-MM-DD HH:mm）。
  * 用途：「设置中心 → 版本与更新」显示「当前版本 + 更新时间」，点「检查更新」后即为最新读数。 */
-var APP_VERSION = 'R396';
-var BUILD_TIME = '2026-12-02 13:05';
+var APP_VERSION = 'R397';
+var BUILD_TIME = '2026-12-02 17:34';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -202,22 +202,23 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // ---- R244-6：外置种子脚本网络优先（种子必须与当前 index.html 同版本）----
-  // 旧实现一律 cache-first：新 index.html 上线后仍会命中上一版的 seed_*.js，
-  // 甚至把离线时的 503 'offline' 文本当成脚本执行，导致 window.*_SEED 缺失、
-  // 百科 / 题库 / 必背知识等板块显示为空，以及依赖数据的打卡交互失效。
-  if(/\.js$/.test(url.pathname) && url.pathname.indexOf('/assets/seed_') >= 0){
+  // ---- R397-6：外置核心 JS/CSS 与种子脚本「版本绑定缓存优先」----
+  // 缓存名已绑定构建指纹 BUILD（index.html 的哈希），每次发版 activate 会清掉上一版缓存，
+  // 因此命中缓存 = 与当前 index.html 同版本。旧实现每次打开都后台重拉 5 个核心文件
+  // （2.1MB + 1.4MB + 1MB ...）和全部种子，弱网下与首屏渲染抢带宽，是「打开迟缓」主因之一。
+  var R397_VERSIONED = /\/(app_core\.js|app_store\.js|app_persist\.js|app_img_store\.js|app_core\.css|assets\/seed_[A-Za-z0-9._-]+\.js)$/;
+  if(R397_VERSIONED.test(url.pathname)){
     e.respondWith(
-      fetch(req).then(function(res){
-        if(res && res.ok){
-          var copy = res.clone();
-          caches.open(CACHE_NAME).then(function(c){ c.put(req, copy); }).catch(function(){});
+      caches.match(req).then(function(hit){
+        if(hit) return hit;
+        return fetch(req).then(function(res){
+          if(res && res.ok){
+            var copy = res.clone();
+            caches.open(CACHE_NAME).then(function(c){ c.put(req, copy); }).catch(function(){});
+          }
           return res;
-        }
-        return caches.match(req).then(function(hit){ return hit || res; });
-      }).catch(function(){
-        return caches.match(req).then(function(hit){
-          return hit || new Response('/* seed offline */',
+        }).catch(function(){
+          return new Response('/* offline */',
             { status:200, headers:{'Content-Type':'application/javascript; charset=utf-8'} });
         });
       })
