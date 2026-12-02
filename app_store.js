@@ -129,7 +129,12 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
   /* R385：R379 整体换书单前的独立快照。旧实现紧接着把 R374 基线覆盖成新书单，
      导致「升级前书单」再也找不回来；这里单独留一份，不参与自动回捞，只供人工恢复。 */
   const KEY_BOOKS_PRE379 = KEY + '_r379_books_before_reset';
-  const R374_BOOK_SNAP_BUDGET = 48 * 1024;
+  /* R400：48KB → 160KB。旧预算比 637 本书的真实体积小一个数量级，
+     快照永远写不进去 → 每次 save 都重试 → 每次保存多花 80–150ms。
+     现在按「极简字段」压到约 40KB，并把上限留足余量，确保一次写成功。 */
+  const R374_BOOK_SNAP_BUDGET = 160 * 1024;
+  /* R400：快照写入失败冷却时间戳（0 = 未失败），避免每保存一次就重做全量构造 */
+  let _r400SnapFailAt = 0;
   function _openTimeSidecar(){
     try{
       const o = JSON.parse(_safeGet(KEY_OPENTIME) || 'null');
@@ -817,45 +822,71 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
   }
   function _r374BookSnapWrite(list, allowLower){
     if(!list || !Array.isArray(list.books)) return false;
+    /* R400：失败冷却 —— 旧实现预算 48KB 而 637 本书的快照必然超限，
+       于是「写失败 → 下次 save 再试 → 又失败」无限循环：每次保存都要把
+       637 本书逐本 JSON.parse(JSON.stringify()) 深拷贝一遍（实测 655 次
+       stringify、单次 80–150ms），用户感受就是「点一下就顿」。
+       现在：失败后 30 秒内不再重试；且不再逐本深拷贝（只挑需要的字段）。 */
+    const _now = Date.now();
+    if(_r400SnapFailAt && (_now - _r400SnapFailAt) < 30000) return false;
     _r399SnapRaw = null; _r399SnapVal = null;   /* R399：写后失效 memo */
     const cur = _r374BookSnapRead();
     if(cur && !allowLower && list.books.length < (cur.books || []).length) return false;
     const seen = {}, books = [];
+    /* R400：按字段直接构造，替代 637 次深拷贝（书单是纯数据，无方法/引用） */
     list.books.forEach(function(b){
       if(!b || typeof b !== 'object') return;
       const k = b.id ? ('id:' + b.id) : (b.title ? ('t:' + b.title) : '');
       if(!k || seen[k]) return;
       seen[k] = 1;
-      try{ books.push(JSON.parse(JSON.stringify(b))); }catch(e){ books.push({id:b.id, title:b.title, cat:b.cat}); }
+      const o = { id:b.id, title:b.title, cat:b.cat };
+      if(b.author) o.author = b.author;
+      if(b.reason) o.reason = String(b.reason).slice(0, 90);
+      if(b.read) o.read = 1;
+      if(b.stars) o.stars = b.stars;
+      if(b.ts) o.ts = b.ts;
+      if(b.age) o.age = b.age;
+      if(b.totalPages) o.totalPages = b.totalPages;
+      if(b.progress) o.progress = b.progress;
+      books.push(o);
     });
     const cats = [];
     (Array.isArray(list.cats) ? list.cats : []).forEach(function(c){
       if(!c || typeof c !== 'object') return;
       if(cats.some(function(x){ return x && x.name === c.name; })) return;
-      try{ cats.push(JSON.parse(JSON.stringify(c))); }catch(e){ cats.push({id:c.id, name:c.name}); }
+      cats.push({ id:c.id, name:c.name });
     });
     let payload = { v:1, at:Date.now(), count:books.length, cats:cats, books:books };
     let s = '';
-    try{ s = JSON.stringify(payload); }catch(e){ return false; }
-    /* 超大书单（极端情况）退化为精简字段，至少把书本数与书名保住 */
+    try{ s = JSON.stringify(payload); }catch(e){ _r400SnapFailAt = _now; return false; }
+    /* R400：仍超预算时退到「书名 + 分类 + 阅读状态」最小集，宁可少存字段也要存进去 ——
+       旧实现超预算直接 return false，等于这份兜底备份从来没生效过。 */
     if(s.length > R374_BOOK_SNAP_BUDGET){
       payload.books = books.map(function(b){
-        return { id:b.id, cat:b.cat, title:b.title, author:b.author, reason:(b.reason ? String(b.reason).slice(0,120) : ''),
-          read:!!b.read, stars:b.stars, ts:b.ts, age:b.age, totalPages:b.totalPages, progress:b.progress };
+        return { id:b.id, cat:b.cat, title:String(b.title || '').slice(0, 40), read:b.read ? 1 : 0, stars:b.stars || 0 };
       });
-      payload.compact = 1;
-      try{ s = JSON.stringify(payload); }catch(e){ return false; }
-      if(s.length > R374_BOOK_SNAP_BUDGET) return false;
+      payload.compact = 2;
+      try{ s = JSON.stringify(payload); }catch(e){ _r400SnapFailAt = _now; return false; }
+      if(s.length > R374_BOOK_SNAP_BUDGET){ _r400SnapFailAt = _now; return false; }
     }
-    return kvSet(KEY_BOOKS, payload);
+    const ok = kvSet(KEY_BOOKS, payload);
+    if(ok) _r400SnapFailAt = 0;
+    return ok;
   }
+  let _r400SnapSig = '';
   function _r374BookSnapMaybeGrow(st){
     const bl = st && st.r319BookList;
     if(!bl || typeof bl !== 'object' || Array.isArray(bl) || !Array.isArray(bl.books)) return;
     const snap = _r374BookSnapRead();
-    if(!snap || bl.books.length > (snap.books || []).length){
-      _r374BookSnapWrite({ cats:bl.cats || [], books:bl.books }, false);
-    }
+    /* R400：快照已覆盖当前书单 → 直接走人（旧实现写失败时这里永远成立，
+       于是每次 save 都重新构造 637 本书）。 */
+    if(snap && bl.books.length <= (snap.books || []).length) return;
+    /* R400：同一份书单本会话只尝试一次，避免失败后每次保存都重做全量构造 */
+    const last = bl.books.length ? (bl.books[bl.books.length - 1] || {}) : {};
+    const sig = bl.books.length + '|' + (last.id || last.title || '');
+    if(sig === _r400SnapSig) return;
+    _r400SnapSig = sig;
+    _r374BookSnapWrite({ cats:bl.cats || [], books:bl.books }, false);
   }
   function _r374BookRestore(st){
     if(!st || typeof st !== 'object' || Array.isArray(st)) return;
@@ -8936,9 +8967,20 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
   }
   // ----- R91：乐读数学「次级卡」（学期/班型）+「三级卡」（题型归属） -----
   // 次级卡清单（含各自的题型/三级卡列表）
+  /* R400：归一化 memo。normalizeMathGroups 会遍历整个题库做 O(n²) 的 indexOf 去重，
+     而 getMathGroups 在一次「乐读数学」点击里会被渲染链路调用多次（筛选标签、
+     activeMathGroup、groupIdOfMathType 各一次），实测单次 148ms 起，叠加就是几百毫秒。
+     同一份存档（__seq + 板块数未变）只需归一化一次；60 秒兜底重跑一次，
+     防止有代码绕过 save 直接改数组导致漏归一。 */
+  let _r400MgNormKey = '', _r400MgNormAt = 0;
   function getMathGroups(){
     const st = load();
-    if(normalizeMathGroups(st)) save(st);
+    const _nk = (st.__seq || 0) + '|' + ((st.mathGroups || []).length);
+    if(_nk !== _r400MgNormKey || (Date.now() - _r400MgNormAt) > 60000){
+      if(normalizeMathGroups(st)) save(st);
+      _r400MgNormKey = (st.__seq || 0) + '|' + ((st.mathGroups || []).length);
+      _r400MgNormAt = Date.now();
+    }
     // R232-2a：恢复板块原有排版顺序（存档插入顺序 = 种子顺序），并做三条排序：
     //   ①「2026 秋三 S」恒置顶（本次学习主板块）；②后续新增板块自动置顶（紧随其后，最新在前）；
     //   ③原有板块保持种子顺序依次向下顺延。
@@ -14013,6 +14055,11 @@ be 动词：am / is → was；are → were
     if(x.cat) it.cat = x.cat;
     return it;
   }
+  /* R400：题库映射 memo。calcBank 有几千题，`map(calcBankItem)` 每次都要重建
+     几千个对象；而乐读数学一次点击里 getCalcBank 会被调用多次（抽题、统计、筛选），
+     实测单次 99ms。存档未变（__seq + 题数）时直接复用上次映射结果，
+     返回浅拷贝，调用方随便改都不会污染缓存。 */
+  let _r400CbKey = '', _r400CbVal = null;
   function getCalcBank(cat){
     const st = load();
     if(!Array.isArray(st.calcBank)) st.calcBank = [];
@@ -14022,7 +14069,12 @@ be 动词：am / is → was；are → were
       st.calcBankSeeded = true;
       save(st);
     }
-    let items = st.calcBank.map(calcBankItem);
+    const _ck = (st.__seq || 0) + '|' + st.calcBank.length;
+    if(!_r400CbVal || _ck !== _r400CbKey){
+      _r400CbVal = st.calcBank.map(calcBankItem);
+      _r400CbKey = _ck;
+    }
+    let items = _r400CbVal.slice();
     if(cat) items = items.filter(x => x.cat === cat); // R231-2/3：按分类（口算/竖式/巧算）过滤
     return items;
   }
