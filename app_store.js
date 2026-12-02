@@ -796,16 +796,28 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
                ② save() 里发现书本数比快照更多（整份备份导入 / 直接改主档）时自动补记。
      读取时机：load() 完成多层对账后，若当前书本数少于快照，按 id / 书名只补缺失书，
                绝不覆盖用户已改过的同名书。 */
+  /* R399：书单快照（637 本，约 600KB）原来每次 save() 都要 JSON.parse 一遍，
+     只为比较一个「书本数」。实测单次点击多花 250ms 量级。
+     这里按原始串做单槽 memo：字符串不可变，引用相同即内容相同，复用结论绝对安全；
+     写入后主动置空，下一次读取自然重新解析。 */
+  let _r399SnapRaw = null, _r399SnapVal = null;
   function _r374BookSnapRead(){
     try{
-      const o = kvJson(KEY_BOOKS, null);
-      if(!o || typeof o !== 'object' || Array.isArray(o) || !Array.isArray(o.books)) return null;
+      const raw = _safeGet(KEY_BOOKS);
+      if(raw === _r399SnapRaw) return _r399SnapVal;
+      let o = null;
+      try{ o = raw ? JSON.parse(raw) : null; }catch(e){ o = null; }
+      if(!o || typeof o !== 'object' || Array.isArray(o) || !Array.isArray(o.books)){
+        _r399SnapRaw = raw; _r399SnapVal = null; return null;
+      }
       if(!Array.isArray(o.cats)) o.cats = [];
+      _r399SnapRaw = raw; _r399SnapVal = o;
       return o;
     }catch(e){ return null; }
   }
   function _r374BookSnapWrite(list, allowLower){
     if(!list || !Array.isArray(list.books)) return false;
+    _r399SnapRaw = null; _r399SnapVal = null;   /* R399：写后失效 memo */
     const cur = _r374BookSnapRead();
     if(cur && !allowLower && list.books.length < (cur.books || []).length) return false;
     const seen = {}, books = [];
@@ -1052,7 +1064,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
         localStorage.setItem(KEY, rec.raw);
         wrote = (_safeGet(KEY) === rec.raw);
       }catch(e){ wrote = false; }
-      _loadCacheOK = false; _loadCacheRaw = null; _loadCacheSt = null;
+      _r399InvalidateCache();
       _mirrorLastTs = rec.ts || 0;
       if(wrote){
         // 主档确实换成了镜像内容 → 才敢宣告「已落库」，并让旧账本作废
@@ -1067,7 +1079,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       try{
         const recSt = JSON.parse(rec.raw);
         _journalWrite(recSt, rec.ts);
-        _loadCacheOK = false; _loadCacheRaw = null; _loadCacheSt = null;
+        _r399InvalidateCache();
         load();
       }catch(e){}
       try{ done && done(true); }catch(e){}
@@ -2259,9 +2271,35 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
   //         好处有三：①省掉整站最贵的一次 JSON.parse；②同一会话内迁移只跑一次；
   //         ③即便 localStorage 写满（save 失败）也不会每次 load 都重复导入种子（夏三 S 编辑键失效的根因）。
   let _loadCacheRaw = null, _loadCacheSt = null, _loadCacheOK = false;
+  /* ===== R399：load() 快路径版本号 =====
+     旧实现把「缓存命中」判定写在「读完整个主档字符串」之后：
+         raw = _readMainRaw();                  // ← 必然读盘
+         if(_loadCacheOK && raw === _loadCacheRaw) return _loadCacheSt;
+     而 load() 在全站有 148 处调用，一次点击内部会被调用数百次（逐篇作文判打卡、
+     逐本书判已读等）。于是每次点击都要把 200KB~3MB 的主串从 localStorage 拉出来
+     再做一次全等比较 —— 实测单次点击 434~946 次 getItem、累计读取 99~217MB、
+     主线程同步阻塞 3.0~6.5 秒，这就是「点按键长时间无响应」的总根因。
+     现在用一个提交世代号做闸门：只要没有任何写入发生，load() 直接返回内存态，
+     一次 I/O 都不做；任何写入 / 外部事件都会让世代号 +1，下一次 load() 才重新读盘。 */
+  let _r399Epoch = 1, _r399CacheEpoch = 0;
+  /* R399：本标签刚写完主档 → 磁盘内容就是本页这份，save() 前的「多标签对账」
+     不必再把整份主串读回来解析一遍。别的标签一写入，storage 事件会立刻撤销信任。 */
+  let _r399DiskClean = false, _r399DiskCleanAt = 0;
+  /* R399：load() 内部有 43 处「迁移后立刻落库」的 save(st)。每个一次性迁移闸都会
+     触发一次整档 JSON.stringify + 写盘 + 回读校验；用户存档 1~3MB 时单次约 0.3~1 秒，
+     版本更新后首次打开会连续触发十几次，这就是「打开网页长时间卡顿」。
+     现在把这些迁移写合并成一次：load 期间只置脏，load 结束时统一落库一次。
+     语义等价（最终状态一致），但把 N 次序列化/写盘压成 1 次。 */
+  let _r399LoadDepth = 0, _r399LoadDirtySt = null, _r399LoadStartAt = 0;
+  function _r399InvalidateCache(){
+    _loadCacheOK = false; _loadCacheRaw = null; _loadCacheSt = null;
+    _r399Epoch++;
+  }
   function _loadCachePut(st, raw){
     _loadCacheSt = st; _loadCacheOK = true;
     try{ _loadCacheRaw = (raw === undefined) ? localStorage.getItem(KEY) : raw; }catch(e){ _loadCacheRaw = null; }
+    /* 缓存已与最新世代对齐，后续 load() 可零 I/O 命中 */
+    _r399CacheEpoch = _r399Epoch;
   }
   /* ============ R259：用户数据保护（Data Guard） ============
      规则：平台更新数据保护规则 1.1 ~ 1.5。任何「版本更新 / 页面改版 / 功能迭代 / 配置推送」
@@ -2526,6 +2564,11 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
   }
   function load(){
     if(_staging && _staged) return _staged; // R131-2：暂存态下直接返回草稿供 UI 使用（R263-3.1 起草稿同时已即时落库）
+    /* R399：世代号一致 → 自上次 load/save 以来没有任何写入，直接返回内存态。
+       这一步必须在 _readMainRaw() 之前，否则「省掉的只是解析、省不掉读盘」。 */
+    if(_loadCacheOK && _loadCacheSt && _r399CacheEpoch === _r399Epoch) return _loadCacheSt;
+    _r399LoadDepth++;
+    _r399LoadStartAt = Date.now();
     let st; let raw = null;
     let _r378Placeholder = false;   // R378：读到的是桥梁占位/结构不完整档
     // R254-1：主存档损坏 / 截断时回退备份，避免版本更新或异常写入后「数据全没了」
@@ -4530,6 +4573,12 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     try{ _r256LastStars = _r256StarsOf(st); }catch(e){}
     /* R380：记下本标签的磁盘基线，供多标签冲突时判断「本地是否真的改过」。 */
     try{ _r380DiskBaseRaw = JSON.stringify(_r328DiskView(st)); }catch(e){}
+    /* R399：把本轮 load 期间被折叠的迁移写一次性落库（只写一次）。 */
+    _r399LoadDepth--;
+    if(_r399LoadDirtySt && _r399LoadDepth === 0){
+      _r399LoadDirtySt = null;
+      try{ save(st); }catch(e){}
+    }
     return st;
   }
   // R126 安全加固：存储写入容错 —— localStorage 配额超限（如导入大量图片 dataURL）时，
@@ -5397,6 +5446,9 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     if(!st || typeof st !== 'object') return;
     /* R397-6：磁盘原串与 load/save 缓存完全一致时不可能存在「更新的磁盘态」，
        跳过一次整份 JSON.parse（多 MB 存档上单次点击约 200ms）。 */
+    /* R399：刚由本页成功落库、且此后没有收到任何外部 storage 事件 → 磁盘不可能更新，
+       直接跳过「读整份 + 解析」。原实现每次 save 都要多读一次 200KB~3MB 主串。 */
+    if(_r399DiskClean && (Date.now() - _r399DiskCleanAt) < 5000) return;
     let diskRaw = null;
     try{ diskRaw = localStorage.getItem(KEY); }catch(e){ return; }
     if(diskRaw === _loadCacheRaw) return;
@@ -5427,6 +5479,19 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
   }
   function save(st, _opts){
+    /* R399：load() 迁移过程中的落库请求先折叠，由 load 结束时统一写一次。
+       带 _opts 的调用（首启 noBackup 等）语义特殊，照旧立即执行。 */
+    if(_r399LoadDepth > 0 && !_opts){
+      /* 安全阀：load() 是同步长流程，若某条迁移抛出未捕获异常导致深度没减回来，
+         后续所有保存都会被永久折叠（＝数据再也写不进盘）。超过 5 秒视为陈旧标记，
+         强制归零并照常落库，绝不让「优化」变成静默丢数据。 */
+      if(_r399LoadStartAt && (Date.now() - _r399LoadStartAt) > 5000){
+        _r399LoadDepth = 0; _r399LoadDirtySt = null;
+      } else {
+        _r399LoadDirtySt = st;
+        return true;
+      }
+    }
     /* R337-4：任何写入都让当前渲染快照失效，避免同一批次里先写后读拿到旧打卡态。 */
     _r337ReadFlagsSnapshot = null;
     /* R270-7.1：_opts.noBackup —— 首启「空档」不值得当备份（详见 load 首次落库处）*/
@@ -5478,7 +5543,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
         const _hold = JSON.stringify(_r328DiskView(st));
         if(_hold && _safeSet(KEY_NOBASE, _hold)) _saveError = '';
       }catch(e){ _saveError = 'serialize'; }
-      try{ _loadCacheOK = false; _loadCacheRaw = null; _loadCacheSt = null; }catch(e){}
+      try{ _r399InvalidateCache(); }catch(e){}
       return true;
     }
     // R259/R318：写盘闸 —— 只有整体清空才回填
@@ -5619,6 +5684,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       }catch(e){}
     }
     _sessionPersisted = true; // R263-3.1：本次会话已有可信落库，pagehide 刷盘安全闸放行
+    _r399DiskClean = true; _r399DiskCleanAt = Date.now();
     _loadCachePut(st, raw);   // R246-3：写成功后同步缓存，下一次 load() 无需再解析
     /* R380：更新多标签冲突基线为本次成功落库的内容。
        R398：直接复用刚写下去的 raw —— 旧实现又对整份 state 做了一次
@@ -5970,7 +6036,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       }
     }
     // 让下一次 load() 重新读盘（丢掉内存缓存）
-    _loadCacheOK = false; _loadCacheRaw = null; _loadCacheSt = null;
+    _r399InvalidateCache();
     const st = load();
     // ② 结构补全（只补不删）
     if(!Array.isArray(st.tasks)){ st.tasks = defaultTasks(); actions.push('补全：打卡任务'); }
@@ -6053,7 +6119,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
      时自动降级到原有 localStorage + 多重快照保护链，绝不抛异常、绝不改变上层调用。
      ========================================================================== */
   function _r272P(){ try{ return (typeof window !== 'undefined') ? (window.R272P || null) : null; }catch(e){ return null; } }
-  function r272Invalidate(){ _loadCacheOK = false; _loadCacheRaw = null; _loadCacheSt = null; }
+  function r272Invalidate(){ _r399InvalidateCache(); }
   /* R272-5.2：判断设置中心暂存态里是否存在「未保存的设置修改」，供 beforeunload 提示 */
   function hasUnsavedSettings(){
     if(!_staging || !_staged || !_stagedBase) return false;
@@ -7927,7 +7993,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
      主档 / 差异补丁 / 设置快照 / 时间戳 / 小账本 / IndexedDB 镜像 / 备份。
      否则下次启动 hydrateMirror 或 _journalApply 会把旧记录又搬回来，用户会以为「重置无效」。 */
   function resetData(){
-    allowUserClear(); _loadCacheOK = false; _loadCacheRaw = null; _loadCacheSt = null;
+    allowUserClear(); _r399InvalidateCache();
     /* R318：KEY_LIGHT 也是「完整状态」的一份副本，清空数据时必须一起删 ——
        否则 _r318Pick() 会挑中这份序号更高的轻档，把刚清空的数据整体复活回来。 */
     [KEY, KEY_PENDING, KEY_SNAPSHOT, KEY_META, KEY_BAK1, KEY_BAK2, KEY_PRE_UPDATE, KEY_JOURNAL,
@@ -15140,7 +15206,8 @@ be 动词：am / is → was；are → were
     if(typeof window !== 'undefined' && window.addEventListener){
       window.addEventListener('storage', function(e){
         if(!e || e.key !== KEY) return;
-        try{ _loadCacheOK = false; _loadCacheRaw = null; _loadCacheSt = null; }catch(_e){}
+        _r399DiskClean = false;
+        try{ _r399InvalidateCache(); }catch(_e){}
       });
     }
   }catch(e){}
