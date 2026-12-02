@@ -276,12 +276,12 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
   function _r318Head(raw){
     const empty = { seq:0, at:0 };
     if(typeof raw !== 'string' || raw.length < 12) return empty;
-    /* R398：缓存键改为「长度 + 头部片段」，不再持有整份 raw 字符串引用。
-       旧实现把 6 份 5MB 原串挂在数组里，iPad 上等于长期多占 30MB、还会拖慢 GC。
-       __seq / __commitAt 都在 JSON 头部，头部片段相同即头戳相同，复用结果安全。 */
-    const key = raw.length + '|' + raw.slice(0, 128);
+    /* R398：保留原串全等比较 —— 传入同一个 raw 引用时引擎直接比指针，O(1)。
+       改为「长度 + 头部片段」看似省内存，但 __seq 在 JSON 里的位置并不固定，
+       一旦落在截取窗口之外就会与另一份存档撞键、返回错误的提交序号，
+       进而影响多介质裁决（宁可慢一点也不能判错）。 */
     for(let m=0; m<_r318HeadMemo.length; m++){
-      if(_r318HeadMemo[m].key === key) return _r318HeadMemo[m].head;
+      if(_r318HeadMemo[m].raw === raw) return _r318HeadMemo[m].head;
     }
     const out = { seq:0, at:0 };
     let i = _r318FindStamp(raw, '"__seq":');
@@ -296,7 +296,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       while(k < raw.length){ const c = raw.charCodeAt(k); if(c < 48 || c > 57) break; k++; }
       if(k > j) out.at = parseInt(raw.slice(j, k), 10) || 0;
     }
-    _r318HeadMemo.push({ key:key, head:out });
+    _r318HeadMemo.push({ raw:raw, head:out });
     if(_r318HeadMemo.length > 6) _r318HeadMemo.shift();
     return out;
   }
