@@ -5241,6 +5241,12 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
   function _calcBankKey(p){
     return [p.a, p.op, p.b, p.op2||'', p.op2 ? p.c : '', p.cat||''].join('|');
   }
+  /* R400：每日一练抽题结果 memo。
+     原来每次进入「计算小超市 / 乐读数学」都要：映射整个题库（几千题）→ 三次全量
+     shuffle（每次 slice 整个分类数组）→ 全量去重，实测单次 130ms 起、叠加 shuffle
+     与 _calcBankKey 共 300ms+；而抽题结果当天是稳定的（日期种子 + 已做本不回流）。
+     键 = 日期 + 题库题数 + 已做本条数 + 题量，任一变化就重算，语义完全不变。 */
+  let _r400GcKey = '', _r400GcVal = null;
   function genCalcProblems(count){
     count = count || _CALC_N;
     // R243-1：给每道题打上「题库全部题目里的原始序号」（no，1 起）——每日序号直接展示它
@@ -5248,6 +5254,8 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     const raw = (window.Store && window.Store.getCalcBank) ? window.Store.getCalcBank() : [];
     // R254-3：已归入「已做本」的题目自动退出抽题池，不再参与每日抽题
     const _doneKeys = (window.Store && window.Store.getCalcBookKeys) ? window.Store.getCalcBookKeys() : [];
+    const _gk = _calcToday() + '|' + raw.length + '|' + ((_doneKeys && _doneKeys.length) || 0) + '|' + count;
+    if(_r400GcVal && _gk === _r400GcKey) return _r400GcVal.slice();
     const _doneSet = {};
     (_doneKeys || []).forEach(k=>{ if(k != null) _doneSet[String(k)] = 1; });
     const bank = raw.map((p, i)=> Object.assign({}, p, { no: i + 1 })).filter(p=> !_doneSet[_calcBankKey(p)]);
@@ -5290,7 +5298,10 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
         }
       }
     });
-    return out.slice(0, count);
+    const _res = out.slice(0, count);
+    _r400GcKey = _gk;
+    _r400GcVal = _res;
+    return _res.slice();
   }
   function calcStreak(){
     const st = window.Store.load();
