@@ -48,12 +48,12 @@
  */
 var PRECACHE = ['./', './index.html'];
 var NAV_TIMEOUT = 2500;      // R119.1：有缓存时的快速回退窗口（原 6000ms 偏长）
-var HARD_TIMEOUT = 30000;    // R119.1：无缓存且网络长时间无响应时的兜底，避免无限转圈
+var HARD_TIMEOUT = 12000;    // R398：无缓存且网络长时间无响应时的兜底（原 30s 太久，用户就是「一直转圈」）
 var PRECACHE_TIMEOUT = 25000; // R119.1：预缓存最多占用这么久，超时就先激活 SW
-/* R70：构建指纹。部署脚本会把 bb483c07150e 替换为当期 index.html 的 sha256 前 12 位。
+/* R70：构建指纹。部署脚本会把 52bc5253616a 替换为当期 index.html 的 sha256 前 12 位。
  * 作用：只在站点内容真的变化时，sw.js 本身才变化，从而触发浏览器 SW 更新流程
  * （install → 重新预缓存新 index.html → installed → 页面自动重载到新版）。 */
-var BUILD = 'bb483c07150e';
+var BUILD = '52bc5253616a';
 /* R244-6：缓存名绑定构建指纹 —— 版本更新时 activate 会清掉上一版缓存，
  * 避免外置种子脚本停留在旧内容（表现为百科等板块数据「被清零」）。 */
 var CACHE_NAME = 'zoo-checkin-v1-' + BUILD;
@@ -62,17 +62,18 @@ var CACHE_NAME = 'zoo-checkin-v1-' + BUILD;
    Cache Storage 里的静态 shell 与内置素材。USER_DATA_TOUCH_FORBIDDEN 供静态门禁校验。 */
 var USER_DATA_TOUCH_FORBIDDEN = true;
 var USER_DB_NAME_ISOLATED = 'nick_checkin_main_db';
-/* R93：版本号与版本更新时间。部署脚本会把 R397 替换为当期轮次号（如 R93）、
- * 2026-12-02 17:35 替换为本次部署时间（北京时间，格式 YYYY-MM-DD HH:mm）。
+/* R93：版本号与版本更新时间。部署脚本会把 R398 替换为当期轮次号（如 R93）、
+ * 2026-12-02 19:28 替换为本次部署时间（北京时间，格式 YYYY-MM-DD HH:mm）。
  * 用途：「设置中心 → 版本与更新」显示「当前版本 + 更新时间」，点「检查更新」后即为最新读数。 */
-var APP_VERSION = 'R397';
-var BUILD_TIME = '2026-12-02 17:35';
+var APP_VERSION = 'R398';
+var BUILD_TIME = '2026-12-02 19:28';
 
 self.addEventListener('install', function (e) {
-  self.skipWaiting();
-  // R119.1：预缓存加超时保护（Promise.race）。原实现必须等 addAll 整份下完或失败，
-  // 弱网下会让 SW 迟迟进不了 installed，页面也就迟迟拿不到缓存。
-  // 现在最多占 PRECACHE_TIMEOUT：到点先激活，缓存由「导航成功后自动写入」补齐。
+  /* 🔴 R398 关键修复：这里绝不能再无条件 skipWaiting()。
+     旧实现安装瞬间就接管，会在页面正下载 app_core.js（2.1MB）/ app_store.js（1.4MB）时
+     把旧 SW 杀掉，在途请求被中断 → 脚本缺失 → 页面只剩 HTML 骨架、内容不全且点不动。
+     现在只做预缓存；何时切换由页面在「加载完成且空闲」或「切到后台」时发 SKIP_WAITING 决定，
+     用户永远不会在加载中途被换掉。 */
   e.waitUntil(
     Promise.race([
       caches.open(CACHE_NAME).then(function (c) {
@@ -87,13 +88,24 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   /* R272-2.5：这里只清理「上一版静态资源缓存」，绝不删除任何 IndexedDB 数据库 /
-     用户业务数据表 / localStorage 用户键。静态缓存换版与用户数据是完全独立的两套。 */
+     用户业务数据表 / localStorage 用户键。静态缓存换版与用户数据是完全独立的两套。
+     🔴 R398：清理前必须先确认新缓存已拿到 index.html。旧实现无条件删旧缓存，
+     一旦新缓存是空的（弱网 / 预缓存超时），用户就同时失去「新版」和「旧版」，
+     表现为刷新后白屏或只剩半截页面。新缓存不完整时保留旧缓存兜底。 */
   e.waitUntil(
-    caches.keys().then(function (names) {
-      return Promise.all(names.map(function (n) {
-        return n === CACHE_NAME ? null : caches.delete(n);
-      }));
-    }).then(function () {
+    caches.open(CACHE_NAME).then(function (c) {
+      return c.match('./index.html').then(function (hit) {
+        if (!hit) {
+          console.warn('[SW] 新缓存尚未就绪，保留上一版缓存作为兜底');
+          return;
+        }
+        return caches.keys().then(function (names) {
+          return Promise.all(names.map(function (n) {
+            return n === CACHE_NAME ? null : caches.delete(n);
+          }));
+        });
+      });
+    }).catch(function () {}).then(function () {
       return self.clients.claim();
     })
   );
@@ -162,52 +174,43 @@ self.addEventListener('fetch', function (e) {
   //   · 网络失败 → 回退缓存；确实无缓存则 cachedShell 内部直连网络 / 给提示页；
   //   · 硬兜底  → 无缓存且网络长时间无响应时，HARD_TIMEOUT 后给提示页，不无限转圈。
   if (req.mode === 'navigate') {
-    e.respondWith(new Promise(function (resolve) {
-      var settled = false;
-      var timer = null;
-      var hardTimer = null;
-      var hasShell = false;
-      function clearTimers() { clearTimeout(timer); clearTimeout(hardTimer); }
-      // 先探一次缓存：无缓存时任何「等超时」都是纯浪费用户时间
-      caches.match('./index.html').then(function (h) { hasShell = !!h; }).catch(function () {});
-      timer = setTimeout(function () {
-        if (settled || !hasShell) return;
-        settled = true;
-        clearTimers();
-        resolve(cachedShell());
-      }, NAV_TIMEOUT);
-      hardTimer = setTimeout(function () {
-        if (settled) return;
-        settled = true;
-        clearTimers();
-        resolve(cachedShell());
-      }, HARD_TIMEOUT);
-      // cache:'no-cache' → 让浏览器带上 ETag 做条件请求，未变更时服务器回 304，几乎不耗流量
-      fetch(req, { cache: 'no-cache' }).then(function (res) {
-        if (res && res.ok) {
-          var copy = res.clone();
-          caches.open(CACHE_NAME).then(function (c) { c.put(req, copy); }).catch(function () {});
-        }
-        if (settled) { return; }
-        settled = true;
-        clearTimers();
-        resolve(res);
-      }).catch(function () {
-        if (settled) return;
-        settled = true;
-        clearTimers();
-        resolve(cachedShell());
-      });
-    }));
+    /* 🔴 R398：旧实现把「有没有缓存」探测和 2.5s 定时器并行跑，探测是异步的，
+       一旦比定时器慢，hasShell 还是 false → 快速回退被跳过 → 只能等到 30s 硬兜底，
+       用户看到的就是「刷新后长时间没反应」。现在先 await 缓存再决定超时策略，无竞态。 */
+    e.respondWith(
+      caches.match('./index.html').then(function (shell) {
+        return new Promise(function (resolve) {
+          var settled = false, fastTimer = null, hardTimer = null;
+          function done(r) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(fastTimer); clearTimeout(hardTimer);
+            resolve(r || shell || cachedShell());
+          }
+          // 有缓存：最多等 NAV_TIMEOUT 就用缓存秒开；无缓存：交给浏览器原生加载（有进度条）
+          if (shell) fastTimer = setTimeout(function () { done(shell); }, NAV_TIMEOUT);
+          hardTimer = setTimeout(function () { done(shell || offlinePage()); }, HARD_TIMEOUT);
+          // cache:'no-cache' → 让浏览器带上 ETag 做条件请求，未变更时服务器回 304，几乎不耗流量
+          fetch(req, { cache: 'no-cache' }).then(function (res) {
+            if (res && res.ok) {
+              var copy = res.clone();
+              caches.open(CACHE_NAME).then(function (c) { c.put(req, copy); }).catch(function () {});
+            }
+            done(res);
+          }).catch(function () { done(shell); });
+        });
+      })
+    );
     return;
   }
 
-  // ---- R397-6：外置核心 JS/CSS 与种子脚本「版本绑定缓存优先」----
-  // 缓存名已绑定构建指纹 BUILD（index.html 的哈希），每次发版 activate 会清掉上一版缓存，
-  // 因此命中缓存 = 与当前 index.html 同版本。旧实现每次打开都后台重拉 5 个核心文件
-  // （2.1MB + 1.4MB + 1MB ...）和全部种子，弱网下与首屏渲染抢带宽，是「打开迟缓」主因之一。
+  // ---- R397-6 / R398：外置核心 JS/CSS 与种子脚本「版本绑定缓存优先」----
+  // 缓存名已绑定构建指纹 BUILD，每次发版 activate 会清掉上一版缓存；
+  // 且 index.html 里的引用带 ?v=<核心文件哈希>（见 _deploy_gh_pages.js stampCoreRefs），
+  // URL 随构建变化 → 缓存键天然隔离，绝不会出现「新 HTML + 旧 JS」的结构错配。
   var R397_VERSIONED = /\/(app_core\.js|app_store\.js|app_persist\.js|app_img_store\.js|app_core\.css|assets\/seed_[A-Za-z0-9._-]+\.js)$/;
   if(R397_VERSIONED.test(url.pathname)){
+    var isCss = /\.css$/.test(url.pathname);
     e.respondWith(
       caches.match(req).then(function(hit){
         if(hit) return hit;
@@ -218,7 +221,21 @@ self.addEventListener('fetch', function (e) {
           }
           return res;
         }).catch(function(){
-          return new Response('/* offline */',
+          /* 🔴 R398：旧实现在这里返回 `/* offline *\/` 空脚本 —— 核心 JS 变成 0 字节，
+             整个应用静默失效（页面结构在、按钮全无响应）。这是「显示不完整且点不动」的元凶之一。
+             现在：CSS 给空样式（无害），核心 JS 标记 data-boot-incomplete 让页面弹重试提示，
+             种子脚本仍给空数组（只是缺内容，不破坏运行）。 */
+          if(isCss){
+            return new Response('/* offline */',
+              { status:200, headers:{'Content-Type':'text/css; charset=utf-8'} });
+          }
+          if(url.pathname.indexOf('/assets/seed_') === 0){
+            return new Response('/* seed offline */',
+              { status:200, headers:{'Content-Type':'application/javascript; charset=utf-8'} });
+          }
+          return new Response(
+            'console.error("[SW] 核心脚本离线且未命中缓存：' + url.pathname + '");' +
+            'try{document.documentElement.setAttribute("data-boot-incomplete","1");}catch(e){}',
             { status:200, headers:{'Content-Type':'application/javascript; charset=utf-8'} });
         });
       })
