@@ -269,9 +269,17 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     }
     return -1;
   }
+  /* R397-6：同一份几 MB 存档在一次点击里会被 _r318Pick / sweep / save 反复取头戳，
+     每次都 indexOf 扫全串（实测单次点击 1.1s）。字符串不可变，按原串引用做小 LRU
+     即可零风险复用结果；串一变（新落盘）自然 miss，裁决逻辑完全不变。 */
+  const _r318HeadMemo = [];
   function _r318Head(raw){
+    const empty = { seq:0, at:0 };
+    if(typeof raw !== 'string' || raw.length < 12) return empty;
+    for(let m=0; m<_r318HeadMemo.length; m++){
+      if(_r318HeadMemo[m].raw === raw) return _r318HeadMemo[m].head;
+    }
     const out = { seq:0, at:0 };
-    if(typeof raw !== 'string' || raw.length < 12) return out;
     let i = _r318FindStamp(raw, '"__seq":');
     if(i >= 0){
       let j = i + 8, k = j;
@@ -284,6 +292,8 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       while(k < raw.length){ const c = raw.charCodeAt(k); if(c < 48 || c > 57) break; k++; }
       if(k > j) out.at = parseInt(raw.slice(j, k), 10) || 0;
     }
+    _r318HeadMemo.push({ raw:raw, head:out });
+    if(_r318HeadMemo.length > 6) _r318HeadMemo.shift();
     return out;
   }
   /* --- A：提交序号 —— 单调递增，跨介质唯一裁决依据 --- */
@@ -5381,8 +5391,13 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
      （仅当本地为空时才补磁盘值）。旧版「一律不覆盖非空」会把另一标签的新打卡整包丢掉。 */
   function _r379RebaseFromDisk(st){
     if(!st || typeof st !== 'object') return;
+    /* R397-6：磁盘原串与 load/save 缓存完全一致时不可能存在「更新的磁盘态」，
+       跳过一次整份 JSON.parse（多 MB 存档上单次点击约 200ms）。 */
+    let diskRaw = null;
+    try{ diskRaw = localStorage.getItem(KEY); }catch(e){ return; }
+    if(diskRaw === _loadCacheRaw) return;
     let disk = null;
-    try{ disk = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){ return; }
+    try{ disk = JSON.parse(diskRaw || 'null'); }catch(e){ return; }
     if(!disk || typeof disk !== 'object' || Array.isArray(disk)) return;
     const ds = Number(disk.__seq || 0), ms = Number(st.__seq || 0);
     if(!(ds > ms)) return;
@@ -5473,7 +5488,9 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     /* R369-A：IDB 主库可用 → localStorage 写 <50KB 桥梁；否则保持 R368 整份主档行为。 */
     const _r369Live = _r369IdbLive();
     const _r369Raw = _r369Live ? _r369BridgeRaw(st, raw, _ts) : raw;
-    try{ _mirrorWrite(raw, _ts); }catch(e){}
+    /* R397-6：IDB 主库已同步接住整份 state 时，独立的镜像库再克隆一份 1~3MB 字符串
+       属于重复写入（实测单次点击数百毫秒）。只有降级模式（IDB 不可用）才写镜像兜底。 */
+    if(!_r369Live){ try{ _mirrorWrite(raw, _ts); }catch(e){} }
     /* R272-1.3 / 1.7：同一份状态同时写入 IndexedDB 主库（异步事务 + 最多 3 次重试）。
        localStorage 从此只承担「同步桥梁快照」角色，主库才是唯一真相；
        任意一层损坏都能从另一层恢复。save() 仍同步返回，上层业务无需改动调用逻辑。 */
@@ -5618,16 +5635,18 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     try{ _r318LastRaw = raw; _r318LastLen = raw.length; _r318LastOk = true; }catch(e){}
     /* R327-1：轻档 + 双代备份挪到空闲时段（见 _r327DeferSecondary 注释）
        R390：IDB live 时同样滚动刷新轻档（60s 节流），不再让「只有 IDB 一份完整档」。 */
-    try{ r392ForceLightIfChanged(st); }catch(e){}
-    if(_r369Live){
-      _r390LightTick(st, false);
-    } else {
-      _r327DeferSecondary(function(){
+    /* R397-6：轻档序列化（配置签名 + 130KB 业务字段）与备份轮转统一挪到空闲帧，
+       不让它们挡住点击当帧；pagehide / r327FlushSecondary() 仍会强制补齐，数据安全边界不变。 */
+    _r327DeferSecondary(function(){
+      try{ r392ForceLightIfChanged(st); }catch(e){}
+      if(_r369Live){
+        _r390LightTick(st, false);
+      } else {
         try{ _r318LightWrite(st, false); }catch(e){}
         // R255-5：备份属于「附加保险」，它失败绝不能让主存档被判定为失败
         if(!_skipBak) try{ _rotateBackup(raw, false); }catch(e){}
-      });
-    }
+      }
+    });
     return true;
   }
   function getSaveError(){ return _saveError; }
