@@ -2605,6 +2605,28 @@
   </div>
 </div>
 
+<!-- ========== R397：星星数值编辑弹窗（星值 / 星规共用一个编辑键入口） ========== -->
+<div class="modal-mask" id="modalR397StarEdit" hidden data-page-node-id="R397starEditMask">
+  <div class="modal-box" style="width:min(440px,92vw)" data-page-node-id="R397starEditBox">
+    <div class="modal-head" data-page-node-id="R397starEditHead">
+      <h3 id="r397StarEditTitle" data-page-node-id="R397starEditTitle">编辑星星数</h3>
+      <button class="modal-x" data-close data-page-node-id="R397starEditX">×</button>
+    </div>
+    <div class="modal-body" data-page-node-id="R397starEditBody">
+      <div class="r397-edit-row" data-page-node-id="R397starEditRow">
+        <span class="r397-edit-name" id="r397StarEditName" data-page-node-id="R397starEditName">打卡项</span>
+        <input class="star-set-input" type="number" id="r397StarEditInput" min="0" max="20" step="1" value="0" data-page-node-id="R397starEditInput">
+        <span class="r397-edit-unit">⭐</span>
+      </div>
+      <div class="form-warn" id="r397StarEditHint" data-page-node-id="R397starEditHint">可填 0~20；保存后立即生效。</div>
+    </div>
+    <div class="modal-foot" data-page-node-id="R397starEditFoot">
+      <button class="primary-btn" id="r397StarEditSave" data-page-node-id="R397starEditSave">💾 保存</button>
+      <button class="pbtn" data-close data-page-node-id="R397starEditCancel">取消</button>
+    </div>
+  </div>
+</div>
+
 <!-- ========== R85：设置中心 - 游戏设置弹窗 ========== -->
 <div class="modal-mask" id="modalGameSettings" hidden data-page-node-id="R85modalGame">
   <div class="modal-box" style="width:min(1000px,96vw);max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalGameBox">
@@ -2631,50 +2653,8 @@
           </div>
         </div>
       </div>
-      <!-- R395：游戏开放时间卡移到两张主题卡下方，与种植园/秘境设置并列常显 -->
-      <div class="parent-edit-group r395-open-card" data-page-node-id="R124farmOpenGrp">
-        <div class="peg-title" data-page-node-id="R124farmOpenTitle">📅 游戏开放时间</div>
-        <div class="km-open-hint" id="farmOpenToday" data-page-node-id="R124farmOpenToday">--</div>
-        <label class="km-open-chk" data-page-node-id="R124farmWeekdayLbl">
-          <input type="checkbox" id="farmOpenWeekday" style="width:auto" data-page-node-id="R124farmWeekday"> 默认工作日开放（周一 ~ 周五）
-          <span class="km-open-wd" data-page-node-id="R124farmWdSpan">开放时段 <input type="time" id="farmOpenWdStart" class="peg-input" style="width:auto;min-height:30px"> ~ <input type="time" id="farmOpenWdEnd" class="peg-input" style="width:auto;min-height:30px">（默认 21:00 ~ 24:00）</span>
-        </label>
-        <label class="km-open-chk" data-page-node-id="R124farmWeekendLbl">
-          <input type="checkbox" id="farmOpenWeekend" style="width:auto" data-page-node-id="R124farmWeekend"> 默认周末开放（周六 / 周日，全天）
-        </label>
-        <label class="km-open-chk" data-page-node-id="R124farmHolidayLbl">
-          <input type="checkbox" id="farmOpenHoliday" style="width:auto" data-page-node-id="R124farmHoliday"> 默认法定节假日开放（按国家放假安排，全天）
-        </label>
-        <div class="km-open-add" data-page-node-id="R124farmCustomAdd">
-          <span style="font-size:13px">自定义开放日（可选时段，留空=全天）：</span>
-          <input type="date" id="farmOpenDateInput" class="peg-input" data-page-node-id="R124farmDateInput">
-          <input type="time" id="farmOpenTimeStart" class="peg-input" style="width:auto;min-height:30px" title="开始时间，留空=全天">
-          <span>~</span>
-          <input type="time" id="farmOpenTimeEnd" class="peg-input" style="width:auto;min-height:30px" title="结束时间，留空=全天">
-          <button type="button" class="pbtn small" id="btnFarmOpenAdd" data-page-node-id="R124farmAddBtn">＋ 添加开放日</button>
-        </div>
-        <div class="km-open-list" id="farmOpenDateList" data-page-node-id="R124farmOpenList"></div>
-      </div>
-      <div class="r392-game-panel" id="r392GamePanel" hidden data-page-node-id="R392gamePanel"></div>
-    </div>
-      <div class="modal-foot" data-page-node-id="R85modalGameFoot">
-        <button class="pbtn" data-close data-page-node-id="R85modalGameClose">关闭</button>
-      </div>
-  </div>
-</div>
-
-<!-- ========== R85：设置中心 - 知识秘境设置弹窗 ========== -->
-<div class="modal-mask" id="modalKMSetting" hidden data-page-node-id="R85modalKM">
-  <div class="modal-box" style="min-width:720px;max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalKMBox">
-    <div class="modal-head" data-page-node-id="R85modalKMHead">
-      <h3 data-page-node-id="R85modalKMTitle">🗝️ 知识秘境设置</h3>
-      <button class="modal-x" data-close data-page-node-id="R85modalKMX">×</button>
-    </div>
-    <div class="modal-body" style="overflow-y:auto" id="settingsKMBody" data-page-node-id="R85modalKMBody">
-      <div class="parent-edit-hint" data-page-node-id="R85modalKMHint">📌 调整知识秘境闯关难度、奖励星星、题库与开放日期。</div>
-      <div id="kmaWrap" class="kma-embed" data-page-node-id="R217kmMergedWrap"></div>
       <!-- R121-1：游戏开放日期（默认周末 + 法定节假日；支持自定义开放日；非开放日知识秘境板块锁定） -->
-      <div class="parent-edit-group" data-page-node-id="R121kmOpenGrp">
+      <div class="parent-edit-group r397-km-open-card" data-page-node-id="R121kmOpenGrp">
         <div class="peg-title" data-page-node-id="R121kmOpenTitle">📅 游戏开放日期</div>
         <div class="km-open-hint" id="kmOpenToday" data-page-node-id="R121kmOpenToday">--</div>
         <label class="km-open-chk" data-page-node-id="R121kmOpenWeekendLbl">
@@ -2693,7 +2673,27 @@
         </div>
         <div class="km-open-list" id="kmOpenDateList" data-page-node-id="R121kmOpenList"></div>
       </div>
-            <div class="parent-edit-group" data-page-node-id="R85kmDiffGrp">
+                  <!-- R397①④：删除「游戏开放时间」卡；原数据管理下方的「游戏开放日期」移到知识秘境设置按键下方 -->
+      <div class="r392-game-panel" id="r392GamePanel" hidden data-page-node-id="R392gamePanel"></div>
+    </div>
+      <div class="modal-foot" data-page-node-id="R85modalGameFoot">
+        <button class="pbtn" data-close data-page-node-id="R85modalGameClose">关闭</button>
+      </div>
+  </div>
+</div>
+
+<!-- ========== R85：设置中心 - 知识秘境设置弹窗 ========== -->
+<div class="modal-mask" id="modalKMSetting" hidden data-page-node-id="R85modalKM">
+  <div class="modal-box" style="min-width:720px;max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalKMBox">
+    <div class="modal-head" data-page-node-id="R85modalKMHead">
+      <h3 data-page-node-id="R85modalKMTitle">🗝️ 知识秘境设置</h3>
+      <button class="modal-x" data-close data-page-node-id="R85modalKMX">×</button>
+    </div>
+    <div class="modal-body" style="overflow-y:auto" id="settingsKMBody" data-page-node-id="R85modalKMBody">
+      <div class="parent-edit-hint" data-page-node-id="R85modalKMHint">📌 调整知识秘境闯关难度、奖励星星、题库与开放日期。</div>
+      <div id="kmaWrap" class="kma-embed" data-page-node-id="R217kmMergedWrap"></div>
+      <div class="r397-km-cards">
+<div class="parent-edit-group" data-page-node-id="R85kmDiffGrp">
         <div class="peg-title" data-page-node-id="R85kmDiffTitle">⚔️ 难度与提示</div>
         <div class="peg-farm-row peg-input-grid" data-page-node-id="R85kmDiffRow">
           <label data-page-node-id="R85kmRetriesLbl">答错重试
@@ -2720,7 +2720,7 @@
           <label data-page-node-id="R85kmClearLbl">通关奖励 <input type="number" id="kmRewardClear" class="peg-input" min="0" max="50" step="1" data-page-node-id="R85kmClear"> ⭐</label>
         </div>
       </div>
-      
+      </div>
     </div>
     <div class="modal-foot" data-page-node-id="R85modalKMFoot">
       <button class="primary-btn" id="btnKMSettingSave" data-commit-settings data-page-node-id="R85btnKMSave">💾 保存设置</button>
@@ -2803,6 +2803,7 @@
       <button class="modal-x" data-close data-page-node-id="R85modalSyncX">×</button>
     </div>
     <div class="modal-body" style="overflow-y:auto" id="settingsSyncBody" data-page-node-id="R85modalSyncBody">
+      <div class="r397-sync-grid">
       <div class="set-card r391-safe-card" id="r391DataSafetyCard" data-page-node-id="R391safeCard"></div>
       <!-- R331：数据存储方式（默认浏览器本地存储）+ 精简备份工具 + 云备份折叠区 -->
       <!-- R394：冗余设置项清理 —— 云备份（需 CloudBase 环境 ID、实际未启用）与「本地/云」二选一开关移除，
@@ -2811,20 +2812,6 @@
         <div class="set-card-title" data-page-node-id="R85syncTitle">💾 数据存储方式 <span class="r331-store-badge" id="r331StoreBadge">浏览器本地存储</span></div>
         <div class="r331-save-guard" id="r331SaveGuard" data-page-node-id="R331saveGuard">✅ 本地实时保存始终开启、不可关闭：每一次操作都会立即写入本机主库与多重备份。</div>
         <div class="form-warn" style="margin-top:8px" data-page-node-id="R394storeWarn">数据只保存在本机浏览器（IndexedDB 主库 + 多重备份），不需要联网、不会上传云端；换设备或清理浏览器数据前，请用下方「一键全量备份导出」保存 JSON 备份。</div>
-      </div>
-      <!-- R270-7.2：本地数据库管理（手动本地化入口：备份导出 / 导入恢复 / 占用 / 校验 / 修复） -->
-      <div class="set-card localdb-card" id="localDbCard" data-page-node-id="R270localDbCard">
-        <div class="set-card-title" data-page-node-id="R270localDbTitle">🗄️ 备份与恢复（手动兜底）</div>
-        <div class="form-warn" style="margin-bottom:8px" data-page-node-id="R270localDbWarn">全部数据已实时保存在本机；导入采用<b>合并</b>策略，不清空现有数据。<b>浏览器清理缓存、无痕模式会丢失本地存储数据，请定期备份。</b></div>
-        <div class="localdb-actions" data-page-node-id="R270localDbActions">
-          <button type="button" class="pbtn localdb-btn" id="btnLocalBackup" data-page-node-id="R270btnLocalBackup"><i>⬇️</i><b>一键全量备份导出</b><span>导出完整本地数据为 JSON 备份文件</span></button>
-          <button type="button" class="pbtn localdb-btn" id="btnLocalRestore" data-page-node-id="R270btnLocalRestore"><i>⬆️</i><b>从备份文件导入恢复</b><span>与现有数据合并，不覆盖、不清空</span></button>
-          <button type="button" class="pbtn localdb-btn" id="btnLocalUsage" data-page-node-id="R270btnLocalUsage"><i>📊</i><b>查看本地存储占用</b><span>逐项列出各副本体积与总用量</span></button>
-          <button type="button" class="pbtn localdb-btn" id="btnLocalVerify" data-page-node-id="R270btnLocalVerify"><i>🩺</i><b>存储校验</b><span>检查结构完整性、可写性与兜底链</span></button>
-          <button type="button" class="pbtn localdb-btn" id="btnLocalRepair" data-page-node-id="R270btnLocalRepair"><i>🛠️</i><b>修复损坏数据</b><span>从备份回退并补全结构，只补不删</span></button>
-        </div>
-        <input type="file" id="localRestoreFile" accept=".json,application/json" hidden data-page-node-id="R270localRestoreFile">
-        <div class="localdb-report" id="localDbReport" data-page-node-id="R270localDbReport" hidden></div>
       </div>
       <!-- R270-6.1：原「分类导出文件」独立卡片并入本弹窗（独立卡片已移除），控件 ID 保持不变 -->
       <div class="set-card" data-page-node-id="R85exportCard">
@@ -2847,7 +2834,22 @@
               <option value="pdf">PDF 文档</option>
             </select>
           </label>
+      </div>
+      <!-- R270-7.2：本地数据库管理（手动本地化入口：备份导出 / 导入恢复 / 占用 / 校验 / 修复） -->
+      <div class="set-card localdb-card" id="localDbCard" data-page-node-id="R270localDbCard">
+        <div class="set-card-title" data-page-node-id="R270localDbTitle">🗄️ 备份与恢复（手动兜底）</div>
+        <div class="form-warn" style="margin-bottom:8px" data-page-node-id="R270localDbWarn">全部数据已实时保存在本机；导入采用<b>合并</b>策略，不清空现有数据。<b>浏览器清理缓存、无痕模式会丢失本地存储数据，请定期备份。</b></div>
+        <div class="localdb-actions" data-page-node-id="R270localDbActions">
+          <button type="button" class="pbtn localdb-btn" id="btnLocalBackup" data-page-node-id="R270btnLocalBackup"><i>⬇️</i><b>一键全量备份导出</b><span>导出完整本地数据为 JSON 备份文件</span></button>
+          <button type="button" class="pbtn localdb-btn" id="btnLocalRestore" data-page-node-id="R270btnLocalRestore"><i>⬆️</i><b>从备份文件导入恢复</b><span>与现有数据合并，不覆盖、不清空</span></button>
+          <button type="button" class="pbtn localdb-btn" id="btnLocalUsage" data-page-node-id="R270btnLocalUsage"><i>📊</i><b>查看本地存储占用</b><span>逐项列出各副本体积与总用量</span></button>
+          <button type="button" class="pbtn localdb-btn" id="btnLocalVerify" data-page-node-id="R270btnLocalVerify"><i>🩺</i><b>存储校验</b><span>检查结构完整性、可写性与兜底链</span></button>
+          <button type="button" class="pbtn localdb-btn" id="btnLocalRepair" data-page-node-id="R270btnLocalRepair"><i>🛠️</i><b>修复损坏数据</b><span>从备份回退并补全结构，只补不删</span></button>
         </div>
+        <input type="file" id="localRestoreFile" accept=".json,application/json" hidden data-page-node-id="R270localRestoreFile">
+        <div class="localdb-report" id="localDbReport" data-page-node-id="R270localDbReport" hidden></div>
+      </div>
+    </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px" data-page-node-id="R85exportBtns">
           <button class="pbtn" id="btnExportCate" data-page-node-id="R85btnExportCate">📤 导出所选</button>
           <button class="pbtn" id="btnExportAll" style="border-color:#4fa8e0;color:#4fa8e0" data-page-node-id="R85btnExportAll">📦 导出全部板块</button>
