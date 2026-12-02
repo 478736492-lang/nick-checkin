@@ -50,23 +50,32 @@ var PRECACHE = ['./', './index.html'];
 var NAV_TIMEOUT = 2500;      // R119.1：有缓存时的快速回退窗口（原 6000ms 偏长）
 var HARD_TIMEOUT = 12000;    // R398：无缓存且网络长时间无响应时的兜底（原 30s 太久，用户就是「一直转圈」）
 var PRECACHE_TIMEOUT = 25000; // R119.1：预缓存最多占用这么久，超时就先激活 SW
-/* R70：构建指纹。部署脚本会把 75f0083c77c1 替换为当期 index.html 的 sha256 前 12 位。
+/* R70：构建指纹。部署脚本会把 6c9291bf1cf7 替换为当期 index.html 的 sha256 前 12 位。
  * 作用：只在站点内容真的变化时，sw.js 本身才变化，从而触发浏览器 SW 更新流程
  * （install → 重新预缓存新 index.html → installed → 页面自动重载到新版）。 */
-var BUILD = '75f0083c77c1';
+var BUILD = '6c9291bf1cf7';
 /* R244-6：缓存名绑定构建指纹 —— 版本更新时 activate 会清掉上一版缓存，
  * 避免外置种子脚本停留在旧内容（表现为百科等板块数据「被清零」）。 */
 var CACHE_NAME = 'zoo-checkin-v1-' + BUILD;
+/* R399：跨版本复用的「内容寻址资源」缓存。
+ * 背景：缓存名绑定 BUILD，每次发版 activate 都会换掉整套缓存 —— 于是 31 个种子脚本
+ *   （约 7MB）在每次发版后的第一次打开都要整包重下，用户感受就是「一更新，打开就卡半天」。
+ * 做法：把带内容哈希 ?v=… 的资源（五个核心文件 + 全部 seed_*.js）单独放进 ASSET_CACHE，
+ *   它不随 BUILD 清空；内容一变 URL 就变，缓存键天然隔离，因此跨版本保留是安全的。
+ * 这样发版后只有「真的改过的那几个文件」需要重下，其余全部命中旧缓存。
+ * 裁剪：activate 时按当期 index.html 的引用清单删掉过期条目，缓存不会无限长大。
+ * 与用户业务数据无关（只碰 Cache Storage 里的静态资源，INDEXEDDB 一律不碰）。 */
+var ASSET_CACHE = 'zoo-checkin-assets-v1';
 /* R272-2.5：静态资源缓存 ↔ 用户业务数据库隔离契约。
    本 SW 全域禁止 indexedDB / localStorage 用户数据操作；唯一允许的缓存写删对象是
    Cache Storage 里的静态 shell 与内置素材。USER_DATA_TOUCH_FORBIDDEN 供静态门禁校验。 */
 var USER_DATA_TOUCH_FORBIDDEN = true;
 var USER_DB_NAME_ISOLATED = 'nick_checkin_main_db';
 /* R93：版本号与版本更新时间。部署脚本会把 R399 替换为当期轮次号（如 R93）、
- * 2026-12-02 22:20 替换为本次部署时间（北京时间，格式 YYYY-MM-DD HH:mm）。
+ * 2026-12-02 23:12 替换为本次部署时间（北京时间，格式 YYYY-MM-DD HH:mm）。
  * 用途：「设置中心 → 版本与更新」显示「当前版本 + 更新时间」，点「检查更新」后即为最新读数。 */
 var APP_VERSION = 'R399';
-var BUILD_TIME = '2026-12-02 22:20';
+var BUILD_TIME = '2026-12-02 23:12';
 
 self.addEventListener('install', function (e) {
   /* 🔴 R398 关键修复：这里绝不能再无条件 skipWaiting()。
@@ -101,8 +110,11 @@ self.addEventListener('activate', function (e) {
         }
         return caches.keys().then(function (names) {
           return Promise.all(names.map(function (n) {
-            return n === CACHE_NAME ? null : caches.delete(n);
+            /* R399：ASSET_CACHE 是跨版本复用的内容寻址缓存，不能跟着旧缓存一起删 */
+            return (n === CACHE_NAME || n === ASSET_CACHE) ? null : caches.delete(n);
           }));
+        }).then(function () {
+          return trimAssetCache();
         });
       });
     }).catch(function () {}).then(function () {
@@ -136,6 +148,35 @@ function offlinePage() {
     'padding:12px 28px">重试</button></body>',
     { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
   );
+}
+
+/* R399：按「当期 index.html 实际引用到的 ?v= 资源」裁剪 ASSET_CACHE。
+ * 只在能读到新版 index.html、且引用清单数量合理时才动手：
+ * 清单可疑（< 5 条）就整段跳过 —— 宁可多留几个旧文件，也绝不误删还在用的资源。 */
+function trimAssetCache() {
+  return caches.open(CACHE_NAME).then(function (c) {
+    return c.match('./index.html').then(function (hit) {
+      if (!hit) return;
+      return hit.text().then(function (html) {
+        var keep = Object.create(null);
+        var re = /\.\/(?:assets\/[A-Za-z0-9._-]+|[A-Za-z0-9._-]+\.(?:js|css))\?v=[0-9a-zA-Z]+/g;
+        var m;
+        while ((m = re.exec(html)) !== null) {
+          try { keep[new URL(m[0], self.location.href).href] = 1; } catch (err) {}
+        }
+        var n = 0;
+        for (var k in keep) n++;
+        if (n < 5) return;
+        return caches.open(ASSET_CACHE).then(function (ac) {
+          return ac.keys().then(function (reqs) {
+            return Promise.all(reqs.map(function (r) {
+              return keep[r.url] ? null : ac.delete(r);
+            }));
+          });
+        });
+      });
+    });
+  }).catch(function () {});
 }
 
 // 离线兜底：优先已缓存的 index.html，其次 './'。
@@ -206,37 +247,49 @@ self.addEventListener('fetch', function (e) {
 
   // ---- R397-6 / R398：外置核心 JS/CSS 与种子脚本「版本绑定缓存优先」----
   // 缓存名已绑定构建指纹 BUILD，每次发版 activate 会清掉上一版缓存；
-  // 且 index.html 里的引用带 ?v=<核心文件哈希>（见 _deploy_gh_pages.js stampCoreRefs），
-  // URL 随构建变化 → 缓存键天然隔离，绝不会出现「新 HTML + 旧 JS」的结构错配。
+  // 且 index.html 里的引用带 ?v=<内容哈希>（核心文件见 _deploy_gh_pages.js stampCoreRefs，
+  // 种子脚本见 build_standalone.js 的 externalizeSeed），URL 随内容变化 → 缓存键天然隔离，
+  // 绝不会出现「新 HTML + 旧 JS」的结构错配。
   var R397_VERSIONED = /\/(app_core\.js|app_store\.js|app_persist\.js|app_img_store\.js|app_core\.css|assets\/seed_[A-Za-z0-9._-]+\.js)$/;
   if(R397_VERSIONED.test(url.pathname)){
     var isCss = /\.css$/.test(url.pathname);
+    /* R399：带 ?v= 的请求是「内容寻址」的，放进跨版本保留的 ASSET_CACHE：
+       内容没变 → URL 不变 → 直接命中上一版缓存，发版后不用重下 7MB 种子；
+       内容变了 → URL 也变 → 一定走网络拿新文件。两条都不会拿错内容。 */
+    var isVersioned = /[?&]v=[0-9a-zA-Z]{6,}/.test(url.search);
+    var vCache = isVersioned ? ASSET_CACHE : CACHE_NAME;
     e.respondWith(
       caches.match(req).then(function(hit){
         if(hit) return hit;
-        return fetch(req).then(function(res){
-          if(res && res.ok){
-            var copy = res.clone();
-            caches.open(CACHE_NAME).then(function(c){ c.put(req, copy); }).catch(function(){});
-          }
-          return res;
-        }).catch(function(){
-          /* 🔴 R398：旧实现在这里返回 `/* offline *\/` 空脚本 —— 核心 JS 变成 0 字节，
-             整个应用静默失效（页面结构在、按钮全无响应）。这是「显示不完整且点不动」的元凶之一。
-             现在：CSS 给空样式（无害），核心 JS 标记 data-boot-incomplete 让页面弹重试提示，
-             种子脚本仍给空数组（只是缺内容，不破坏运行）。 */
-          if(isCss){
-            return new Response('/* offline */',
-              { status:200, headers:{'Content-Type':'text/css; charset=utf-8'} });
-          }
-          if(url.pathname.indexOf('/assets/seed_') === 0){
-            return new Response('/* seed offline */',
-              { status:200, headers:{'Content-Type':'application/javascript; charset=utf-8'} });
-          }
-          return new Response(
-            'console.error("[SW] 核心脚本离线且未命中缓存：' + url.pathname + '");' +
-            'try{document.documentElement.setAttribute("data-boot-incomplete","1");}catch(e){}',
-            { status:200, headers:{'Content-Type':'application/javascript; charset=utf-8'} });
+        /* 版本化资源先查跨版本缓存，再查当期缓存（兼容升级前写下的旧条目） */
+        return caches.open(ASSET_CACHE).then(function(ac){
+          return ac.match(req).then(function(vhit){
+            if(vhit) return vhit;
+            return fetch(req).then(function(res){
+              if(res && res.ok){
+                var copy = res.clone();
+                caches.open(vCache).then(function(c){ c.put(req, copy); }).catch(function(){});
+              }
+              return res;
+            }).catch(function(){
+              /* 🔴 R398：旧实现在这里返回 `/* offline *\/` 空脚本 —— 核心 JS 变成 0 字节，
+                 整个应用静默失效（页面结构在、按钮全无响应）。这是「显示不完整且点不动」的元凶之一。
+                 现在：CSS 给空样式（无害），核心 JS 标记 data-boot-incomplete 让页面弹重试提示，
+                 种子脚本仍给空数组（只是缺内容，不破坏运行）。 */
+              if(isCss){
+                return new Response('/* offline */',
+                  { status:200, headers:{'Content-Type':'text/css; charset=utf-8'} });
+              }
+              if(url.pathname.indexOf('/assets/seed_') === 0){
+                return new Response('/* seed offline */',
+                  { status:200, headers:{'Content-Type':'application/javascript; charset=utf-8'} });
+              }
+              return new Response(
+                'console.error("[SW] 核心脚本离线且未命中缓存：' + url.pathname + '");' +
+                'try{document.documentElement.setAttribute("data-boot-incomplete","1");}catch(e){}',
+                { status:200, headers:{'Content-Type':'application/javascript; charset=utf-8'} });
+            });
+          });
         });
       })
     );
