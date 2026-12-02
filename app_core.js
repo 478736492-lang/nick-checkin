@@ -18473,8 +18473,10 @@ function renderKMAdmin(){
     }
     kmaState.qs=S.getKMQuestions();
     const set=S.getKMSettings(), stats=S.getKMStats();
+    /* R397③：题库管理与数据管理并排——题库在左、数据在右 */
     wrap.innerHTML=`
       <div class="kma-tip">📌 以下内容修改后，统一由弹窗底部【💾 保存设置】生效。</div>
+      <div class="r397-kma-grid">
       <div class="kma-sec kma-qbank-card">
         <div class="kma-sec-title">📚 题库管理</div>
         <div class="kma-row"><button class="kma-btn kma-qbank-open" data-kma="qbank">📚 题库管理</button></div>
@@ -18492,6 +18494,7 @@ function renderKMAdmin(){
           <button class="kma-btn kma-warn" data-kma="clearWrong">清空错题</button>
           <button class="kma-btn kma-danger" data-kma="resetProg">重置闯关进度</button>
         </div>
+      </div>
       </div>
       <div class="kma-toast" id="kmaToast" hidden></div>`;
     // R218-4②：题库区整体渲染进独立弹窗 #kmaQBankBody（内容与原 kmaWrap 题库区完全一致）
@@ -25089,7 +25092,7 @@ function renderKMAdmin(){
       return;
     }
     const books = (typeof ktxsBooksAll === 'function') ? ktxsBooksAll() : [];
-    /* R394：星值行改用「必做任务」同款任务行排版 —— 名称 + 当前⭐徽标 + 说明在左，输入 / 保存键在右 */
+    /* R397②：原「数字输入 + 保存」两键统一收为一个「✏️ 编辑」键；行结构仍与必做任务语文校内作业同款 */
     const bookRows = books.map(function(b){
       const bv = (S.getBookReadStars ? S.getBookReadStars(b.title) : 5);
       return '<div class="task-item r394-star-item book-star-row" data-book-star="'+esc(b.title)+'">'
@@ -25097,9 +25100,7 @@ function renderKMAdmin(){
         +   '<div class="task-name">《'+esc(b.title)+'》 <span class="task-star-badge">⭐'+bv+'</span></div>'
         +   '<div class="task-extra">读至 100% 可得 · 可设 0~20⭐</div>'
         + '</div>'
-        + '<input type="number" class="star-set-input" min="0" max="20" step="1" value="'+bv+'">'
-        + '<span class="star-set-unit">⭐</span>'
-        + '<button class="pbtn small" data-book-star-save="'+esc(b.title)+'">保存</button>'
+        + '<button class="pbtn r397-star-edit" data-r397-star-edit="book|'+esc(b.title)+'">✏️ 编辑</button>'
         + '</div>';
     }).join('');
     el.innerHTML = defs.map(function(d){
@@ -25109,48 +25110,13 @@ function renderKMAdmin(){
         +   '<div class="task-name">'+esc(d.label)+' <span class="task-star-badge">⭐'+v+'</span></div>'
         +   '<div class="task-extra">默认 '+d.def+'⭐ · 可设 0~20⭐</div>'
         + '</div>'
-        + '<input type="number" class="star-set-input" min="0" max="20" step="1" value="'+v+'">'
-        + '<span class="star-set-unit">⭐</span>'
-        + '<button class="pbtn small" data-star-save="'+esc(d.id)+'">保存</button>'
+        + '<button class="pbtn r397-star-edit" data-r397-star-edit="task|'+esc(d.id)+'">✏️ 编辑</button>'
         + '</div>';
     }).join('')
-    + '<div class="star-set-subhead">📚 每本书读至 100% 可获得的⭐（输入或保存即时生效）</div>'
+    + '<div class="star-set-subhead">📚 每本书读至 100% 可获得的⭐（点「编辑」修改）</div>'
     + bookRows
     + '<div class="star-set-tip">提示：修改后立即生效；取消打卡会按当前设置值扣回对应⭐，种植园星星统计同步更新。</div>';
-    el.querySelectorAll('[data-star-save]').forEach(function(btn){
-      btn.onclick = function(){
-        const id = btn.getAttribute('data-star-save');
-        const row = btn.closest('.star-set-row');
-        const inp = row && row.querySelector('.star-set-input');
-        let v = parseInt(inp && inp.value, 10);
-        if(isNaN(v) || v < 0) v = 0;
-        v = Math.max(0, Math.min(20, v));
-        const map = {}; map[id] = v;
-        S.setTaskStars(map);
-        if(inp) inp.value = v;
-        /* R394：保存后同步行内⭐徽标，避免徽标与输入值不一致 */
-        const _bd = row && row.querySelector('.task-star-badge'); if(_bd) _bd.textContent = '⭐' + v;
-        const def = defs.find(function(x){ return x.id === id; });
-        toast('✓ 已保存：' + (def ? def.label : id) + ' → +' + v + '⭐');
-      };
-    });
-    // R177-4：每本书读至 100% 可获得的⭐ —— 实时联动（拖动/输入即时写入，保存键确认并提示）
-    el.querySelectorAll('.book-star-row').forEach(function(row){
-      const title = row.getAttribute('data-book-star');
-      const inp = row.querySelector('.star-set-input');
-      const saveBtn = row.querySelector('[data-book-star-save]');
-      if(inp) inp.addEventListener('input', function(){
-        let v = parseInt(inp.value, 10); if(isNaN(v) || v < 0) v = 0; v = Math.max(0, Math.min(20, v));
-        const m = {}; m[title] = v; if(S.setBookReadStars) S.setBookReadStars(m);
-      });
-      if(saveBtn) saveBtn.onclick = function(){
-        let v = parseInt(inp && inp.value, 10); if(isNaN(v) || v < 0) v = 0; v = Math.max(0, Math.min(20, v));
-        const m = {}; m[title] = v; if(S.setBookReadStars) S.setBookReadStars(m);
-        if(inp) inp.value = v;
-        const bd = row.querySelector('.task-star-badge'); if(bd) bd.textContent = '⭐' + v;
-        toast('✓ 已保存：《'+title+'》读至 100% → +'+v+'⭐');
-      };
-    });
+    /* R397：编辑入口由 document 捕获委托统一处理（列表重渲染后无需重新绑定） */
   }
   /* R394：打卡任务设置页 —— 运动 / 作息 / 家务 / 文明四张卡内部统一为「语文」同款学科卡排版
      （.subject-col 白卡 + .subject-col-head 科目标题 + .task-item 任务行 + 📷/✏️ 操作键），
@@ -25233,40 +25199,75 @@ function renderKMAdmin(){
         +   '<div class="task-name">'+esc(d.label)+' <span class="task-star-badge">⭐'+esc(String(v))+'</span></div>'
         +   '<div class="task-extra">平台结算规则 · 可设 0~'+(d.max||20)+'⭐</div>'
         + '</div>'
-        + '<input class="star-set-input" type="number" min="0" max="'+(d.max||20)+'" step="1" value="'+esc(String(v))+'" data-star-rule="'+esc(d.key)+'" aria-label="'+esc(d.label)+'" />'
-        + '<span class="star-set-unit">⭐</span>'
-        + '<button class="pbtn small" data-star-rule-save="'+esc(d.key)+'">保存</button></div>';
+        + '<button class="pbtn r397-star-edit" data-r397-star-edit="rule|'+esc(d.key)+'">✏️ 编辑</button></div>';
     }).join('');
-    /* R395：星规行与「打卡星星奖励设置」完全同构（名称 + ⭐徽标 + 说明 + 输入 + ⭐ + 保存），
-       改动后即时生效；保存键与输入框回车/失焦都写同一套逻辑。 */
-    const saveRule = function(inp){
-      const k = inp.getAttribute('data-star-rule');
-      let n = Math.floor(Number(String(inp.value==null?'':inp.value).trim()));
-      if(!isFinite(n) || n < 0) n = 0;
-      n = Math.max(0, Math.min(n, 20));
-      try{
-        const r = S.setStarRule(k, n);
-        const vv = (r && typeof r.value==='number') ? r.value : n;
-        inp.value = String(vv);
-        const row = inp.closest ? inp.closest('.r394-star-item') : null;
-        const bd = row && row.querySelector('.task-star-badge'); if(bd) bd.textContent = '⭐' + vv;
-        toast('⭐ 已更新：'+n+' 星（实时生效）');
-      }catch(e){}
-    };
-    host.querySelectorAll('[data-star-rule]').forEach(function(inp){ inp.onchange = function(){ saveRule(inp); }; });
-    host.querySelectorAll('[data-star-rule-save]').forEach(function(btn){
-      btn.onclick = function(){
-        const k = btn.getAttribute('data-star-rule-save');
-        const inp = host.querySelector('[data-star-rule="'+k+'"]');
-        if(inp) saveRule(inp);
-      };
-    });
+    /* R397：星规编辑统一走 #modalR397StarEdit；保存成功后刷新本卡 */
     const rst = document.getElementById('btnTaskStarRuleReset');
     if(rst && !rst._r391Bound){
       rst._r391Bound = true;
       rst.onclick = function(){ try{ S.resetStarRules(); }catch(e){} r391RenderTaskStarRules(); toast('⭐ 星星规则已恢复默认'); };
     }
   }
+  /* R397②：星值 / 星规共用的「编辑」入口 —— 弹窗内只有一个数值框与保存键，
+     行本身保持「必做任务语文校内作业」同款 .task-item 结构。 */
+  function r397OpenStarEdit(spec){
+    const box = document.getElementById('modalR397StarEdit'); if(!box) return;
+    const parts = String(spec || '').split('|');
+    const kind = parts[0] || '', id = parts.slice(1).join('|');
+    let label = id, value = 0, max = 20;
+    if(kind === 'task'){
+      const d = (S.TASK_STAR_DEFS || []).find(x=>x.id===id);
+      label = d ? d.label : id; value = S.getTaskStars(id); max = d && d.max ? d.max : 20;
+    } else if(kind === 'book'){
+      label = '《' + id + '》读至 100%';
+      value = S.getBookReadStars ? S.getBookReadStars(id) : 5;
+    } else if(kind === 'rule'){
+      const d = (S.STAR_RULE_DEFS || []).find(x=>x.key===id);
+      const rules = S.getStarRules() || {};
+      label = d ? d.label : id; value = (rules[id] == null) ? (d ? d.def : 0) : rules[id];
+      max = d && d.max ? d.max : 20;
+    }
+    const name = document.getElementById('r397StarEditName');
+    const inp = document.getElementById('r397StarEditInput');
+    const hint = document.getElementById('r397StarEditHint');
+    const title = document.getElementById('r397StarEditTitle');
+    if(name) name.textContent = label;
+    if(inp){ inp.max = String(max); inp.value = String(value || 0); }
+    if(hint) hint.textContent = '可填 0~' + max + '；保存后立即生效。';
+    if(title) title.textContent = '✏️ 编辑 · ' + label;
+    box._r397Ctx = { kind:kind, id:id, max:max };
+    try{ showModal('#modalR397StarEdit'); }catch(e){}
+  }
+  function r397SaveStarEdit(){
+    const box = document.getElementById('modalR397StarEdit'); if(!box) return;
+    const ctx = box._r397Ctx || {};
+    const inp = document.getElementById('r397StarEditInput');
+    let v = Math.floor(Number(inp && inp.value != null ? String(inp.value).trim() : '0'));
+    if(!isFinite(v) || v < 0) v = 0;
+    v = Math.max(0, Math.min(v, ctx.max || 20));
+    try{
+      if(ctx.kind === 'task'){
+        const m = {}; m[ctx.id] = v; S.setTaskStars(m); renderTaskStarSettings();
+      } else if(ctx.kind === 'book'){
+        const m = {}; m[ctx.id] = v; if(S.setBookReadStars) S.setBookReadStars(m); renderTaskStarSettings();
+      } else if(ctx.kind === 'rule'){
+        S.setStarRule(ctx.id, v); r391RenderTaskStarRules();
+      } else return;
+      try{ hideModal('#modalR397StarEdit'); }catch(e){}
+      toast('✓ 已保存：' + ctx.id + ' → +' + v + '⭐');
+    }catch(e){ toast('保存失败，请重试'); }
+  }
+  if(typeof window !== 'undefined' && !window.__r397StarEditBound){
+    window.__r397StarEditBound = true;
+    document.addEventListener('click', function(e){
+      try{
+        const b = e.target && e.target.closest ? e.target.closest('[data-r397-star-edit]') : null;
+        if(b){ r397OpenStarEdit(b.getAttribute('data-r397-star-edit')); return; }
+        if(e.target && e.target.closest && e.target.closest('#r397StarEditSave')) r397SaveStarEdit();
+      }catch(err){ console.warn('[R397] star edit:', err && err.message); }
+    }, true);
+  }
+  try{ window.__r397OpenStarEdit = r397OpenStarEdit; window.__r397SaveStarEdit = r397SaveStarEdit; }catch(e){}
   function openSettingsTask(){
     refreshSettingsTaskLists();
     try{ r391RenderTaskStarRules(); }catch(e){}
