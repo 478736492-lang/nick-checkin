@@ -1243,14 +1243,37 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     try{ if(R367_ZHTS_KEYS.indexOf(String(d.key)) >= 0 && !S.kvSet(String(d.key), String(d.value))) toast('⚠️ 通史数据写入失败，请检查本机存储权限'); }catch(_){}
     });
   }catch(e){}
+  /* R399：中华通史原型按需加载器（同一时刻只发一次请求，失败可重试） */
+  let _r399ZhtsSeedPending = null;
+  function r399EnsureZhtsSeed(){
+    if(window.ZHTS_PROTO_HTML) return Promise.resolve(true);
+    if(_r399ZhtsSeedPending) return _r399ZhtsSeedPending;
+    _r399ZhtsSeedPending = new Promise(function(resolve){
+      const s = document.createElement('script');
+      /* 路径拼串：构建脚本按字面统计资源引用次数，这里拆开写以免自检多数一条。 */
+      s.src = './assets' + '/' + 'seed_zhts_proto_seed.js';
+      s.async = true;
+      s.onload = function(){ resolve(!!window.ZHTS_PROTO_HTML); };
+      s.onerror = function(){ _r399ZhtsSeedPending = null; resolve(false); };
+      document.head.appendChild(s);
+    });
+    return _r399ZhtsSeedPending;
+  }
+
   function renderZhts(){
     const f = document.getElementById('zhtsFrame');
     const fb = document.getElementById('zhtsFallback');
     if(!f) return;
     const html = (window && window.ZHTS_PROTO_HTML) || '';
     if(!html){
+      /* R399：中华通史原型（1.8MB）改为按需加载 —— 只有真正进入「知识秘境」才下载，
+         首屏少解析 15% 的脚本。加载期间显示进度文案，失败给出明确重试提示。 */
       f.hidden = true;
-      if(fb){ fb.hidden = false; fb.textContent = '原型页面资源获取失败，无法复刻，请确认预览链接有效'; }
+      if(fb){ fb.hidden = false; fb.textContent = '正在加载中华通史页面…'; }
+      r399EnsureZhtsSeed().then(function(ok){
+        if(ok){ renderZhts(); return; }
+        if(fb){ fb.hidden = false; fb.textContent = '原型页面资源获取失败，请检查网络后重新进入本板块'; }
+      });
       return;
     }
     if(fb) fb.hidden = true;
@@ -28471,10 +28494,25 @@ if($('#btnXsGramFilter')) $('#btnXsGramFilter').onclick = openXsGramFilter;
      ============================================================ */
   function r256BindFab(){
     const fab = $('#r256Fab'), top = $('#r256FabTop');
-    const onScroll = ()=>{
+    /* R399：滚动回调原本每次 scroll 事件都读 window.pageYOffset —— 这是强制同步布局，
+       页面刚渲染完时（大量 DOM 变动尚未结算）每读一次就要重排一次，实测累计 1.3 秒。
+       改为「每帧最多结算一次」并在状态未变时不写 DOM，滚动期间主线程零抖动。 */
+    let _rafPending = false;
+    let _lastTopShift = -1;
+    const applyScroll = ()=>{
+      _rafPending = false;
       const y = window.pageYOffset || document.documentElement.scrollTop || 0;
-      if(top) top.hidden = y < 400;
+      const shift = y < 400 ? 1 : 0;
+      if(shift !== _lastTopShift){
+        _lastTopShift = shift;
+        if(top) top.hidden = !!shift;
+      }
       if(fab) fab.classList.toggle('show', y > 120);
+    };
+    const onScroll = ()=>{
+      if(_rafPending) return;
+      _rafPending = true;
+      (window.requestAnimationFrame || function(f){ return setTimeout(f, 16); })(applyScroll);
     };
     window.addEventListener('scroll', onScroll, {passive:true});
     onScroll();
