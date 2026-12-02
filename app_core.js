@@ -1250,8 +1250,11 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     if(_r399ZhtsSeedPending) return _r399ZhtsSeedPending;
     _r399ZhtsSeedPending = new Promise(function(resolve){
       const s = document.createElement('script');
-      /* 路径拼串：构建脚本按字面统计资源引用次数，这里拆开写以免自检多数一条。 */
-      s.src = './assets' + '/' + 'seed_zhts_proto_seed.js';
+      /* R399：优先复用页面里那条懒加载占位 <script> 的 src —— 构建时它已经带上了
+         内容哈希 ?v=…，用它才能命中 SW 的版本化缓存（省掉 1.8MB 重下）。
+         占位标签不存在时（例如自包含单文件版）退回原始相对路径。 */
+      const ph = document.querySelector('script[type="application/x-r399-lazy"][src*="zhts_proto"]');
+      s.src = (ph && ph.getAttribute('src')) || ('./assets' + '/' + 'seed_zhts_proto_seed.js');
       s.async = true;
       s.onload = function(){ resolve(!!window.ZHTS_PROTO_HTML); };
       s.onerror = function(){ _r399ZhtsSeedPending = null; resolve(false); };
