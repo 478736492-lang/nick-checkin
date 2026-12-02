@@ -276,8 +276,12 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
   function _r318Head(raw){
     const empty = { seq:0, at:0 };
     if(typeof raw !== 'string' || raw.length < 12) return empty;
+    /* R398：缓存键改为「长度 + 头部片段」，不再持有整份 raw 字符串引用。
+       旧实现把 6 份 5MB 原串挂在数组里，iPad 上等于长期多占 30MB、还会拖慢 GC。
+       __seq / __commitAt 都在 JSON 头部，头部片段相同即头戳相同，复用结果安全。 */
+    const key = raw.length + '|' + raw.slice(0, 128);
     for(let m=0; m<_r318HeadMemo.length; m++){
-      if(_r318HeadMemo[m].raw === raw) return _r318HeadMemo[m].head;
+      if(_r318HeadMemo[m].key === key) return _r318HeadMemo[m].head;
     }
     const out = { seq:0, at:0 };
     let i = _r318FindStamp(raw, '"__seq":');
@@ -292,7 +296,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       while(k < raw.length){ const c = raw.charCodeAt(k); if(c < 48 || c > 57) break; k++; }
       if(k > j) out.at = parseInt(raw.slice(j, k), 10) || 0;
     }
-    _r318HeadMemo.push({ raw:raw, head:out });
+    _r318HeadMemo.push({ key:key, head:out });
     if(_r318HeadMemo.length > 6) _r318HeadMemo.shift();
     return out;
   }
@@ -5616,8 +5620,11 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     }
     _sessionPersisted = true; // R263-3.1：本次会话已有可信落库，pagehide 刷盘安全闸放行
     _loadCachePut(st, raw);   // R246-3：写成功后同步缓存，下一次 load() 无需再解析
-    /* R380：更新多标签冲突基线为本次成功落库的内容。 */
-    try{ _r380DiskBaseRaw = JSON.stringify(_r328DiskView(st)); }catch(e){}
+    /* R380：更新多标签冲突基线为本次成功落库的内容。
+       R398：直接复用刚写下去的 raw —— 旧实现又对整份 state 做了一次
+       JSON.stringify(_r328DiskView(st))，5MB 存档上单次点击多花 100ms+，
+       而 raw 本来就是「磁盘上真实存在的那份内容」，语义更准。 */
+    try{ _r380DiskBaseRaw = raw; }catch(e){}
     _touchSavedAt(raw.length, _ts); // R264-2.1 / R265-4：每次成功落库都记时间，与镜像同源时间戳
     // R258-1.1：主档已完整落库，之前为应急写的设置快照立刻作废（避免两份真相）
     _snapshotClear();
