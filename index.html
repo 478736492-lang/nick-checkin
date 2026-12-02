@@ -13656,6 +13656,51 @@ body.theme-dark-r271 [style*="background-image"]{
   .r394-farm-grid > .r394-wide{grid-column:auto}
 }
 
+/* ============ R395：页面调整批次 ============ */
+/* 1 打卡任务设置：五张子卡内部任务行与「语文」同款（.subject-col + .task-item），去掉多余内边距 */
+.r392-opt-sub .subject-col{padding:8px;margin-bottom:6px}
+.r392-opt-sub .subject-col:last-child{margin-bottom:0}
+.r392-opt-sub .subject-col .task-item{margin-bottom:6px}
+.r392-opt-sub .subject-col .task-item:last-child{margin-bottom:0}
+/* 2 星值 / 星规两卡完整铺开（不滚动）+ 行宽统一 */
+.settings-task-grid .settings-star-list,
+.settings-task-grid .r389-star-grid{max-height:none;overflow:visible}
+.settings-task-grid .r389-star-grid{grid-template-columns:1fr}
+.r394-star-item .star-set-input{flex:0 0 60px;width:60px}
+.r394-star-item .star-set-unit,
+.r394-star-item .r389-star-unit{flex:0 0 auto;font-size:12px;color:#5b6b84;font-weight:800}
+/* 3① 货币管理：输入数值 + 保存（无 ±5 / 清零） */
+.r394-farm-cur .farm-cur-row{display:flex;align-items:center;gap:6px;padding:5px 8px;
+  border:1px solid var(--tone-150);border-radius:10px;background:var(--tone-025)}
+.r394-farm-cur .farm-cur-name{flex:1 1 auto;min-width:0;font-size:12px}
+.r394-farm-cur .farm-cur-input{flex:0 0 58px;width:58px;min-height:28px;padding:2px 6px;
+  border:1.5px solid var(--tone-150);border-radius:8px;background:#fff;text-align:center;
+  font-size:13px;font-weight:800;color:var(--tone-700)}
+.r394-farm-cur .farm-cur-save{flex:0 0 auto;padding:3px 9px;font-size:11px;font-weight:800}
+/* 3② 货币管理内部一行两个 */
+.r394-farm-grid .r394-farm-cur{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.r394-farm-cur .peg-title{grid-column:1 / -1;margin-bottom:2px}
+.r394-farm-cur .farm-cur-hint{grid-column:1 / -1}
+/* 3③ 种植园设置：选择框 / 输入框统一尺寸并靠名称右侧 */
+.r394-farm-grid .peg-input-grid > label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.r394-farm-grid .peg-input-grid .peg-input{flex:0 0 104px;width:104px;min-height:30px;
+  padding:4px 8px;font-size:13px;box-sizing:border-box}
+/* 3③ 市集 / 兑换 / 小卖部的价格输入框同样统一尺寸 */
+.r394-farm-grid .peg-shop-price input{width:64px;min-height:28px;padding:2px 6px;font-size:13px;
+  text-align:center;border:1.5px solid var(--tone-150);border-radius:8px;background:#fff;box-sizing:border-box}
+/* 3④ 游戏开放时间卡（移到两张主题卡下方） */
+.r395-open-card{margin-top:10px}
+.r395-open-card .km-open-chk{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* 4 打卡提醒弹窗：毛玻璃 */
+#modalSettingsDetail .modal-box{background:rgba(255,255,255,.74);
+  -webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 48px rgba(30,58,138,.18)}
+#modalSettingsDetail .modal-body{background:transparent}
+#modalSettingsDetail .settings-task-section{background:rgba(255,255,255,.9)}
+@media (max-width:820px){
+  .r394-farm-grid .r394-farm-cur{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
@@ -16068,27 +16113,32 @@ body.theme-dark-r271 [style*="background-image"]{
       <div class="r394-farm-grid">
       <div class="parent-edit-group r393-farm-cur r394-farm-cur" data-page-node-id="R150farmCurGrp">
         <div class="peg-title" data-page-node-id="R150farmCurTitle">💰 货币管理（星星 / 水滴 / 阳光 / 肥料 / 金币）</div>
-        <div class="farm-cur-row"><span class="farm-cur-name">⭐ 星星</span><span class="farm-cur-val" id="farmCurStars">0</span>
-          <button class="pbtn farm-cur-dec" data-cur="stars" data-page-node-id="R150cStarsDec">−5</button>
-          <button class="pbtn farm-cur-inc" data-cur="stars" data-page-node-id="R150cStarsInc">+5</button>
-          <button class="pbtn farm-cur-clear" data-cur="stars" data-page-node-id="R150cStarsClr">清零</button></div>
-        <div class="farm-cur-row"><span class="farm-cur-name">💧 水滴</span><span class="farm-cur-val" id="farmCurWater">0</span>
-          <button class="pbtn farm-cur-dec" data-cur="water" data-page-node-id="R150cWaterDec">−5</button>
-          <button class="pbtn farm-cur-inc" data-cur="water" data-page-node-id="R150cWaterInc">+5</button>
-          <button class="pbtn farm-cur-clear" data-cur="water" data-page-node-id="R150cWaterClr">清零</button></div>
-        <div class="farm-cur-row"><span class="farm-cur-name">☀️ 阳光</span><span class="farm-cur-val" id="farmCurSun">0</span>
-          <button class="pbtn farm-cur-dec" data-cur="sun" data-page-node-id="R150cSunDec">−5</button>
-          <button class="pbtn farm-cur-inc" data-cur="sun" data-page-node-id="R150cSunInc">+5</button>
-          <button class="pbtn farm-cur-clear" data-cur="sun" data-page-node-id="R150cSunClr">清零</button></div>
-        <div class="farm-cur-row"><span class="farm-cur-name"><svg class="fert-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.2 3.2h7.6l-1.1 2.6H9.3L8.2 3.2Z" fill="#c79a5b"/><path d="M9.3 5.8h5.4l2.3 14.1c.13.8-.5 1.5-1.3 1.5H8.3c-.8 0-1.43-.7-1.3-1.5L9.3 5.8Z" fill="#f0d9b5" stroke="#b8863f" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.1 11.2h7.8l.9 5.5H7.2l.9-5.5Z" fill="#6fb44a"/><path d="M12 10.4c0-1.9 1.2-3.1 3-3.3-.1 1.9-1.1 3.1-3 3.3Z" fill="#8fce63"/><text x="12" y="15.6" font-size="4" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="Arial,Helvetica,sans-serif">NPK</text></svg> 肥料</span><span class="farm-cur-val" id="farmCurFert">0</span>
-          <button class="pbtn farm-cur-dec" data-cur="fert" data-page-node-id="R255cFertDec">−5</button>
-          <button class="pbtn farm-cur-inc" data-cur="fert" data-page-node-id="R255cFertInc">+5</button>
-          <button class="pbtn farm-cur-clear" data-cur="fert" data-page-node-id="R255cFertClr">清零</button></div>
-        <div class="farm-cur-row"><span class="farm-cur-name">💰 金币</span><span class="farm-cur-val" id="farmCurCoins">0</span>
-          <button class="pbtn farm-cur-dec" data-cur="coins" data-page-node-id="R150cCoinsDec">−5</button>
-          <button class="pbtn farm-cur-inc" data-cur="coins" data-page-node-id="R150cCoinsInc">+5</button>
-          <button class="pbtn farm-cur-clear" data-cur="coins" data-page-node-id="R150cCoinsClr">清零</button></div>
-        <div class="farm-cur-hint" data-page-node-id="R150farmCurHint">家长模式下可对任意货币增减（±5）或一键清零；修改即时同步至种植园统计与首页。</div>
+        <div class="farm-cur-row">
+          <span class="farm-cur-name">⭐ 星星</span>
+          <input class="farm-cur-input" id="farmCurStars" type="number" min="0" step="1" value="0" data-cur-input="stars" data-page-node-id="R150cStarsIn">
+          <button class="pbtn farm-cur-save" data-cur-save="stars" data-page-node-id="R150cStarsSave">保存</button>
+        </div>
+        <div class="farm-cur-row">
+          <span class="farm-cur-name">💧 水滴</span>
+          <input class="farm-cur-input" id="farmCurWater" type="number" min="0" step="1" value="0" data-cur-input="water" data-page-node-id="R150cWaterIn">
+          <button class="pbtn farm-cur-save" data-cur-save="water" data-page-node-id="R150cWaterSave">保存</button>
+        </div>
+        <div class="farm-cur-row">
+          <span class="farm-cur-name">☀️ 阳光</span>
+          <input class="farm-cur-input" id="farmCurSun" type="number" min="0" step="1" value="0" data-cur-input="sun" data-page-node-id="R150cSunIn">
+          <button class="pbtn farm-cur-save" data-cur-save="sun" data-page-node-id="R150cSunSave">保存</button>
+        </div>
+        <div class="farm-cur-row">
+          <span class="farm-cur-name"><svg class="fert-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.2 3.2h7.6l-1.1 2.6H9.3L8.2 3.2Z" fill="#c79a5b"/><path d="M9.3 5.8h5.4l2.3 14.1c.13.8-.5 1.5-1.3 1.5H8.3c-.8 0-1.43-.7-1.3-1.5L9.3 5.8Z" fill="#f0d9b5" stroke="#b8863f" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.1 11.2h7.8l.9 5.5H7.2l.9-5.5Z" fill="#6fb44a"/><path d="M12 10.4c0-1.9 1.2-3.1 3-3.3-.1 1.9-1.1 3.1-3 3.3Z" fill="#8fce63"/><text x="12" y="15.6" font-size="4" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="Arial,Helvetica,sans-serif">NPK</text></svg> 肥料</span>
+          <input class="farm-cur-input" id="farmCurFert" type="number" min="0" step="1" value="0" data-cur-input="fert" data-page-node-id="R255cFertIn">
+          <button class="pbtn farm-cur-save" data-cur-save="fert" data-page-node-id="R255cFertSave">保存</button>
+        </div>
+        <div class="farm-cur-row">
+          <span class="farm-cur-name">💰 金币</span>
+          <input class="farm-cur-input" id="farmCurCoins" type="number" min="0" step="1" value="0" data-cur-input="coins" data-page-node-id="R150cCoinsIn">
+          <button class="pbtn farm-cur-save" data-cur-save="coins" data-page-node-id="R150cCoinsSave">保存</button>
+        </div>
+        <div class="farm-cur-hint" data-page-node-id="R150farmCurHint">输入数值后点「保存」立即生效：同步至种植园统计、首页与档案。</div>
       </div>
       <div class="parent-edit-group r394-farm-layout" data-page-node-id="R83farmLayoutGrp">
         <div class="peg-title" data-page-node-id="EFlGg4U3ymB2Nkg7uAjuPQ">🌱 种植园排版</div>
@@ -16121,29 +16171,6 @@ body.theme-dark-r271 [style*="background-image"]{
           <button class="primary-btn" id="btnFarmEditSave" data-page-node-id="i51MHrdUIATmIfOs05ateW">💾 保存排版</button>
           <button class="pbtn" id="btnFarmEditReset" data-page-node-id="R362B3PWJjTfmEUZ2mncRp">↺ 恢复默认</button>
         </div>
-      </div>
-      <div class="parent-edit-group r394-wide" data-page-node-id="R124farmOpenGrp">
-        <div class="peg-title" data-page-node-id="R124farmOpenTitle">📅 游戏开放时间</div>
-        <div class="km-open-hint" id="farmOpenToday" data-page-node-id="R124farmOpenToday">--</div>
-        <label class="km-open-chk" data-page-node-id="R124farmWeekdayLbl">
-          <input type="checkbox" id="farmOpenWeekday" style="width:auto" data-page-node-id="R124farmWeekday"> 默认工作日开放（周一 ~ 周五）
-          <span class="km-open-wd" data-page-node-id="R124farmWdSpan">开放时段 <input type="time" id="farmOpenWdStart" class="peg-input" style="width:auto;min-height:30px"> ~ <input type="time" id="farmOpenWdEnd" class="peg-input" style="width:auto;min-height:30px">（默认 21:00 ~ 24:00）</span>
-        </label>
-        <label class="km-open-chk" data-page-node-id="R124farmWeekendLbl">
-          <input type="checkbox" id="farmOpenWeekend" style="width:auto" data-page-node-id="R124farmWeekend"> 默认周末开放（周六 / 周日，全天）
-        </label>
-        <label class="km-open-chk" data-page-node-id="R124farmHolidayLbl">
-          <input type="checkbox" id="farmOpenHoliday" style="width:auto" data-page-node-id="R124farmHoliday"> 默认法定节假日开放（按国家放假安排，全天）
-        </label>
-        <div class="km-open-add" data-page-node-id="R124farmCustomAdd">
-          <span style="font-size:13px">自定义开放日（可选时段，留空=全天）：</span>
-          <input type="date" id="farmOpenDateInput" class="peg-input" data-page-node-id="R124farmDateInput">
-          <input type="time" id="farmOpenTimeStart" class="peg-input" style="width:auto;min-height:30px" title="开始时间，留空=全天">
-          <span>~</span>
-          <input type="time" id="farmOpenTimeEnd" class="peg-input" style="width:auto;min-height:30px" title="结束时间，留空=全天">
-          <button type="button" class="pbtn small" id="btnFarmOpenAdd" data-page-node-id="R124farmAddBtn">＋ 添加开放日</button>
-        </div>
-        <div class="km-open-list" id="farmOpenDateList" data-page-node-id="R124farmOpenList"></div>
       </div>
       <div class="parent-edit-group r393-farm-market r394-wide" data-page-node-id="R83farmMarketGrp">
         <div class="peg-title" data-page-node-id="qvi7DFg2FE8XoWu8fHvNM5">🛒 农场市集（种子 / 水 / 阳光 / 肥料）</div>
@@ -16259,6 +16286,30 @@ body.theme-dark-r271 [style*="background-image"]{
             <div class="settings-game-desc" data-page-node-id="R85gameKMDesc">难度、手感、奖励与主题</div>
           </div>
         </div>
+      </div>
+      <!-- R395：游戏开放时间卡移到两张主题卡下方，与种植园/秘境设置并列常显 -->
+      <div class="parent-edit-group r395-open-card" data-page-node-id="R124farmOpenGrp">
+        <div class="peg-title" data-page-node-id="R124farmOpenTitle">📅 游戏开放时间</div>
+        <div class="km-open-hint" id="farmOpenToday" data-page-node-id="R124farmOpenToday">--</div>
+        <label class="km-open-chk" data-page-node-id="R124farmWeekdayLbl">
+          <input type="checkbox" id="farmOpenWeekday" style="width:auto" data-page-node-id="R124farmWeekday"> 默认工作日开放（周一 ~ 周五）
+          <span class="km-open-wd" data-page-node-id="R124farmWdSpan">开放时段 <input type="time" id="farmOpenWdStart" class="peg-input" style="width:auto;min-height:30px"> ~ <input type="time" id="farmOpenWdEnd" class="peg-input" style="width:auto;min-height:30px">（默认 21:00 ~ 24:00）</span>
+        </label>
+        <label class="km-open-chk" data-page-node-id="R124farmWeekendLbl">
+          <input type="checkbox" id="farmOpenWeekend" style="width:auto" data-page-node-id="R124farmWeekend"> 默认周末开放（周六 / 周日，全天）
+        </label>
+        <label class="km-open-chk" data-page-node-id="R124farmHolidayLbl">
+          <input type="checkbox" id="farmOpenHoliday" style="width:auto" data-page-node-id="R124farmHoliday"> 默认法定节假日开放（按国家放假安排，全天）
+        </label>
+        <div class="km-open-add" data-page-node-id="R124farmCustomAdd">
+          <span style="font-size:13px">自定义开放日（可选时段，留空=全天）：</span>
+          <input type="date" id="farmOpenDateInput" class="peg-input" data-page-node-id="R124farmDateInput">
+          <input type="time" id="farmOpenTimeStart" class="peg-input" style="width:auto;min-height:30px" title="开始时间，留空=全天">
+          <span>~</span>
+          <input type="time" id="farmOpenTimeEnd" class="peg-input" style="width:auto;min-height:30px" title="结束时间，留空=全天">
+          <button type="button" class="pbtn small" id="btnFarmOpenAdd" data-page-node-id="R124farmAddBtn">＋ 添加开放日</button>
+        </div>
+        <div class="km-open-list" id="farmOpenDateList" data-page-node-id="R124farmOpenList"></div>
       </div>
       <div class="r392-game-panel" id="r392GamePanel" hidden data-page-node-id="R392gamePanel"></div>
     </div>
@@ -22396,6 +22447,35 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     try{ hold = JSON.parse(rawHold); }catch(e){ return 0; }
     if(!hold || typeof hold !== 'object' || Array.isArray(hold) || hold.__r369Bridge) return 0;
     let n = 0;
+    /* R395：打卡 / 围棋记录按 (date|taskId) 做并集 —— 旧规则「base 非空就不补」会把
+       无基线期间新打的卡整列丢掉（用户表现为「刷新后刚打的卡没了」）。
+       同一条记录以 base 为准，绝不把已完成的卡改回未完成。 */
+    const _r395UnionRecs = function(baseArr, holdArr, keyOf){
+      const base = Array.isArray(baseArr) ? baseArr : [];
+      const hold = Array.isArray(holdArr) ? holdArr : [];
+      if(!hold.length) return { list:base, added:0 };
+      const seen = {};
+      base.forEach(function(r){ try{ seen[keyOf(r)] = 1; }catch(e){} });
+      const added = [];
+      hold.forEach(function(r){
+        let k = ''; try{ k = keyOf(r); }catch(e){ k = ''; }
+        if(!k || seen[k]) return;
+        seen[k] = 1; added.push(r);
+      });
+      return { list: base.concat(added), added: added.length };
+    };
+    try{
+      const _mr = _r395UnionRecs(st.records, hold.records, function(r){
+        return String((r && r.date) || '') + '|' + String((r && (r.taskId || r.id)) || '');
+      });
+      if(_mr.added){ st.records = _mr.list; n += _mr.added; }
+    }catch(e){}
+    try{
+      const _mg = _r395UnionRecs(st.goRecords, hold.goRecords, function(r){
+        return String((r && (r.id || r.ts)) || '') + '|' + String((r && r.date) || '');
+      });
+      if(_mg.added){ st.goRecords = _mg.list; n += _mg.added; }
+    }catch(e){}
     LIGHT_KEYS.forEach(function(k){
       if(k === '__seq' || k === '__commitAt' || k === '__tomb' || k === '__schema') return;
       if(hold[k] === undefined) return;
@@ -22413,8 +22493,7 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       }
     });
     if(n){
-      try{ console.warn('[Store] R378 无基线期间暂存的改动已并回（' + n + ' 项）'); }catch(e){}
-      try{ localStorage.removeItem(KEY_NOBASE); }catch(e){}
+      try{ console.warn('[Store] R378/R395 无基线期间暂存的改动已并回（' + n + ' 项）'); }catch(e){}
     }
     return n;
   }
@@ -24314,6 +24393,16 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       if(st.__r369Bridge || !_structural){
         _r378Placeholder = true;
         st = null;
+        /* R395：无基线期间保存过的整份暂存（KEY_NOBASE）继续用于界面展示。
+           它只当「显示基线」，不写进主档 —— 真正的主库回来后仍按 __seq 对账，
+           因此不会出现「空壳覆盖真实数据」，但刷新后至少看得到刚才的打卡与编辑。 */
+        try{
+          const _holdRaw = _safeGet(KEY_NOBASE);
+          if(_rawUsable(_holdRaw)){
+            const _h = JSON.parse(_holdRaw);
+            if(_h && typeof _h === 'object' && !Array.isArray(_h) && (_h.records || _h.tasks)) st = _h;
+          }
+        }catch(e){}
       }
     }
     if(!st || typeof st !== 'object' || Array.isArray(st)){
@@ -24361,7 +24450,24 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     }
     _r378NoBase = !!_r378Placeholder;
     /* R378：真实主档已就位 → 把「无基线期间」暂存的改动按「base 为空才补」并回来 */
-    if(!_r378NoBase){ try{ _r378MergeHold(st); }catch(e){} }
+    if(!_r378NoBase){
+      try{
+        const _r395Merged = _r378MergeHold(st);
+        /* R395：并回的内容必须立刻落库，否则「并了但没存」= 关页后照样丢。
+           只有确认写成功才删暂存，写失败就留着等下一次。 */
+        if(_r395Merged){
+          /* 放到本轮 load 结束之后再落库：load 还在补默认字段，此时写盘会存下未迁移的结构。 */
+          const _stRef = st;
+          try{
+            setTimeout(function(){
+              let _ok = false;
+              try{ _ok = save(_stRef) !== false; }catch(e){ _ok = false; }
+              if(_ok){ try{ localStorage.removeItem(KEY_NOBASE); }catch(e){} }
+            }, 0);
+          }catch(e){}
+        }
+      }catch(e){}
+    }
     // R258-1.1：主档写不进时设置单独存的快照，这里叠加回来（只在主档本身可读时合并，避免半份状态）
     st = _snapshotApply(st);
     // R261-5.1：主档写不进时留下的差异补丁在这里叠加并尝试写回主档（刷新 / 版本更新后不丢修改）
@@ -55700,7 +55806,9 @@ function renderKMAdmin(){
   let _farmCurBound = false;
   function renderFarmCurrency(){
     const st = S.load();
-    const set = (id,v)=>{ const el=document.getElementById(id); if(el) el.textContent = v; };
+    /* R395：货币数值改为输入框展示，回填 value 而不是 textContent */
+    const set = (id,v)=>{ const el=document.getElementById(id); if(!el) return;
+      if(String(el.tagName||'').toUpperCase()==='INPUT') el.value = String(v); else el.textContent = v; };
     set('farmCurStars', st.archive.totalStars||0);
     set('farmCurWater', (st.inventory&&st.inventory.water)||0);
     set('farmCurSun', (st.inventory&&st.inventory.sun)||0);
@@ -55760,36 +55868,33 @@ function renderKMAdmin(){
     // R150-7：货币（星星/水滴/阳光/金币）增减 + 一键清零（仅家长模式）
     if(!_farmCurBound){
       _farmCurBound = true;
-      const adjust = (kind, delta)=>{
-        if(isChild()){ toast('仅家长模式可操作'); return; }
-        const st = S.load();
-        if(kind==='stars') S.setArchiveCounter('totalStars', Math.max(0,(st.archive.totalStars||0)+delta));
-        else if(kind==='coins') S.setArchiveCounter('totalCoins', Math.max(0,(st.archive.totalCoins||0)+delta));
-        else if(kind==='water') S.setInventory('water', Math.max(0,(st.inventory.water||0)+delta));
-        else if(kind==='sun') S.setInventory('sun', Math.max(0,(st.inventory.sun||0)+delta));
-        else if(kind==='fert') S.setInventory('fert', Math.max(0,(st.inventory.fert||0)+delta));
+      /* R395：货币管理改为「输入数值 + 保存」——删掉 ±5 与清零键。
+         绑定走 document 委托：整块内容会被搬进游戏设置弹窗（节点换父级），
+         委托不依赖父级，搬走以后仍然生效。 */
+      const CUR_LABEL = { stars:'星星', coins:'金币', water:'水滴', sun:'阳光', fert:'肥料' };
+      const applyCur = (kind, val)=>{
+        if(isChild()){ toast('仅家长模式可操作'); return false; }
+        const v = Math.max(0, Math.floor(Number(val) || 0));
+        if(kind==='stars') S.setArchiveCounter('totalStars', v);
+        else if(kind==='coins') S.setArchiveCounter('totalCoins', v);
+        else if(kind==='water') S.setInventory('water', v);
+        else if(kind==='sun') S.setInventory('sun', v);
+        else if(kind==='fert') S.setInventory('fert', v);
         renderFarmCurrency(); renderHome(); renderFarm(); renderArchive();
+        toast('✓「' + (CUR_LABEL[kind]||'数值') + '」已保存：' + v);
+        return true;
       };
-      const clearCur = (kind)=>{
-        if(isChild()){ toast('仅家长模式可操作'); return; }
-        const label = kind==='stars'?'星星':kind==='water'?'水滴':kind==='sun'?'阳光':kind==='fert'?'肥料':'金币';
-        if(!confirm('确认将「'+label+'」清零？')) return;
-        if(kind==='stars') S.resetArchiveCounter('totalStars');
-        else if(kind==='coins') S.resetArchiveCounter('totalCoins');
-        else if(kind==='water') S.resetInventory('water');
-        else if(kind==='sun') S.resetInventory('sun');
-        else if(kind==='fert') S.resetInventory('fert');
-        renderFarmCurrency(); renderHome(); renderFarm(); renderArchive();
-        toast('✓ 已清零');
-      };
-      $$('#modalFarmSetting [data-cur]').forEach(b=>{
-        b.onclick = ()=>{
-          const kind = b.dataset.cur;
-          if(b.classList.contains('farm-cur-inc')) adjust(kind, 5);
-          else if(b.classList.contains('farm-cur-dec')) adjust(kind, -5);
-          else clearCur(kind);
-        };
-      });
+      if(!window.__r395CurBound && document.addEventListener){
+        window.__r395CurBound = true;
+        document.addEventListener('click', function(e){
+          const b = e.target && e.target.closest ? e.target.closest('[data-cur-save]') : null;
+          if(!b) return;
+          const kind = b.getAttribute('data-cur-save');
+          const box = b.closest('.farm-cur-row');
+          const inp = box && box.querySelector('[data-cur-input]');
+          applyCur(kind, inp ? inp.value : 0);
+        }, true);
+      }
     }
   }
   // R83：bindShopList 提升为模块级 function 声明（原位于 bindParentEdit 内的 const），供 bindParentEdit 与 bindFarmSetting 共用
@@ -62026,9 +62131,11 @@ function renderKMAdmin(){
      不再沿用首页的运动 pill 头 / 家务自定义行，四张卡与「必做任务」里的语文、选做里的文明完全一致。 */
   function r394SubjectCardHtml(subjects, icon, title, noHead){
     const st = S.load();
-    /* 只取不属于「必做任务」卡的任务：必做卡里已有同科目任务时不重复展示 */
+    /* R395：按科目全量取任务 —— 运动 / 作息在首页被排除在「必做」之外、围棋被排除在
+       「选做」之外，之前再叠一层 required 过滤会让这几张卡变成「暂无任务」。
+       这里与「语文」卡取数口径一致：同科目任务全部按 .task-item 行渲染。 */
     const list = S.tasksForDate(S.todayStr()).filter(function(t){
-      return subjects.indexOf(t.subject) >= 0 && homeTaskCardOf(t) !== 'required';
+      return subjects.indexOf(t.subject) >= 0;
     });
     /* noHead：这些子卡外层分区标题已写明科目（如「⚽ 运动打卡」），卡内不再重复一遍 */
     const head = noHead ? '' : '<div class="subject-col-head"><span class="ico">' + icon + '</span> ' + esc(title) + '</div>';
@@ -62050,7 +62157,8 @@ function renderKMAdmin(){
     if(_optBox){
       Array.prototype.slice.call(_optBox.querySelectorAll('.subject-col')).forEach(function(col){
         const hd = col.querySelector('.subject-col-head');
-        if(hd && hd.textContent && hd.textContent.indexOf('文明小标兵') >= 0) col.parentNode.removeChild(col);
+        /* R395：文明小标兵 / 家务小帮手 都有独立成卡，选做列表里不再重复一份 */
+        if(hd && hd.textContent && /文明小标兵|家务小帮手/.test(hd.textContent)) col.parentNode.removeChild(col);
       });
     }
     const _sp = $('#settingsTaskSport');   if(_sp) _sp.innerHTML = r394SubjectCardHtml(['运动'], '⚽', '运动', true);
@@ -62099,23 +62207,32 @@ function renderKMAdmin(){
         +   '<div class="task-name">'+esc(d.label)+' <span class="task-star-badge">⭐'+esc(String(v))+'</span></div>'
         +   '<div class="task-extra">平台结算规则 · 可设 0~'+(d.max||20)+'⭐</div>'
         + '</div>'
-        + '<input class="r271-in r389-star-in" type="number" min="0" max="'+(d.max||20)+'" step="1" value="'+esc(String(v))+'" data-star-rule="'+esc(d.key)+'" aria-label="'+esc(d.label)+'" />'
-        + '<span class="r389-star-unit">⭐</span></div>';
+        + '<input class="star-set-input" type="number" min="0" max="'+(d.max||20)+'" step="1" value="'+esc(String(v))+'" data-star-rule="'+esc(d.key)+'" aria-label="'+esc(d.label)+'" />'
+        + '<span class="star-set-unit">⭐</span>'
+        + '<button class="pbtn small" data-star-rule-save="'+esc(d.key)+'">保存</button></div>';
     }).join('');
-    host.querySelectorAll('[data-star-rule]').forEach(function(inp){
-      inp.onchange = function(){
-        const k = inp.getAttribute('data-star-rule');
-        let n = Math.floor(Number(String(inp.value==null?'':inp.value).trim()));
-        if(!isFinite(n) || n < 0) n = 0;
-        n = Math.max(0, Math.min(n, 20));
-        try{
-          const r = S.setStarRule(k, n);
-          const vv = (r && typeof r.value==='number') ? r.value : n;
-          inp.value = String(vv);
-          const row = inp.closest ? inp.closest('.r394-star-item') : null;
-          const bd = row && row.querySelector('.task-star-badge'); if(bd) bd.textContent = '⭐' + vv;
-          toast('⭐ 已更新：'+n+' 星（实时生效）');
-        }catch(e){}
+    /* R395：星规行与「打卡星星奖励设置」完全同构（名称 + ⭐徽标 + 说明 + 输入 + ⭐ + 保存），
+       改动后即时生效；保存键与输入框回车/失焦都写同一套逻辑。 */
+    const saveRule = function(inp){
+      const k = inp.getAttribute('data-star-rule');
+      let n = Math.floor(Number(String(inp.value==null?'':inp.value).trim()));
+      if(!isFinite(n) || n < 0) n = 0;
+      n = Math.max(0, Math.min(n, 20));
+      try{
+        const r = S.setStarRule(k, n);
+        const vv = (r && typeof r.value==='number') ? r.value : n;
+        inp.value = String(vv);
+        const row = inp.closest ? inp.closest('.r394-star-item') : null;
+        const bd = row && row.querySelector('.task-star-badge'); if(bd) bd.textContent = '⭐' + vv;
+        toast('⭐ 已更新：'+n+' 星（实时生效）');
+      }catch(e){}
+    };
+    host.querySelectorAll('[data-star-rule]').forEach(function(inp){ inp.onchange = function(){ saveRule(inp); }; });
+    host.querySelectorAll('[data-star-rule-save]').forEach(function(btn){
+      btn.onclick = function(){
+        const k = btn.getAttribute('data-star-rule-save');
+        const inp = host.querySelector('[data-star-rule="'+k+'"]');
+        if(inp) saveRule(inp);
       };
     });
     const rst = document.getElementById('btnTaskStarRuleReset');
