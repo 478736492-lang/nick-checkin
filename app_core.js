@@ -1115,6 +1115,40 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
       }
     }, 90);
   }
+  /* R401：导航重绘闸。
+     实测首页每次进入都要重建 890 个节点（点击同步 95ms，但主线程随后还要
+     3~5 秒重绘/解码图片）；乐读数学重建 1187 个节点，总占用 9 秒。
+     而这些页面绝大多数时候「数据一个字都没变」——只是用户切回来看看。
+     判定依据：业务内容世代号（store 只在真有变化时 +1）+ 当天日期 + 该页
+     自己的 UI 视图签名。三者全同就复用现有 DOM，不重建、不重绘、不重解码。
+     🔴 只有「渲染结果完全由数据 + 视图签名决定」的页面才纳入本闸；
+     带计时器 / 动画 / 滚动动画的页面（today / farm / zhts / kmgame / 闯关）一律排除。 */
+  let _r401DrawKey = {};
+  /* 供探针/自检读取：记录每页最近一次绘制时的签名 */
+  try{ window.__r401DrawKey = _r401DrawKey; window.__r401SkipCount = 0; }catch(e){}
+  function _r401KeyOf(page, sig){
+    const v = (window.Store && window.Store.stateVersion) ? window.Store.stateVersion() : -1;
+    if(v < 0) return null;
+    const d = (window.Store && window.Store.todayStr) ? window.Store.todayStr() : '';
+    return page + '|' + v + '|' + d + '|' + (sig || '');
+  }
+  /* 检查 + 渲染 + 记录签名。签名必须在 render 之后记录：
+     有些页面首次渲染会顺手做一次性播种（题库 / 百科当日内容）从而推高世代号，
+     若在渲染前记录，重访时永远对不上，闸门就白装了。 */
+  function r401Render(page, sig, fn){
+    try{
+      const key = _r401KeyOf(page, sig);
+      if(key && _r401DrawKey[page] === key){
+        try{ window.__r401SkipCount = (window.__r401SkipCount || 0) + 1; }catch(e){}
+        return false;
+      }
+    }catch(e){}
+    try{ fn(); }catch(e){ throw e; }
+    finally{
+      try{ const k2 = _r401KeyOf(page, sig); if(k2) _r401DrawKey[page] = k2; }catch(e){}
+    }
+    return true;
+  }
   function goPage(page){
     /* R372：功能中心恢复 R369 形态 —— 回到 #r271Mask 弹窗 + 8 页签，不再走独立页 */
     if(String(page) === 'function-center'){
@@ -1182,30 +1216,45 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     if(page !== 'kmgame'){
       try{ if(typeof kmBgmStop === 'function') kmBgmStop(); }catch(e){}
     }
-    if(page==='home'){ renderHome(); try{ r326Badge(); }catch(e){} }
+    if(page==='home'){ r401Render('home', (_wbEditMode ? 'edit' : 'view'), renderHome); try{ r326Badge(); }catch(e){} }
     if(page==='today'){ renderToday(); refreshSystemLock(); }
     // R244-2：只渲染目标子页，避免每次导航都全量重渲染 7 个页面造成点击迟钝
     if(page==='newworld' || String(page).indexOf('newworld-')===0) renderNewWorldAll(page);
     // R234-3：从其他页面点进「乐读数学」→ 默认展示计算小超市（原页内切到笔记的停留态不重置）
     // R254-7：进入乐读数学时停在上次浏览的页签（计算小超市 / 乐读数学笔记 / 练习题）
-    if(page==='math'){ if(_fromPage !== 'math') setLeiduTab(_uiMem('leiduTab') || 'calc'); renderMath(); try{ r376ApplyLeiduView(); }catch(e){} }
-    if(page==='xueersi') renderXueersi();
+    if(page==='math'){
+      if(_fromPage !== 'math') setLeiduTab(_uiMem('leiduTab') || 'calc');
+      const _msig = (_uiMem('leiduTab') || '') + '|' + (_uiMem('leiduBoard') || '');
+      r401Render('math', _msig, renderMath);
+      try{ r376ApplyLeiduView(); }catch(e){}
+    }
+    if(page==='xueersi'){
+      const _xsig = (xsCat || '') + '|' + (xsPage.words || 1) + '|' + (xsPage.grammar || 1);
+      r401Render('xueersi', _xsig, renderXueersi);
+    }
     // R56-6：每次进入大阅读默认回到「今日阅读三栏」主视图（收录书屋需点按钮切换）
-    if(page==='reading'){ _bsOpen = false; renderReading(); applyReadingJumpTab(); }
-    if(page==='baike'){ renderBaike(); applyBaikeJumpCat(); }
+    if(page==='reading'){
+      /* R401：进阅读页会把 books 视图复位成主视图，所以签名要带上「进来之前是不是开着书屋」 */
+      const _rsig = _bsOpen ? 'was-open' : 'closed';
+      _bsOpen = false;
+      r401Render('reading', _rsig, renderReading);
+      applyReadingJumpTab();
+    }
+    if(page==='baike'){ r401Render('baike', '', renderBaike); applyBaikeJumpCat(); }
     if(page==='chuangguan') renderChuangguan();
-    if(page==='knowledge') renderKnowledge();
+    if(page==='knowledge'){ r401Render('knowledge', '', renderKnowledge); }
     // R118-2：Nick 的备忘录独立页面
-    if(page==='memonick') renderNickMemo();
+    if(page==='memonick'){ r401Render('memonick', '', renderNickMemo); }
     // R251-2：英语小知识·八种时态 → 时态练习题独立页面（进入时恢复上次作答）
     if(page==='en-tense-practice'){ tnRestore(); renderEnTensePractice(); }
     if(page==='farm') renderFarm();
-    if(page==='archive') renderArchive();
+    if(page==='archive'){ r401Render('archive', _r314Scope || '', renderArchive); }
     // R326：分科错题集（总览 / 学科工作台）
     if(page==='mistakes'){
       /* 从别的页面进入时回到总览；页内切换学科不走 goPage，不会被重置 */
       if(_fromPage !== 'mistakes'){ _r326Subject = ''; _r326Tab = 'intake'; _r326Imgs = []; _r326EditId = ''; }
-      renderMistakes();
+      const _msig2 = (_r326Subject || '') + '|' + (_r326Tab || '') + '|' + (_r326EditId || '');
+      r401Render('mistakes', _msig2, renderMistakes);
     }
     // R314-D：成长中心（学情报告 / 徽章成就 / 星星商城 / 单元目标 / 摘抄本 / 作息健康）
     /* R315-G1：成长中心页面已并入「成长档案」（page=archive），不再有独立 growth 页 */
