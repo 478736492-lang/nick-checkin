@@ -1392,6 +1392,10 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       // R265-4：版本更新 / 关页面前同样留一份 IndexedDB 镜像（pagehide 在 iPad 上不一定触发）
       const _fts = Date.now();
       try{ _mirrorWrite(raw, _fts); }catch(e){}
+      /* 🔴 R405②：关页面 / 切后台 / 更新 reload 前，同步写完整兜底整份。
+         与 save() 同源，确保「最后一次操作 → 立刻 reload」这个窗口也有完整副本，
+         reload 掐断 IDB 事务后仍能由 _r318Pick 按 __seq 取回。 */
+      try{ _r380FallbackWrite(raw, _fts); }catch(e){}
       /* R272-5.3：页面卸载（beforeunload / pagehide）时，只要内存里还有未落地变更，
          就强制触发一次完整持久化写入：主库事务 + 一份历史快照，确保最后一次操作不丢。 */
       try{
@@ -5727,6 +5731,15 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
     }
     _sessionPersisted = true; // R263-3.1：本次会话已有可信落库，pagehide 刷盘安全闸放行
     _r399DiskClean = true; _r399DiskCleanAt = Date.now();
+    /* 🔴 R405①【真丢数据根治】：同步写一份「完整整份」兜底到 KEY_R380_IDB_FB。
+       根因（真机复现）：R369 起 localStorage 主键只有 <50KB 桥梁，整份真相只在 IDB；
+       而「检查更新 / 系统更新 / 切后台」触发的 reload 会掐断在途的 IDB 写事务
+       （flushPersistence 里的 _P.write 是 fire-and-forget），最新一次操作从未落库。
+       reload 后 _r318Pick 读到的还是旧 IDB 主档 → 用户表现为「刷新/更新后打卡和新增内容丢失」。
+       这里在每次成功 save 时【同步】覆盖兜底键（带同一 __seq），不依赖 IDB、不依赖 await；
+       _r318Pick 已按 __seq 排序并从该文件读取，故最新兜底必然胜出。
+       写不进（配额满）时静默失败，绝不推翻已成功的主档写入。 */
+    try{ _r380FallbackWrite(raw, _ts); }catch(e){}
     _loadCachePut(st, raw);   // R246-3：写成功后同步缓存，下一次 load() 无需再解析
     /* R380：更新多标签冲突基线为本次成功落库的内容。
        R398：直接复用刚写下去的 raw —— 旧实现又对整份 state 做了一次
