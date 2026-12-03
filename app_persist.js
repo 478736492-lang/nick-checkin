@@ -772,7 +772,10 @@
   function preUpdateGuard(raw){
     var r = raw || _primaryRaw;
     if(!jsonOk(r)) return Promise.resolve({ ok:false, code:'invalid-raw' });
-    _preUpdate = { at:_now(), hash:hash(r), shape:_shape(r), bytes:r.length };
+    /* R405③：记录升级前的提交序号，供 postUpdateVerify 判断「当前档是否更新」，
+       防止用旧快照覆盖已经前进的新档（用户新增内容被吃掉）。 */
+    var _seq0 = 0; try{ _seq0 = (JSON.parse(r).__seq | 0) || 0; }catch(e){}
+    _preUpdate = { at:_now(), hash:hash(r), shape:_shape(r), bytes:r.length, seq:_seq0 };
     try{ _lsSet(LS_PRE, JSON.stringify(_preUpdate)); }catch(e){}
     log('version-pre', _preUpdate);
     /* 升级前必落一份完整历史快照，升级后可一键回退 */
@@ -787,6 +790,18 @@
     }
     if(!_preUpdate || !jsonOk(r)) return Promise.resolve({ ok:true, rolledBack:false, reason:'no-guard' });
     var before = _preUpdate.shape, after = _shape(r);
+    /* 🔴 R405③：绝不用「旧快照」覆盖 seq 更新的当前档。
+       旧逻辑只看业务字段数量是否减少，用户合法删除 / 撤销也会被判为「灾难性流失」，
+       于是用 pre-update 旧快照整份回退 → 表现正是「删掉的又回来、新加的被吃掉」。
+       真机复现：更新 reload 后新增内容消失即此路径。now。 */
+    var _curSeq = 0, _preSeq = 0;
+    try{ _curSeq = (JSON.parse(r).__seq | 0) || 0; }catch(e){}
+    try{ _preSeq = (_preUpdate.seq | 0) || 0; }catch(e){}
+    if(_curSeq > _preSeq){
+      log('version-post', { hashBefore:_preUpdate.hash, hashAfter:hash(r), seqBefore:_preSeq, seqAfter:_curSeq, reason:'newer-seq-keep' });
+      _preUpdate = null; _lsDel(LS_PRE);
+      return Promise.resolve({ ok:true, rolledBack:false, reason:'newer-seq-keep' });
+    }
     /* R318：只有灾难性流失才回滚；正常删除 / 撤销不再触发整份回退 */
     var lost = _shapeLost(after, before);
     var sameHash = hash(r) === _preUpdate.hash;
