@@ -45,7 +45,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=4df367e0551e">
+<link rel="stylesheet" href="./app_core.css?v=bd83a30b302f">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -3421,13 +3421,13 @@
 <!-- 需求⑥：新世界·拓展素养种子数据（先于 app.js 加载，szSlot 读取 window.SUZHI_SEED） -->
 <script src="./assets/seed_suzhi_seed.js?v=90d48b7a06d9"></script>
 <!-- 百科大讲堂种子数据（先于 store.js 加载，baikeLib 读取 window.BAIKE_SEED） -->
-<script src="./assets/seed_baike_seed.js?v=50d6ad2a1e96"></script>
+<script src="./assets/seed_baike_seed.js?v=50d6ad2a1e96" type="application/x-r399-lazy"></script>
 <!-- 大阅读·日常交流种子数据（先于 store.js 加载，getEnSpeakingTopics 读取 window.EN_SPEAKING_SEED） -->
 <script src="./assets/seed_en_speaking_seed.js?v=76855f3dff3d"></script>
 <script src="./assets/seed_en_essay_seed.js?v=c35363cad57c"></script>
-<script src="./assets/seed_en_essay_300_seed.js?v=8338a1165297"></script>
+<script src="./assets/seed_en_essay_300_seed.js?v=8338a1165297" type="application/x-r399-lazy"></script>
 <!-- R334-2.1：作文300篇追加 70 篇（七年级范文 + 逐篇中文译文，app.js 的 enEssay300Raw 合并读取） -->
-<script src="./assets/seed_en_essay_r334_seed.js?v=3bd3c1f12835"></script>
+<script src="./assets/seed_en_essay_r334_seed.js?v=3bd3c1f12835" type="application/x-r399-lazy"></script>
 <!-- 新世界·语文专区「作文素材」种子数据（先于 app.js 加载，ywSucai 读取 window.ZUOWEN_SC_SEED） -->
 <script src="./assets/seed_zuowen_sc_seed.js?v=0c79baaa0d09"></script>
 <!-- V73-Req4：上海(统编版) 1-5 年级课内古诗文（先于 app.js 加载，ywGushi/ywWenyan 读取 window.YW_SH_GUSHICI） -->
@@ -6755,9 +6755,9 @@ window.XS_A2_VOCAB = [
 </script>
 <script src="./assets/seed_ket_phrases_seed.js?v=9c1d164772ff"></script>
 <script src="./app_img_store.js?v=65ff44f5178b"></script>
-<script src="./app_persist.js?v=c09ba114f539"></script>
-<script src="./app_store.js?v=f8d0a94f05b1"></script>
-<script src="./app_core.js?v=e0ee4f50dc44"></script>
+<script src="./app_persist.js?v=3a2c32966a7f"></script>
+<script src="./app_store.js?v=5723008f20ae"></script>
+<script src="./app_core.js?v=e34422fceea1"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
@@ -6785,6 +6785,11 @@ window.XS_A2_VOCAB = [
     try{ localStorage.setItem(RELOAD_FLAG, String(Date.now())); }catch(e){ /* 写不进也要继续更新 */ }
     // R259：切换版本前先落一份用户数据保护副本（更新只换页面，不动任何用户数据）
     try{ if(window.Store && window.Store.protectBeforeUpdate) window.Store.protectBeforeUpdate(); }catch(e){}
+    /* 🔴 R405④：自动更新 reload 前强制同步刷盘。
+       旧路径只调 protectBeforeUpdate（内部 _P.write 异步、桥梁只 <50KB），
+       reload 掐断 IDB 事务后最后一次操作丢失。flushPersistence 现在会同步写
+       完整兜底键 + 桥梁，故这里补上即可保证「更新不动用户数据」。 */
+    try{ if(window.Store && window.Store.flushPersistence) window.Store.flushPersistence(); }catch(e){}
     // R275-2：版本更新重载后统一回到首页，不让旧浏览位置把用户带回深层二级页
     try{ localStorage.setItem('ui_mem_lastPage', 'home'); }catch(e){}
     location.reload();
