@@ -26691,9 +26691,21 @@ function renderKMAdmin(){
         if(!btn || btn.disabled) return;
         const mask = btn.closest('.modal-mask');
         if(!mask) return;
+        /* 🔴 R405⑥：iPad 触摸下 pointerdown 立即隐藏遮罩后，抬手的合成 click
+           会命中已被露出的下层按钮 →「点了关闭却触发下面功能」的幽灵点击。
+           preventDefault 抑制合成 click；并给 click 兜底加去重窗口。 */
+        try{ e.preventDefault(); }catch(_){}
         window.__r402MaskCloseAt = Date.now();
         mask.hidden = true;
         if(mask.style && mask.style.zIndex) mask.style.zIndex = '';
+      }, true);
+      /* 兜底：若某浏览器仍派发了关闭键的 click，用 700ms 窗口去重，避免二次关闭/穿透 */
+      document.addEventListener('click', function(e){
+        const b = e.target && e.target.closest ? e.target.closest('[data-close]') : null;
+        if(!b || !b.closest('.modal-mask')) return;
+        if(Date.now() - (window.__r402MaskCloseAt || 0) < 700){
+          e.preventDefault(); e.stopPropagation();
+        }
       }, true);
       document.addEventListener('click', function(e){
         const btn = e.target && e.target.closest ? e.target.closest('#btnSettingsHomeClose') : null;
@@ -29596,6 +29608,33 @@ function init(){
        记录浏览状态（供其它逻辑读取），但启动恢复不再消费它。 */
     try{ _uiMem('lastPage', 'home'); }catch(e){}
     try{ goPage('home'); }catch(e){}
+    /* 🔴 R405⑦：后台预加载懒种子（百科/作文300/作文追加，共 ~1.2MB）。
+       首屏 DCL 不被这些种子阻塞；等 SW 预缓存完成后【串行、懒触发】逐个加载，
+       全部到位后重绘当前页。三个种子读取点都有 || [] 兜底，
+       加载完成前进入对应板块也只是短暂为空，不会白屏/报错。 */
+    try{
+      const _r405Lazy = Array.prototype.slice.call(
+        document.querySelectorAll('script[type="application/x-r399-lazy"][src]'))
+        .map(function(ph){ return ph.getAttribute('src') || ''; })
+        .filter(function(src){ return src && !/zhts_proto/.test(src); }); // 中华通史仍由 r399EnsureZhtsSeed 按需加载
+      if(_r405Lazy.length){
+        /* 关键：src 数组只记录地址，真正的 <script> 在 kick 时才 append —— 避免初始化期抢带宽。 */
+        const _kick = function(){
+          let i = 0;
+          const next = function(){
+            if(i >= _r405Lazy.length){ try{ renderCurrentPage(); }catch(e){} return; }
+            const src = _r405Lazy[i++];
+            const s = document.createElement('script');
+            s.src = src; s.async = true;
+            s.onload = next; s.onerror = next;   // 串行：一个完成（或失败）才拉下一个
+            document.head.appendChild(s);
+          };
+          next();
+        };
+        /* 8 秒错峰：让 SW install/activate 与首屏交互彻底完成，再后台补种。 */
+        setTimeout(_kick, 8000);
+      }
+    }catch(e){}
     /* R265-4：存储兜底挂载（iPad 刷新 / 版本更新后数据丢失的最终闭环）
        ① 事件驱动刷盘：补上只改内存、没显式 save() 的 UI 路径，且不依赖 pagehide；
        ② IndexedDB 镜像恢复：本机存储被禁用 / 写满时，从独立介质恢复并重渲染当前页；
