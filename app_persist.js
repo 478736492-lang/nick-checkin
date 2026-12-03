@@ -657,7 +657,12 @@
             parts.forEach(function(part, i){
               var id = 'c_' + stamps + '_' + i;
               ids.push(id);
-              cs.put({ k:id, at:stamps, part:part }, id);
+              /* 🔴 R401：仓库建的是 in-line key（{keyPath:'k'}），
+                 再传第二个 key 参数会让 Chrome 抛
+                 「The object store uses in-line keys and the key parameter was provided」，
+                 事务直接失败 —— 这是「每次保存都重试 3 次再整份写 localStorage」的总根因。
+                 这里只传 value，键取自对象自身的 k。 */
+              cs.put({ k:id, at:stamps, part:part });
             });
           }
           t.objectStore(ST_MAIN).put({
@@ -665,7 +670,7 @@
             chunked:!!parts, chunkIds:ids,
             /* 分片记录不重复存整份原文，规避 Safari 单条上限 */
             raw:parts ? '' : raw
-          }, MAIN_KEY);
+          });
         });
       }
       var _retryDelay = 0;
