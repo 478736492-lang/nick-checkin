@@ -1568,8 +1568,10 @@ body.child-mode .parent-edit-fab{display:none}
 .page[data-has-bg="1"] > *{position:relative;z-index:1}
 
 /* 种植园排版 CSS 变量（由 JS 设置，含单位） */
-.farm-grid{grid-template-columns:repeat(var(--farm-cols,5),1fr);gap:var(--farm-gap,8px)}
-.farm-plot{width:var(--farm-plot-size,54px);max-width:100%}
+/* R402：旧规则把地块宽度写死成 --farm-plot-size（默认 54px），列数变化时地块挤在左侧、
+   且重新渲染后丢失尺寸变量。改为「撑满格子 + 以地块尺寸为上限并居中」，列数 / 地块同时生效。 */
+.farm-grid{grid-template-columns:repeat(var(--farm-cols,4),minmax(0,1fr));gap:var(--farm-gap,8px)}
+.farm-plot{width:100%;max-width:var(--farm-plot-size,140px);justify-self:center}
 
 /* ============== V17-8：电子奖状管理弹窗 ============== */
 .cert-manage-list{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
@@ -9002,8 +9004,10 @@ button,.pbtn,[role="button"],.nw-card,.wp-card,.sub-card,.sub-tab,.kb-card,.kb-u
 .pgr-k .fert-svg,.plot-grow-bars .fert-svg{width:13px;height:13px;vertical-align:-2px}
 .mi-ico .fert-svg{width:26px;height:26px}
 .peg-shop-ico .fert-svg{width:18px;height:18px;vertical-align:-3px}
-/* 排版行数：地块区高度随「行数 × 地块尺寸」增长，行数设置立即可感知 */
-.farm-grid{grid-template-rows:none;align-content:start;min-height:var(--farm-field-h,0)}
+/* 排版行数：R402 修正 —— 旧规则把 grid-template-rows 强制成 none，导致「行数」设置完全失效；
+   现在真正按 --farm-rows 生成行，并保留以「行数 × 地块尺寸」推算的最小高度。 */
+.farm-grid{grid-template-rows:repeat(var(--farm-rows,2),auto);align-content:start;min-height:var(--farm-field-h,0)}
+.farm-grid{grid-auto-rows:auto}
 
 /* ============================================================
    R256 · 通用面板 / 轻提醒 / 朗读条 / 护眼 / 悬浮键
@@ -13702,4 +13706,206 @@ body.theme-dark-r271 [style*="background-image"]{
 .r398-sync-stack > .set-card{margin-bottom:0;width:100%;max-width:none;box-sizing:border-box}
 .r398-sync-stack > .r391-safe-card,
 .r398-sync-stack > .r331-store-card{width:100%}
+
+/* ============================================================
+   R402：语文角 · 阅读理解 / 数学角 · 数学公式（内容原样迁入，排版自适应）
+   颜色一律走 --tone-* 变量，跟随主题色板，不写死浅底色。
+   ============================================================ */
+.yw-yd{display:flex;flex-direction:column;gap:12px;min-width:0}
+.yw-yd-tabs,.sx-fs-tabs{display:flex;flex-wrap:wrap;gap:10px}
+.yw-yd-tab{
+  display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:9px 16px;border-radius:14px;border:2px solid var(--tone-line);
+  background:var(--tone-100);color:var(--tone-500);
+  font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;
+  transition:transform .16s,box-shadow .16s,border-color .16s;
+  box-shadow:0 3px 8px rgba(64,150,255,.12);
+}
+.yw-yd-tab:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(64,150,255,.22);border-color:var(--tone-400)}
+.yw-yd-tab.is-on{
+  background:linear-gradient(135deg,var(--tone-500) 0%,var(--tone-900) 100%);
+  border-color:var(--tone-500);color:#fff;
+  transform:translateY(-2px);box-shadow:0 10px 22px rgba(30,58,138,.3);
+}
+.yw-yd-tab-ico{font-size:18px;line-height:1}
+.yw-yd-tab-n{font-size:11.5px;font-weight:700;color:var(--tone-700);background:var(--tone-050);border:1px solid var(--tone-line-soft);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.yw-yd-tab.is-on .yw-yd-tab-n{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5);color:#fff}
+.yw-yd-sechead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:16px;font-weight:800;color:var(--tone-900)}
+.yw-yd-count{font-size:12px;font-weight:800;color:var(--tone-500);background:var(--tone-100);border:1px solid var(--tone-line-soft);border-radius:999px;padding:3px 12px;white-space:nowrap}
+.yw-yd-notice{
+  background:linear-gradient(135deg,#fbf3e0 0%,#f3e7c8 100%);
+  border:1px solid #ecdcb4;border-radius:14px;padding:10px 16px;
+  color:#8a6d2f;font-size:14px;font-weight:700;line-height:1.65;
+}
+.yw-yd-notice b{color:#b45309}
+.yw-yd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;align-items:stretch}
+.yw-yd-kbtn{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:var(--tone-025);border:1.5px solid var(--tone-150);border-radius:14px;
+  padding:10px 12px;cursor:pointer;transition:transform .16s,box-shadow .16s,border-color .16s;
+  font-family:inherit;box-shadow:0 2px 8px rgba(30,58,138,.08);min-width:0;
+}
+.yw-yd-kbtn:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(30,58,138,.18);border-color:var(--tone-400)}
+.yw-yd-kbtn.is-done{border-color:var(--tone-275);background:linear-gradient(135deg,var(--tone-050),#eaf9ef)}
+.yw-yd-kbtn-t{flex:1;min-width:0}
+.yw-yd-kbtn-n{display:block;font-size:14.5px;font-weight:800;color:var(--tone-900);line-height:1.35;word-break:break-word}
+.yw-yd-kbtn.is-done .yw-yd-kbtn-n{color:#277539}
+.yw-yd-kbtn-m{display:block;font-size:11.5px;font-weight:700;color:#5a7ba0;margin-top:3px}
+.yw-yd-kbtn-d{flex:0 0 auto;font-size:15px}
+.yw-yd-no{
+  flex:0 0 auto;min-width:44px;text-align:center;
+  background:linear-gradient(135deg,var(--tone-500),var(--tone-900));
+  color:#fff;border-radius:9px;padding:4px 7px;font-size:11.5px;line-height:1.35;font-weight:800;
+}
+.yw-yd-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.yw-yd-back{
+  display:inline-flex;align-items:center;gap:5px;font-family:inherit;
+  font-size:13px;font-weight:800;color:var(--tone-500);
+  background:var(--tone-025);border:1.5px solid var(--tone-line);border-radius:999px;
+  padding:6px 14px;cursor:pointer;transition:background .15s,transform .15s;white-space:nowrap;
+}
+.yw-yd-back:hover{background:var(--tone-100);transform:translateX(-2px)}
+.yw-yd-crumb{font-size:12.5px;font-weight:700;color:var(--tone-900);opacity:.85;min-width:0}
+.yw-yd-check{
+  margin-left:auto;display:inline-flex;align-items:center;gap:5px;
+  padding:6px 13px;border-radius:999px;font-family:inherit;
+  border:1.5px solid var(--tone-400);background:linear-gradient(135deg,var(--tone-100),var(--tone-175));
+  color:var(--tone-900);font-size:12px;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .15s;
+}
+.yw-yd-check:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(64,150,255,.2)}
+.yw-yd-check.is-done{background:linear-gradient(135deg,var(--tone-300),var(--tone-600));color:#fff;border-color:var(--tone-600)}
+.yw-yd-card{background:var(--tone-025);border:1.5px solid var(--tone-150);border-radius:12px;padding:12px 14px;min-width:0}
+.yw-yd-card-h{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:800;color:var(--tone-900);margin-bottom:4px;padding-bottom:8px;border-bottom:1px dashed var(--tone-200);flex-wrap:wrap}
+.yw-yd-card-t{flex:1;line-height:1.35;min-width:0}
+.yw-yd-qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;align-items:start;margin-top:10px}
+.yw-yd-q{border:1px solid var(--tone-150);border-radius:10px;background:var(--tone-075);overflow:hidden;min-width:0}
+.yw-yd-qh{display:flex;align-items:flex-start;gap:7px;padding:8px 11px;font-weight:700;font-size:13.5px;line-height:1.5;color:var(--tone-700);border-bottom:1px dashed var(--tone-200)}
+.yw-yd-qh::before{content:"▸";flex:0 0 auto;color:var(--tone-700);margin-top:1px}
+.yw-yd-qb{padding:8px 12px 12px;font-size:13px;line-height:1.75;color:#33405c;word-break:break-word}
+.yw-yd-qb .lbl{font-size:12.5px;font-weight:800;color:var(--tone-700);margin:6px 0 3px;letter-spacing:1px}
+.yw-yd-qb .lbl::before{content:"▸ "}
+.yw-yd-qb ul,.yw-yd-qb ol{padding-left:20px;margin:4px 0}
+.yw-yd-qb li{margin:3px 0}
+.yw-yd-qb .tpl{margin:8px 0 2px;padding:8px 11px;border-radius:8px;background:var(--tone-100);border-left:4px solid var(--tone-350);font-size:13px;line-height:1.7}
+.yw-yd-qb .tpl b{color:var(--tone-900)}
+
+.sx-fs{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sx-fs-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sx-fs-title{font-size:17px;font-weight:900;letter-spacing:1px;color:var(--tone-900)}
+.sx-fs-sub{font-size:12px;font-weight:800;color:var(--tone-500);background:var(--tone-100);border:1px solid var(--tone-line-soft);border-radius:999px;padding:3px 12px}
+.sx-fs-tab{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:13px;
+  border:2px solid var(--tone-line);background:var(--tone-100);color:var(--tone-500);
+  font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;
+}
+.sx-fs-tab:hover{transform:translateY(-2px);border-color:var(--tone-400);box-shadow:0 6px 14px rgba(64,150,255,.2)}
+.sx-fs-tab.is-on{background:linear-gradient(135deg,var(--tone-500),var(--tone-900));border-color:var(--tone-500);color:#fff;transform:translateY(-2px);box-shadow:0 8px 18px rgba(30,58,138,.28)}
+.sx-fs-ico{font-size:16px;line-height:1}
+.sx-fs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+.sx-fs-card{background:var(--tone-025);border:1.5px solid var(--tone-150);border-radius:14px;padding:11px 13px;min-width:0;box-shadow:0 2px 8px rgba(30,58,138,.07)}
+.sx-fs-card.sx-fs-c0{border-left:5px solid var(--tone-500)}
+.sx-fs-card.sx-fs-c1{border-left:5px solid var(--tone-400)}
+.sx-fs-card.sx-fs-c2{border-left:5px solid #f0b429}
+.sx-fs-card.sx-fs-c3{border-left:5px solid #7bc47f}
+.sx-fs-card.sx-fs-c4{border-left:5px solid var(--tone-600)}
+.sx-fs-card.sx-fs-c5{border-left:5px solid #f28b82}
+.sx-fs-name{font-size:14px;font-weight:800;color:var(--tone-900);line-height:1.4;margin-bottom:5px;word-break:break-word}
+.sx-fs-note{display:block;font-size:11.5px;font-weight:700;color:#5a7ba0;margin-top:2px}
+.sx-fs-line{font-size:13px;line-height:1.75;color:#33405c;word-break:break-word;padding:2px 0;border-bottom:1px dashed var(--tone-150)}
+.sx-fs-line:last-child{border-bottom:0}
+.sx-fs-tablewrap{overflow-x:auto;border:1.5px solid var(--tone-150);border-radius:12px;background:var(--tone-025)}
+.sx-fs-table{border-collapse:collapse;width:100%;font-size:13px}
+.sx-fs-table td{border:1px solid var(--tone-150);padding:6px 10px;text-align:center;white-space:nowrap;color:#33405c;font-weight:700}
+.sx-fs-table tr:nth-child(odd) td{background:var(--tone-075)}
+.sx-fs .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:11px;line-height:1.1;margin:0 2px}
+.sx-fs .frac .ft{border-bottom:1px solid currentColor;padding:0 3px}
+@media (max-width:900px){
+  .yw-yd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .yw-yd-qgrid{grid-template-columns:1fr}
+  .sx-fs-grid{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .yw-yd-grid{grid-template-columns:1fr}
+  .yw-yd-tab,.sx-fs-tab{width:100%;justify-content:center}
+}
+
+/* ============================================================
+   R402：大阅读第一行重排 —— 词语积累（含好词内容卡单独一行）+ 文学小常识 左栏，
+   好词好句（好词好句.docx）右栏；两卡位置互换。
+   ============================================================ */
+.reading-cn .rd-cn-row-1>.r402-cn-stack{grid-column:span 2;min-width:0}
+.reading-cn .rd-cn-row-1>.r402-hchj{grid-column:span 1;min-width:0}
+.r402-cn-stack{display:flex;flex-direction:column;gap:2mm;min-width:0}
+.r402-cn-stack>.haoci-use-card{margin:0}
+.r402-wordrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:0 0 10px;padding:10px 12px;border:1px dashed var(--tone-line);border-radius:12px;background:var(--tone-050)}
+.r402-wordrow:empty{display:none}
+.r402-wordrow>.yw-pager{grid-column:1/-1;margin:2px 0 0}
+.r402-wordrow .reading-item{margin:0;padding:8px 10px;border-radius:10px;background:var(--tone-025);border:1px solid var(--tone-200)}
+.r402-wordrow .reading-item .ri-title{font-size:12.5px}
+.r402-wordrow .reading-item .ri-body{font-size:12px;line-height:1.65}
+.r402-hchj{display:flex;flex-direction:column;min-width:0}
+.hchj-item .hchj-body{display:flex;flex-direction:column;gap:7px}
+.hchj-row{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.hchj-tag{
+  flex:0 0 auto;min-width:34px;text-align:center;font-size:11px;font-weight:800;
+  color:var(--tone-900);background:var(--tone-100);border:1px solid var(--tone-line-soft);
+  border-radius:7px;padding:2px 6px;line-height:1.5;
+}
+.hchj-txt{flex:1;min-width:0;font-size:13px;line-height:1.75;color:#33405c;word-break:break-word}
+.hchj-idioms{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+.hchj-idiom{display:inline-flex;flex-direction:column;gap:1px;padding:4px 8px;border-radius:9px;background:var(--tone-100);border:1px solid var(--tone-line-soft)}
+.hchj-idiom b{font-size:12.5px;color:var(--tone-900)}
+.hchj-idiom i{font-size:11px;font-style:normal;color:#5a7ba0}
+.hchj-insight{margin-top:2px;padding:8px 11px;border-radius:10px;background:linear-gradient(135deg,#fff8e6,#fdf0d5);border-left:4px solid #f0b429;font-size:12.5px;line-height:1.7;color:#7a5b18}
+.hchj-insight b{color:#b45309}
+.hchj-foot{margin-top:8px;font-size:11.5px;font-weight:700;color:var(--tone-700);opacity:.85}
+@media (max-width:900px){
+  .reading-cn .rd-cn-row-1>.r402-cn-stack,
+  .reading-cn .rd-cn-row-1>.r402-hchj{grid-column:span 1}
+  .r402-wordrow{grid-template-columns:1fr}
+}
+
+/* ===== R402-4②：种植园「内容卡排版」随地块尺寸自适应 =====
+   遗留问题：地块内 padding / 图标 / 阶段文字 / 三项统计（💧☀️肥料）都用固定像素，
+   地块尺寸调到 56px 以下时它们互相挤压，统计行被 nowrap + overflow:hidden 裁成半截，
+   图标还会溢出到相邻地块上。这里改为按 --farm-plot-size 等比缩放，并对极小地块降级显示。 */
+.farm-plot{
+  padding:clamp(2px,calc(var(--farm-plot-size,140px) * .058),8px)
+          clamp(2px,calc(var(--farm-plot-size,140px) * .044),6px)
+          clamp(9px,calc(var(--farm-plot-size,140px) * .12),18px);
+}
+.farm-plot.has .fp-ico{font-size:clamp(13px,calc(var(--farm-plot-size,140px) * .34),42px)}
+.farm-plot.empty .fp-ico{font-size:clamp(11px,calc(var(--farm-plot-size,140px) * .3),30px)}
+.farm-plot.locked::before{font-size:clamp(12px,calc(var(--farm-plot-size,140px) * .26),30px)}
+.farm-plot.empty::before{font-size:clamp(12px,calc(var(--farm-plot-size,140px) * .28),32px)}
+.farm-plot .fp-stage{
+  font-size:clamp(8px,calc(var(--farm-plot-size,140px) * .075),11px);
+  padding:1px clamp(2px,calc(var(--farm-plot-size,140px) * .04),6px);
+}
+.farm-plot .fp-stats{
+  gap:clamp(1px,calc(var(--farm-plot-size,140px) * .028),4px);
+  padding:0 clamp(1px,calc(var(--farm-plot-size,140px) * .034),5px);
+}
+.farm-plot .fp-progress{
+  left:clamp(3px,calc(var(--farm-plot-size,140px) * .05),6px);
+  right:clamp(3px,calc(var(--farm-plot-size,140px) * .05),6px);
+  bottom:clamp(3px,calc(var(--farm-plot-size,140px) * .05),6px);
+  height:clamp(3px,calc(var(--farm-plot-size,140px) * .04),5px);
+}
+.farm-plot .fp-spark{font-size:clamp(8px,calc(var(--farm-plot-size,140px) * .1),14px);top:2px;right:3px}
+/* 极小地块（< 56px）：只留图标 + 进度条，统计行 / 阶段名整体让位，避免半截文字 */
+.farm-grid[data-fp-size="xs"] .farm-plot .fp-stats,
+.farm-grid[data-fp-size="xs"] .farm-plot .fp-stage{display:none}
+/* 小地块（56~84px）：统计行允许折行，不再被裁切 */
+.farm-grid[data-fp-size="s"] .farm-plot .fp-stats{flex-wrap:wrap;justify-content:center;row-gap:1px}
+
+/* ===== R402-2①：百课讲堂【文学小常识】内容卡 =====
+   复用百科既有 .bk-box / .bk-mini 骨架，只补两个新类：
+   .bk-box-wenxue 给内容卡一道独立左侧色条（令牌取色，不新增受管控色值），
+   .wx-mini-body 让常识正文按原文换行排版，过长时卡内滚动、不撑破卡片高度。 */
+.bk-box-wenxue{border-color:var(--tone-200)}
+.bk-box-wenxue .bk-box-head{background:linear-gradient(135deg,var(--tone-100),#fff)}
+.bk-box-wenxue .bc-name{color:var(--tone-800)}
+.bk-box-wenxue .bk-mini{border-left:4px solid var(--tone-400)}
+.wx-mini-body{white-space:pre-line;max-height:230px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:13.5px;line-height:1.75}
 
