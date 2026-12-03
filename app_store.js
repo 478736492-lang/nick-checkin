@@ -2322,6 +2322,11 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
      现在把这些迁移写合并成一次：load 期间只置脏，load 结束时统一落库一次。
      语义等价（最终状态一致），但把 N 次序列化/写盘压成 1 次。 */
   let _r399LoadDepth = 0, _r399LoadDirtySt = null, _r399LoadStartAt = 0;
+  /* R401：业务内容世代号。只有「确有内容变化、真的要落库」时 +1，
+     没变化的保存（_r318Dup 直接返回）不动它 —— 页面导航据此判断
+     「这块界面重画过没有」，没变就不再整块重建 DOM（首页一次重建 890 节点，
+     实测 3 秒重绘）。 */
+  let _r401StateVer = 0;
   function _r399InvalidateCache(){
     _loadCacheOK = false; _loadCacheRaw = null; _loadCacheSt = null;
     _r399Epoch++;
@@ -5566,6 +5571,9 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
       _loadCachePut(st);   // 磁盘未变：缓存以磁盘原串为准，下次 load() 可直接命中
       return true;
     }
+    /* R401：到这里说明内容与上次落库不同 —— 只有这种「真变化」才推进世代号，
+       供界面层判断是否需要整块重画。 */
+    _r401StateVer++;
     /* R378-持久化：还没有可用基线时（只读到桥梁占位 / IDB 尚未 hydration 完成），
        绝不写主档 / 备份 / 主库 —— 空壳一旦落库，用户全部业务数据就被清空。
        本次变化只暂存在 KEY_NOBASE，真实主档回来后由 _r378MergeHold() 并回。 */
@@ -15042,6 +15050,8 @@ be 动词：am / is → was；are → were
     r272Invalidate, hasUnsavedSettings,
     /* R378：本次页面生命周期是否「只读到桥梁占位 / 结构不完整档」而没有可用基线 */
     noBase: function(){ return !!_r378NoBase; },
+    /* R401：业务内容世代号 —— 供界面层判断「数据是否变过，需不需要重画」 */
+    stateVersion: function(){ return _r401StateVer; },
     KEY, KEY_BAK1, KEY_BAK2, KEY_META, KEY_SNAPSHOT, KEY_PRE_UPDATE, KEY_JOURNAL, KEY_REMIND, SCHEMA_VERSION,
     /* R318：持久化内核诊断 —— 提交序号 / 轻档 / 元素墓碑 / 写入去重状态 */
     KEY_LIGHT, r318Info, r318TombCount, allowShrinkOnce, kvSet, kvGet, kvJson,
