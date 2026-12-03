@@ -6009,7 +6009,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
       if(isCancel) return;
       /* 打卡音效单响：捕获阶段若已响过（间隔 < 160ms）就不再补播；其余打卡路径在这里补一次 */
       if(isCheckinSfxOn() && Date.now() - (_checkinSfxAt || 0) > 160){
-        const p = SFX_PRESETS[R362_FX.sfx]; if(p && p.play) p.play();
+        const p = SFX_PRESETS[getClickSfx('checkin')]; if(p && p.play) p.play();
         _checkinSfxAt = Date.now();
       }
     }catch(e){}
@@ -14535,6 +14535,13 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         setTimeout(_redraw, 60);
         return;
       }
+      /* R404②：带打卡键的内容卡，点击卡片主体等同点击打卡键（再点一次即取消）。
+         打卡键自身仍走上面的 [data-check] 分支；卡内其它按钮/链接不劫持。 */
+      const taskCard = e.target.closest('.wp-task-item');
+      if(taskCard && !e.target.closest('button,a,select,input,[data-check]')){
+        const inner = taskCard.querySelector('[data-check]');
+        if(inner){ e.preventDefault(); inner.click(); return; }
+      }
       // V37：节日卡点击 → 打开节日详情弹窗
       const fest = e.target.closest('.wp-festival');
       if(fest){
@@ -14545,8 +14552,8 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       // R54：历史上的今天卡点击 → 打开全年收录弹窗
       const hist = e.target.closest('.wp-history[data-history-open]');
       if(hist){ openHistoryAll(); return; }
-      /* R392-1/2：首页必做/选做内容卡主体不再有任何点击效果（不跳转、不弹窗、不发声）；
-         唯一反馈入口是左侧圆形打卡键 —— 点击后卡片立即变绿并播放打卡音效。 */
+      /* R392 旧口径「卡主体不响应点击」已由 R404② 取代：
+         现在点卡主体 = 点圆形打卡键，仍不跳转、不弹窗，反馈统一为变绿 + 打卡音效。 */
     });
   }
   // V19-3：首页头像渲染（自定义 DataURL 或默认 emoji）
@@ -16436,7 +16443,15 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
   }
   function r385JinjuKey(idx){ return '金句·' + (idx + 1); }
   function injectDailyJinjuCard(){
-    const col = document.getElementById('dailyJinju');
+    /* R404②：金句容器挂在【好词好句】卡内；renderHchjCard 重写 innerHTML 后自动重建 */
+    let col = document.getElementById('dailyJinju');
+    const hchjHost = document.getElementById('cnColHchj');
+    if(!col && hchjHost){
+      col = document.createElement('div');
+      col.id = 'dailyJinju';
+      col.className = 'daily-jinju';
+      hchjHost.appendChild(col);
+    }
     if(!col) return;
     const e = dailyJinjuEntry();
     if(!e){ col.innerHTML = '<div class="col-empty">今日暂无金句内容～</div>'; return; }
@@ -16460,32 +16475,9 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
      内容生成仍走 injectDailyChengyuCard() / injectDailyLoreCard()，打卡键
      data-ri-checkin="cnWords::<词条>" 与 +1⭐ 规则完全不变，不新增存储字段。 */
   function renderDailyLitInline(){
-    const host = document.getElementById('cnColWords');
-    if(!host) return;
-    let box = document.getElementById('dailyLitInline');
-    if(!box){
-      box = document.createElement('div');
-      box.id = 'dailyLitInline';
-      box.className = 'daily-lit-inline';
-      /* R403⑦：文学小常识内容卡已删除，该卡内保留【每日成语】+【今日金句】两张卡 */
-      box.innerHTML = '<div class="dl-grid">'
-        + '<div class="dl-item" id="dailyLitChengyu"></div>'
-        + '</div>'
-        /* R385-3：文学小常识下方新建【金句】内容卡 */
-        + '<div class="dl-jinju" id="dailyJinju"></div>';
-    }
-    const pager = host.querySelector('.yw-pager');
-    if(pager) host.insertBefore(box, pager);
-    else host.appendChild(box);
-    /* 兼容旧节点：确保【金句】卡容器一定存在（重复渲染不重复插入） */
-    if(!box.querySelector('#dailyJinju')){
-      const j = document.createElement('div');
-      j.className = 'dl-jinju';
-      j.id = 'dailyJinju';
-      box.appendChild(j);
-    }
+    /* R404②：每日成语容器已静态放在【词语积累】卡上方，今日金句改由【好词好句】卡承载，
+       这里只负责注入成语卡；金句在 renderHchjCard() 末尾注入。 */
     injectDailyChengyuCard();
-    injectDailyJinjuCard();
   }
   // 兼容旧调用名（收录书屋等历史代码引用）：映射到新位置
   function renderDailyLitCard(){ renderDailyLitInline(); }
@@ -16503,7 +16495,8 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         out.push({ w: w, m: (dt && dt.m) || '', e: (dt && dt.e) || '' });
       });
     });
-    _hchjWordsCache = out;
+    /* R404⑩：此处不再写 _hchjWordsCache —— 该缓存专属于 hchjWordsMerged()，
+       两者语义不同却共用同一变量会让词集随调用顺序漂移并重复计算。 */
     return out;
   }
   /* R300-1.1：【好词使用】改为覆盖「好词好句」板块的全部词语 —— 不再只取当日轮换的 1 组，
@@ -16512,8 +16505,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
      R300-1.2：每张卡补上打卡键（data-ri-checkin="cnWordUse::<词>"），与大阅读其余卡片同机制：
      同一 readFlags 存储、打卡 +1⭐、再点取消并按同额扣回、同样的 toast 与打卡音效、同样的 🐰 已打卡态。
      打卡状态按词条记录，翻页/刷新/换设备（同一存档）都不丢。 */
-  const HU_PER_PAGE = 12;
-  let _huPage = 0;
+  /* R404①：词语积累改为每日固定 4 组，翻页 / 页数统计整体下线 */
   function huUseItemHtml(x){
     const checked = !!(S.isReadingRead && S.isReadingRead('cnWordUse', x.w));
     const key = 'cnWordUse::' + x.w;
@@ -16548,42 +16540,32 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     });
     return out;
   }
-  /* R402：词语积累最终词集 = 原有好词（用户自建 + 系统好词）∪ 好词好句词语（去重） */
+  /* R402/R404：词语积累最终词集 = 原有好词（用户自建 + 系统好词）∪ 好词好句词语（去重）。
+     R404⑩：加短缓存，避免 renderReading 与面板完成度核对各自重建整份词集。 */
+  let _huMergedCache = null, _huMergedSig = '';
   function haociUseMerged(){
-    const base = haociUseListOf(haociAllGroups());
+    const groups = haociAllGroups();
+    let userN = 0;
+    try{ userN = (S.getReading('cnWords')||[]).filter(function(x){ return x.source === 'user'; }).length; }catch(e){}
+    const sig = groups.length + '/' + userN + '/' + ((HCHJ_SEED||[]).length);
+    if(_huMergedCache && _huMergedSig === sig) return _huMergedCache;
+    const base = haociUseListOf(groups);
     const seen = {};
     base.forEach(function(x){ if(x && x.w) seen[x.w] = 1; });
     hchjWordsMerged().forEach(function(x){ if(x && x.w && !seen[x.w]){ seen[x.w] = 1; base.push(x); } });
+    _huMergedCache = base; _huMergedSig = sig;
     return base;
+  }
+  /* R404①：每日仅展示 4 组词（按日期轮换，offset=3 与其余栏错开） */
+  function haociTodayUse(){
+    const all = haociUseMerged();
+    return dailyRotate(all, Math.min(4, all.length), 3, 1);
   }
   function renderHaociUseCard(sysWords){
     const grid = document.getElementById('haociUseGrid');
     if(!grid) return;
-    // R402：词语积累 = 全部好词 + 好词好句词语（去重），不再只取当日轮换 1 组
-    const list = haociUseMerged();
-    const cntEl = document.getElementById('haociUseCount');
-    if(cntEl) cntEl.textContent = list.length ? ('共 '+list.length+' 个词语') : '';
-    if(!list.length){
-      grid.innerHTML = '<div class="col-empty">暂无好词～</div>';
-      const p0 = document.getElementById('haociUsePager'); if(p0) p0.innerHTML = '';
-      return;
-    }
-    const pages = Math.max(1, Math.ceil(list.length / HU_PER_PAGE));
-    if(_huPage >= pages) _huPage = 0;
-    if(_huPage < 0) _huPage = 0;
-    const slice = list.slice(_huPage*HU_PER_PAGE, _huPage*HU_PER_PAGE + HU_PER_PAGE);
-    grid.innerHTML = slice.map(huUseItemHtml).join('');
-    const pager = document.getElementById('haociUsePager');
-    if(pager){
-      pager.innerHTML = ywPager(_huPage, pages, '共 '+list.length+' 个词语');
-      pager.querySelectorAll('[data-yw-page-step]').forEach(b=>{
-        b.addEventListener('click', ()=>{
-          const step = parseInt(b.getAttribute('data-yw-page-step'),10) || 0;
-          _huPage = Math.max(0, Math.min(pages-1, _huPage + step));
-          renderHaociUseCard();
-        });
-      });
-    }
+    const list = haociTodayUse();
+    grid.innerHTML = list.length ? list.map(huUseItemHtml).join('') : '<div class="col-empty">暂无好词～</div>';
   }
   /* R402：好词好句内容卡 —— 每日一组（按日期取模轮换 HCHJ_SEED）。
      展示：好词 / 好句 / 四字成语 / 优美段落 / 今日感悟，排版与其余阅读卡一致；
@@ -16615,8 +16597,9 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       + '<div class="ri-head-row"><div class="ri-title">'+esc(e.t)+' <span class="ri-meta">每日好词好句</span></div>'
       + '<button class="ri-checkin-btn '+(checked?'checked':'')+'" data-ri-checkin="hchj::'+esc(e.t)+'" data-ri-label="好词好句" title="'+(checked?'已打卡（点击取消）':'点击打卡')+'"></button></div>'
       + '<div class="ri-body hchj-body">'+hchjBodyHtml(e)+'</div>'
-      + '<div class="hchj-foot">第 '+e.no+' 组 · 共 '+(HCHJ_SEED||[]).length+' 组 · 每日自动轮换</div>'
       + '</div>';
+    /* R404③：今日金句移入好词好句卡内（紧跟每日一组之后） */
+    injectDailyJinjuCard();
   }
   function renderReading(){
     // R9-REQ2：重置英语短文朗读状态机（每篇独立 idle/playing/paused）
@@ -16641,10 +16624,10 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     /* R403⑦：好词词条行已按要求删除，词语积累卡只保留释义·例句网格 */
     // R296-3.2/3.3：词语积累（释义 + 例句）独立卡
     renderHaociUseCard(sysWords);
-    // R402：好词好句内容卡（好词好句.docx 每日一组）
-    renderHchjCard();
-    // R299-1：每日成语 + 文学小常识挂在好词好句卡内（好词 → 好句 → 成语 → 常识），必须在 fillCol('#cnColWords') 之后挂载
+    // R404②：每日成语上移到【词语积累】卡上方（静态容器注入）
     renderDailyLitInline();
+    // R404③：好词好句卡（好词好句.docx 每日一组），末尾含今日金句
+    renderHchjCard();
     // R57-2：古诗词鉴赏每日只显示一首（每日轮换，offset=5 与其它栏错开）
     fillCol('#cnColPoem',    colContent('cnPoem', 1, 5, 2), 'cnPoem', 'cn');
     // R316-2：古诗词应用每日一主题（与鉴赏卡同行，位于鉴赏与作文之间）
@@ -16661,20 +16644,25 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     // R299-1：成语/常识已回到「好词好句」卡内，该栏本就最高，三卡等高会把另两栏拉出大片空白，
     // 故不再执行 R298-4.4 的等高处理（函数保留，供历史调用/断言引用）。
     // r298EqualizeCnCols();
-    // V56-Req8：渲染整合后的「收录书屋」收藏夹（语文 3 类 + 英语 2 类）
-    renderBookstoreAll();
-    // R300-2：静默核对一次语文 / 英语阅读面板的完成度（补齐跨设备/上次未结算的奖励，不弹提示）
-    try{ checkReadingPanelAllDone(true); }catch(e){}
+    // R404⑩：收录书屋此刻是隐藏面板，等打开书屋时再渲染，避免每次阅读打卡都重建整座书屋
+    const _bsMerged = document.getElementById('bsMerged');
+    if(!_bsMerged || !_bsMerged.hidden) renderBookstoreAll();
+    // R404⑩：打卡 handler 里刚做过一次非静默核对，这里不再重复全量扫一遍
+    try{ if(Date.now() - _r404PanelCheckedAt > 400) checkReadingPanelAllDone(true); }catch(e){}
   }
   /* R300-2：阅读面板「当日全部打卡完成」奖励
      语文阅读面板 = 好词好句（含卡内每日成语 / 文学小常识）+ 古诗词鉴赏 + 古诗词应用 + 优秀作文 + 好词使用 → 全部打卡 +5⭐
      英语阅读面板 = 日常交流 + 英语短文 → 全部打卡 +3⭐
      R390：好词使用不再单独发星，改为并入语文面板完成度（按当日词集全量核对，不受分页影响），
      集齐即发、缺一张即按同额扣回，奖励按天记录在 readingPanelDone，刷新/重进不会重复发放。 */
+  let _r404PanelCheckedAt = 0;
   function checkReadingPanelAllDone(silent){
-    /* R403⑦：好词内容卡 / 文学小常识内容卡删除后，语文面板 = 每日积累（成语·金句）+ 古诗词鉴赏 + 古诗词应用 + 优秀作文 */
-    const PANELS = { cn:['cnColWords','cnColPoem','cnColPoemUse','cnColEssay'], en:['enColSpeak','enColPassage'] };
+    /* R404：语文面板 = 每日成语 + 好词好句（含今日金句）+ 古诗词鉴赏 + 古诗词应用 + 优秀作文 + 词语积累当日 4 组 */
+    const PANELS = { cn:['dailyLitChengyu','cnColHchj','cnColPoem','cnColPoemUse','cnColEssay'], en:['enColSpeak','enColPassage'] };
     let changed = false;
+    /* R404⑩：整段核对共享一次 readFlags 快照，避免每个打卡键各触发一次 S.load()。 */
+    const _withFlags = (S.withReadFlags || function(fn){ return fn(); });
+    _withFlags(function(){
     Object.keys(PANELS).forEach(panel=>{
       let total = 0, done = 0;
       PANELS[panel].forEach(id=>{
@@ -16688,11 +16676,10 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
           if(S.isReadingRead(raw.slice(0,i), raw.slice(i+2))) done++;
         });
       });
-      /* R390：好词使用按数据层「当日词集」核对（卡片分页只渲染当页 12 个，不能只数 DOM） */
+      /* R404①：词语积累按「当日 4 组」核对，与卡片展示完全同源 */
       if(panel === 'cn'){
         try{
-          /* R402③：卡片已改为合并去重词集，完成度核对必须同源，否则面板会提前判定完成 */
-          const _huList = haociUseMerged();
+          const _huList = haociTodayUse();
           _huList.forEach(function(x){
             total++;
             if(S.isReadingRead('cnWordUse', x.w)) done++;
@@ -16717,6 +16704,8 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         }
       }
     });
+    });
+    if(!silent) _r404PanelCheckedAt = Date.now();
     if(changed && typeof renderHome === 'function') renderHome();
   }
   /* R298-4.4：把语文三张卡（.reading-col）拉到同一高度，以当日内容最高的一张为基准。
@@ -17326,11 +17315,12 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         <div class="bk-box-body">${body}</div>
       </div>`;
     }).join('');
-    /* R402：百课讲堂新增【文学小常识】内容卡 —— 每日 1 条（按日期取模轮换，全量取自
-       WENXUE_CHANGSHI_SEED），打卡沿用百科同款机制（data-baike-checkin）。
-       该条不在 BAIKE_CATS / R319 顺序解锁表内，因此不会影响既有 9 主题的解锁链与「全完成 +5⭐」。 */
+    /* R404-百科：文学小常识与页面其余内容卡完全同款 —— 同样走 R319 串行解锁
+       （上一卡「化学实验室」打卡成功才解锁本卡键），同样的 done / checked 完成态。
+       仍不加入 BAIKE_CATS，9 主题全勤 +5⭐ 口径保持不变。 */
     const _wx = (typeof wenxueDaily === 'function') ? wenxueDaily() : null;
     const _wxDone = !!_wx && S.isBaikeChecked('文学小常识');
+    const _wxLocked = !_wxDone && !!(S.r319BaikeUnlocked && !S.r319BaikeUnlocked('文学小常识'));
     const _wxCnt = counts['文学小常识'] || 0;
     const _wxTotal = (window.WENXUE_CHANGSHI_SEED && window.WENXUE_CHANGSHI_SEED.length) || 0;
     if(_wx){
@@ -17341,7 +17331,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
             <div class="bk-mini-title">${esc(_wx.t)}</div>
             <div class="bk-mini-body wx-mini-body">${esc(_wx.c)}</div>
             <div class="bk-mini-foot"><span class="bk-mini-count">🦥 已打卡 ${_wxCnt} 次</span>
-              <button class="bk-checkin-btn ${_wxDone?'done':''}" data-baike-checkin="文学小常识" title="${_wxDone?'已打卡·再点取消':'点击打卡'}"></button>
+              <button class="bk-checkin-btn ${_wxLocked?'bk-locked':(_wxDone?'done':'')}" data-baike-checkin="文学小常识" title="${_wxLocked?'完成上一张卡片打卡后解锁':(_wxDone?'已打卡·再点取消':'点击打卡')}">${_wxLocked?'🔒':''}</button>
             </div>
           </div>
         </div>
@@ -22703,6 +22693,10 @@ function renderKMAdmin(){
   }
   // 读取某槽位当前音效预设 id（缺省回退默认）
   function getClickSfx(slot){
+    /* R404③：全平台打卡音效统一为同一首「星星点亮」ck1 —— 不再跟随设置里的
+       打卡槽位选择，也不受历史存档里 ck2~ck10 / 旧预设影响；其余导航/主题/次级/三级
+       按键音仍按原设置生效。 */
+    if(slot === 'checkin') return 'ck1';
     const cfg = sfxCfg().click || defaultClickSfx();
     let id = cfg[slot] || defaultClickSfx()[slot] || 'f';
     /* R391：旧档里打卡槽位保留的是已下线的音效，读取时归一到 ck1（不改写用户存档） */
@@ -27747,7 +27741,9 @@ function renderKMAdmin(){
     // R300-1.2：补上 haociUseGrid —— 好词使用每张卡新增打卡键，与大阅读其余卡片同一套委托
     /* R403③：好词好句卡（#cnColHchj）必须留在打卡委托数组内，漏绑会点了不打卡；
        R403⑦ 已删除好词内容卡容器，数组同步去掉该 id。 */
-    ['cnColWords','cnColHchj','cnColPoem','cnColPoemUse','cnColEssay','enColSpeak','enColPassage','haociUseGrid','r335VocabList'].forEach(id=>{
+    /* R404②：每日成语已上移到 #dailyLitChengyu，必须把它接进打卡委托；
+       否则成语卡点了没反应，且语文面板完成度永远差这一项。 */
+    ['dailyLitChengyu','cnColWords','cnColHchj','cnColPoem','cnColPoemUse','cnColEssay','enColSpeak','enColPassage','haociUseGrid','r335VocabList'].forEach(id=>{
       const el = document.getElementById(id);
       if(el && !el._riCheckinBound){ el._riCheckinBound = true; el.addEventListener('click', onRiCheckin); }
     });
