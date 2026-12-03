@@ -5582,6 +5582,9 @@ var R379_BOOK_SEED = {"cats":[{"id":"c379_tonghua","name":"童话","builtin":1},
         const _hold = JSON.stringify(_r328DiskView(st));
         if(_hold && _safeSet(KEY_NOBASE, _hold)) _saveError = '';
       }catch(e){ _saveError = 'serialize'; }
+      /* R401：无基线期（首装 / 数据被清）用户照样在打卡，界面必须立刻反映变化 —
+         这里同样推进世代号，否则切页会看到过期画面。 */
+      _r401StateVer++;
       try{ _r399InvalidateCache(); }catch(e){}
       return true;
     }
