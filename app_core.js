@@ -4410,11 +4410,9 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     const units = (YW_YDJD_DATA && YW_YDJD_DATA[ch]) || [];
     const meta = (YW_YDJD_CH.filter(x=>x.key===ch)[0]) || YW_YDJD_CH[0];
     const tabs = YW_YDJD_CH.map(c=>{
-      const us = (YW_YDJD_DATA && YW_YDJD_DATA[c.key]) || [];
-      const n = us.reduce((a,u)=>a+(((u&&u.qs)||[]).length),0);
+      /* R403①：记叙文 / 说明文按键后方不再显示「N 考点 · M 问」说明文字 */
       return '<button type="button" class="yw-yd-tab'+(c.key===ch?' is-on':'')+'" data-yd-ch="'+c.key+'">'
-        + '<span class="yw-yd-tab-ico">'+c.ico+'</span><span>'+esc(c.name)+'</span>'
-        + '<span class="yw-yd-tab-n">'+us.length+' 考点 · '+n+' 问</span></button>';
+        + '<span class="yw-yd-tab-ico">'+c.ico+'</span><span>'+esc(c.name)+'</span></button>';
     }).join('');
     let html = '<div class="yw-yd-tabs">'+tabs+'</div>';
     if(_ydjdUnit != null){
@@ -4430,8 +4428,8 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
           + '</div></div>';
       }
     } else {
-      const total = units.reduce((a,u)=>a+(((u&&u.qs)||[]).length),0);
-      html += '<div class="yw-yd-sechead">'+meta.ico+' '+esc(meta.name)+' <span class="yw-yd-count">'+units.length+' 个考点 · '+total+' 问</span></div>'
+      /* R403①：章节头部同样去掉「N 个考点 · M 问」说明，只保留章节名 */
+      html += '<div class="yw-yd-sechead">'+meta.ico+' '+esc(meta.name)+'</div>'
         + '<div class="yw-yd-notice"><b>提醒：</b>模板里的「××」要换成文章里实实在在的内容，千万别空着不填哦！点击下方关卡按键，查看该考点的答题策略和模板。</div>'
         + '<div class="yw-yd-grid">' + units.map(u=>{
             const d = ywYdjdDone(ch,u.id);
@@ -4450,27 +4448,31 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     root.innerHTML = ywYdjdInner();
     ywYdjdBind(root);
   }
+  /* R403②④：改为在 #ywYdjdRoot 上做一次事件委托。
+     旧实现每次重绘（root.innerHTML 重写）后都会因为 root.__ydBound 已置位而跳过重新绑定，
+     新生成的考点键 / 返回键 / 「未学」键全部没有监听 → 点一次之后整块像是卡死、「未学」点了没反应。
+     委托只绑一次，重绘后新节点天然可用，也不会重复叠加监听。 */
   function ywYdjdBind(host){
     const root = (host && host.id === 'ywYdjdRoot') ? host : (host && host.querySelector ? host.querySelector('#ywYdjdRoot') : null);
     if(!root || root.__ydBound) return;
     root.__ydBound = true;
-    root.querySelectorAll('[data-yd-ch]').forEach(function(b){
-      b.addEventListener('click', function(){ _ydjdCh = b.getAttribute('data-yd-ch'); _ydjdUnit = null; ywYdjdRepaint(root); });
-    });
-    root.querySelectorAll('[data-yd-unit]').forEach(function(b){
-      b.addEventListener('click', function(){ _ydjdUnit = parseInt(b.getAttribute('data-yd-unit'),10) || 0; ywYdjdRepaint(root); });
-    });
-    const back = root.querySelector('[data-yd-back]');
-    if(back) back.addEventListener('click', function(){ _ydjdUnit = null; ywYdjdRepaint(root); });
-    const ck = root.querySelector('[data-yd-ck]');
-    if(ck) ck.addEventListener('click', function(){
-      const u = ((YW_YDJD_DATA[_ydjdCh])||[]).filter(function(x){ return x.id === _ydjdUnit; })[0];
-      if(!u) return;
-      const v = !ywYdjdDone(_ydjdCh, u.id);
-      /* R402：平台独立键统一走 kvSet（写后回读确认 + 配额腾挪），不用裸 localStorage 写 */
-      try{ S.kvSet(ywYdjdKey(_ydjdCh,u.id), v ? '1' : '0'); }catch(e){}
-      ck.classList.toggle('is-done', v);
-      ck.textContent = v ? '✅ 已学' : '□ 未学';
+    root.addEventListener('click', function(e){
+      const t = e.target;
+      if(!t || !t.closest) return;
+      const chBtn = t.closest('[data-yd-ch]');
+      if(chBtn){ _ydjdCh = chBtn.getAttribute('data-yd-ch'); _ydjdUnit = null; ywYdjdRepaint(root); return; }
+      const unitBtn = t.closest('[data-yd-unit]');
+      if(unitBtn){ _ydjdUnit = parseInt(unitBtn.getAttribute('data-yd-unit'),10) || 0; ywYdjdRepaint(root); return; }
+      if(t.closest('[data-yd-back]')){ _ydjdUnit = null; ywYdjdRepaint(root); return; }
+      const ck = t.closest('[data-yd-ck]');
+      if(ck){
+        const u = ((YW_YDJD_DATA[_ydjdCh])||[]).filter(function(x){ return x.id === _ydjdUnit; })[0];
+        if(!u) return;
+        const v = !ywYdjdDone(_ydjdCh, u.id);
+        try{ S.kvSet(ywYdjdKey(_ydjdCh,u.id), v ? '1' : '0'); }catch(e){}
+        ck.classList.toggle('is-done', v);
+        ck.textContent = v ? '✅ 已学' : '□ 未学';
+      }
     });
   }
 
@@ -4478,6 +4480,17 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
      R402：数学角 · 数学公式（内容完整迁入 SX_FORMULA_SECTIONS / SX_PI_ROWS）
      ============================================================ */
   let _sxFsSec = 0;
+  /* R403③：数学角内容卡点击后变绿（已掌握标记）。键按「板块::卡片序号」存，
+     走平台独立键 kvGet / kvSet，不进星星结算，不影响既有激励口径。 */
+  function sxFsKey(sec, idx){ return 'sx_fs_done::' + sec + '::' + idx; }
+  function sxFsDone(sec, idx){
+    try{ return String(S.kvGet(sxFsKey(sec, idx), '') || '') === '1'; }catch(e){ return false; }
+  }
+  function sxFsToggle(sec, idx){
+    const next = !sxFsDone(sec, idx) ? '1' : '0';
+    try{ S.kvSet(sxFsKey(sec, idx), next); }catch(e){}
+    return next === '1';
+  }
   function sxFormulaInner(){
     const secs = SX_FORMULA_SECTIONS || [];
     const i = Math.max(0, Math.min(secs.length - 1, _sxFsSec));
@@ -4493,7 +4506,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
         + '</tbody></table></div>';
     } else {
       body = '<div class="sx-fs-grid">' + (s.items||[]).map(function(it,k){
-        return '<div class="sx-fs-card sx-fs-c'+(k%6)+'"><div class="sx-fs-name">'+esc(it.n)
+        return '<div class="sx-fs-card sx-fs-c'+(k%6)+(sxFsDone(i,k)?' is-done':'')+'" data-fs-card="'+i+':'+k+'"><div class="sx-fs-name">'+esc(it.n)
           + (it.note ? '<span class="sx-fs-note">'+esc(it.note)+'</span>' : '') + '</div>'
           + (it.lines||[]).map(function(l){ return '<div class="sx-fs-line">'+l+'</div>'; }).join('')
           + '</div>';
@@ -4505,18 +4518,30 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
       + '<div class="sx-fs-tabs">'+tabs+'</div><div class="sx-fs-body">'+body+'</div></div>';
   }
   function sxFormula(){ _sxFsSec = 0; return sxFormulaInner(); }
+  /* R403③：同样改为一次事件委托 —— 板块切换只重绘 innerHTML，卡片点击直接切绿，
+     不再用 outerHTML 换节点（换节点会丢失滚动位置，也更容易出现「点一次就没反应」）。 */
   function sxFormulaBind(host){
     const root = (host && host.id === 'sxFormulaRoot') ? host : (host && host.querySelector ? host.querySelector('#sxFormulaRoot') : null);
     if(!root || root.__fsBound) return;
     root.__fsBound = true;
-    root.querySelectorAll('[data-fs-sec]').forEach(function(b){
-      b.addEventListener('click', function(){
-        _sxFsSec = parseInt(b.getAttribute('data-fs-sec'),10) || 0;
-        const fresh = sxFormulaInner();
-        root.outerHTML = fresh;
+    root.addEventListener('click', function(e){
+      const t = e.target;
+      if(!t || !t.closest) return;
+      const secBtn = t.closest('[data-fs-sec]');
+      if(secBtn){
+        _sxFsSec = parseInt(secBtn.getAttribute('data-fs-sec'),10) || 0;
+        /* 整块替换（sxFormulaInner 返回的是带 #sxFormulaRoot 的外层节点，不能塞进 innerHTML） */
+        root.outerHTML = sxFormulaInner();
         const nroot = document.getElementById('sxFormulaRoot');
         if(nroot) sxFormulaBind(nroot);
-      });
+        return;
+      }
+      const card = t.closest('[data-fs-card]');
+      if(!card) return;
+      const parts = String(card.getAttribute('data-fs-card') || '').split(':');
+      const sec = parseInt(parts[0],10) || 0, idx = parseInt(parts[1],10) || 0;
+      const on = sxFsToggle(sec, idx);
+      card.classList.toggle('is-done', on);
     });
   }
 
@@ -16307,15 +16332,25 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     return [...user, ...dailyRotate(sys, win, offset, everyN)];
   }
   // R295-2.1：好词逐词详解查询（194 词内置详解；自定义词回退成语库；均无则只显示原词）
+  /* R403⑩：释义索引 —— 原来每个词都要线性扫两遍种子（R402 合并词集约 900 词 × 千级种子），
+     每次渲染阅读页 / 收录书屋都会跑几十万次字符串比较，是刷新后点按发涩的主要来源之一。
+     改为首次建立 word→释义 的哈希索引，种子数组长度变化时才重建（种子是后加载的也不会取空）。 */
+  let _haociIdx = null, _haociIdxSig = '';
+  function haociDetailIdx(){
+    const a = window.HAOCI_DETAIL_SEED || [];
+    const b = window.CHENGYU_SEED || [];
+    const sig = a.length + '/' + b.length;
+    if(_haociIdx && _haociIdxSig === sig) return _haociIdx;
+    const m = Object.create(null);
+    for(let i=0;i<a.length;i++){ const d = a[i]; if(d && d.w && !m[d.w]) m[d.w] = { w:d.w, m:d.m || '', e:d.e || '' }; }
+    for(let i=0;i<b.length;i++){ const c = b[i]; if(c && c.word && !m[c.word]) m[c.word] = { w:c.word, m:c.meaning || '', e:c.example || '' }; }
+    _haociIdx = m; _haociIdxSig = sig;
+    return _haociIdx;
+  }
   function haociDetailOf(word){
-    const list = window.HAOCI_DETAIL_SEED || [];
-    let d = null;
-    for(let i=0;i<list.length;i++){ if(list[i] && list[i].w === word){ d = list[i]; break; } }
-    if(!d){
-      const cy = window.CHENGYU_SEED || [];
-      for(let i=0;i<cy.length;i++){ if(cy[i] && cy[i].word === word){ d = {w:word, m:cy[i].meaning||'', e:cy[i].example||''}; break; } }
-    }
-    return d;
+    if(!word) return null;
+    const m = haociDetailIdx();
+    return m[word] || null;
   }
   function haociWordsOf(body){
     return String(body||'').split(/[、，,；;。]/).map(s=>String(s).trim()).filter(Boolean);
@@ -16432,9 +16467,9 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       box = document.createElement('div');
       box.id = 'dailyLitInline';
       box.className = 'daily-lit-inline';
+      /* R403⑦：文学小常识内容卡已删除，该卡内保留【每日成语】+【今日金句】两张卡 */
       box.innerHTML = '<div class="dl-grid">'
         + '<div class="dl-item" id="dailyLitChengyu"></div>'
-        + '<div class="dl-item" id="dailyLitLore"></div>'
         + '</div>'
         /* R385-3：文学小常识下方新建【金句】内容卡 */
         + '<div class="dl-jinju" id="dailyJinju"></div>';
@@ -16468,6 +16503,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         out.push({ w: w, m: (dt && dt.m) || '', e: (dt && dt.e) || '' });
       });
     });
+    _hchjWordsCache = out;
     return out;
   }
   /* R300-1.1：【好词使用】改为覆盖「好词好句」板块的全部词语 —— 不再只取当日轮换的 1 组，
@@ -16495,7 +16531,11 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
   /* R402：好词好句（好词好句.docx 90 组）里的词语，去重后并入【词语积累】。
      去重口径：同一词条只保留一条；已有内置释义 / 例句的直接复用 haociDetailOf。
      这样「好词好句」与「词语积累」两处词条一一对应，不再各自重复列词。 */
+  /* R403⑩：好词好句词集只依赖内置种子（不随用户数据变化），算一次缓存复用，
+     避免每次渲染阅读页 / 收录书屋都重复拆词 + 查释义。 */
+  let _hchjWordsCache = null;
   function hchjWordsMerged(){
+    if(_hchjWordsCache) return _hchjWordsCache;
     const seen = {}, out = [];
     (HCHJ_SEED || []).forEach(function(e){
       String((e && e.w) || '').split(/[、，,；;。]/).forEach(function(raw){
@@ -16594,15 +16634,11 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
     // 逐词释义 / 例句已迁出到下方独立卡【好词使用】，不再拆散好词好句本身。
     /* R385-2：好句内容卡整卡删除（每日阅读 + 收录书屋同步下线），只保留好词。
        原 userW 好句与每日轮换好句都不再进入本栏。 */
-    const cnWordsItems = [
-      ...haociDisplayGroups()
-    ];
     // V19-5：日常交流 = 每日 1 个主题对话（6-7 句）
     // R56-6：主视图恢复三栏并列（语文 3 栏 + 英语 2 栏），归档内容不在此展示
     fillCol('#enColSpeak',   colContent('enSpeaking',1, 4), 'enSpeaking','en', true);
     fillCol('#enColPassage', r335TodayPassage(), 'enPassage', 'en');
-    /* R402：好词内容卡移入「词语积累」，排在标题下方单独一行 */
-    fillCol('#cnColWordsGroup', cnWordsItems, 'cnWords', 'cn');
+    /* R403⑦：好词词条行已按要求删除，词语积累卡只保留释义·例句网格 */
     // R296-3.2/3.3：词语积累（释义 + 例句）独立卡
     renderHaociUseCard(sysWords);
     // R402：好词好句内容卡（好词好句.docx 每日一组）
@@ -16636,8 +16672,8 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
      R390：好词使用不再单独发星，改为并入语文面板完成度（按当日词集全量核对，不受分页影响），
      集齐即发、缺一张即按同额扣回，奖励按天记录在 readingPanelDone，刷新/重进不会重复发放。 */
   function checkReadingPanelAllDone(silent){
-    /* R402：好词内容卡迁到 #cnColWordsGroup，与 #cnColWords（成语/常识/金句）一起仍属语文面板，集合不变 */
-    const PANELS = { cn:['cnColWords','cnColWordsGroup','cnColPoem','cnColPoemUse','cnColEssay'], en:['enColSpeak','enColPassage'] };
+    /* R403⑦：好词内容卡 / 文学小常识内容卡删除后，语文面板 = 每日积累（成语·金句）+ 古诗词鉴赏 + 古诗词应用 + 优秀作文 */
+    const PANELS = { cn:['cnColWords','cnColPoem','cnColPoemUse','cnColEssay'], en:['enColSpeak','enColPassage'] };
     let changed = false;
     Object.keys(PANELS).forEach(panel=>{
       let total = 0, done = 0;
@@ -17305,7 +17341,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
             <div class="bk-mini-title">${esc(_wx.t)}</div>
             <div class="bk-mini-body wx-mini-body">${esc(_wx.c)}</div>
             <div class="bk-mini-foot"><span class="bk-mini-count">🦥 已打卡 ${_wxCnt} 次</span>
-              <button class="bk-checkin-btn ${_wxDone?'done':''}" data-baike-checkin="文学小常识" title="${_wxDone?'已打卡':''}">${_wxDone?'✓ 已打卡':'点击打卡'}</button>
+              <button class="bk-checkin-btn ${_wxDone?'done':''}" data-baike-checkin="文学小常识" title="${_wxDone?'已打卡·再点取消':'点击打卡'}"></button>
             </div>
           </div>
         </div>
@@ -26374,6 +26410,94 @@ function renderKMAdmin(){
     showModal('#modalKMSetting');
   }
 
+  /* ============ R403④：设置项右下角独立保存键 ============
+     每个内容卡右下角一个「💾 保存」，点完当场写库并回刷该卡的数据，不再依赖弹窗底部
+     的全局「保存设置」；对市集 / 兑换 / 小卖部这类「改完即存」的卡，先把焦点的输入框
+     补发一次 change（iPad 上 change 可能不触发），保证刚改的价格也落地。 */
+  function r403FlushFocused(card){
+    try{
+      const a = document.activeElement;
+      if(card && a && card.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'SELECT')){
+        a.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }catch(e){}
+  }
+  function r403CardSave(kind){
+    const num = id => { const el = document.getElementById(id); const n = el ? parseFloat(el.value) : NaN; return isFinite(n) ? n : undefined; };
+    const chk = id => { const el = document.getElementById(id); return el ? !!el.checked : undefined; };
+    const card = document.querySelector('[data-r403-save="' + kind + '"]');
+    const group = card ? card.closest('.parent-edit-group') : null;
+    try{
+      if(kind === 'farmOpen'){
+        const patch = {};
+        const wd = chk('farmOpenWeekday'), we = chk('farmOpenWeekend'), ho = chk('farmOpenHoliday');
+        if(wd !== undefined) patch.weekday = wd;
+        if(we !== undefined) patch.weekend = we;
+        if(ho !== undefined) patch.holiday = ho;
+        const ws = document.getElementById('farmOpenWdStart'), wsn = document.getElementById('farmOpenWdEnd');
+        if(ws && /^\d{1,2}:\d{2}$/.test(ws.value || '')) patch.weekdayStart = ws.value;
+        if(wsn && /^\d{1,2}:\d{2}$/.test(wsn.value || '')) patch.weekdayEnd = wsn.value;
+        S.farmSaveOpen(patch);
+        renderFarmOpenDates(); renderFarmOpenStatus(); syncFarmLockBadge();
+        toast('✅ 种植园开放日期已保存并生效');
+        return;
+      }
+      if(kind === 'kmOpen'){
+        const cur = S.getKMSettings();
+        const open = Object.assign({}, cur.open || {});
+        const we = chk('kmOpenWeekend'), ho = chk('kmOpenHoliday');
+        if(we !== undefined) open.weekend = we;
+        if(ho !== undefined) open.holiday = ho;
+        if(typeof S.saveKMOpenNow === 'function') S.saveKMOpenNow(open); else S.saveKMSettings({ open: open });
+        renderKMOpenDates(); renderKMOpenStatus(); syncKMLockBadge();
+        toast('✅ 知识秘境开放日期已保存并生效');
+        return;
+      }
+      if(kind === 'kmDiff'){
+        const patch = {};
+        const r = num('kmRetries'), f = num('kmFogMs');
+        if(r !== undefined) patch.retries = r;
+        if(f !== undefined) patch.fogMs = f;
+        const h = document.getElementById('kmHintsOn');
+        if(h && h.value !== '') patch.hintsOn = (h.value === '1');
+        S.saveKMSettings(patch);
+        toast('✅ 难度与提示已保存并生效');
+        return;
+      }
+      if(kind === 'kmReward'){
+        const patch = {};
+        const p = num('kmPerLevel'), rc = num('kmRewardCorrect'), rl = num('kmRewardClear');
+        if(p !== undefined) patch.perLevel = p;
+        if(rc !== undefined || rl !== undefined){
+          const sr = {};
+          if(rc !== undefined) sr.correct = rc;
+          if(rl !== undefined) sr.clear = rl;
+          patch.starReward = sr;
+        }
+        S.saveKMSettings(patch);
+        toast('✅ 奖励设置已保存并生效');
+        return;
+      }
+      /* farmMarket / farmSell / farmShop：改完即存，这里只补发一次焦点输入的 change */
+      r403FlushFocused(group);
+      toast('✅ 已保存，修改已生效');
+    }catch(e){
+      toast('⚠️ 保存失败，请重试');
+    }
+  }
+  try{
+    if(typeof document !== 'undefined' && document.addEventListener){
+      document.addEventListener('click', function(e){
+        const b = e.target && e.target.closest ? e.target.closest('[data-r403-save]') : null;
+        if(!b) return;
+        e.preventDefault();
+        e.stopPropagation();
+        r403CardSave(b.getAttribute('data-r403-save'));
+      }, true);
+    }
+  }catch(e){}
+  try{ window.__r403CardSave = r403CardSave; }catch(e){}
+
   /* ============ R392-6②：游戏设置弹窗内置「种植园 / 知识秘境」主题卡 ============
      点击主题卡时把对应设置区整体搬到当前弹窗的内容区展示；离开时原样搬回，
      所有设置项的 id / 事件绑定 / 保存链路完全沿用，不复制 DOM、不产生重名节点。 */
@@ -27621,9 +27745,9 @@ function renderKMAdmin(){
     }
     // R60-3：补上 cnColPoem —— 此前漏绑「古诗词鉴赏」列，导致该栏打卡键点击无反应（打卡失效）
     // R300-1.2：补上 haociUseGrid —— 好词使用每张卡新增打卡键，与大阅读其余卡片同一套委托
-    /* R402③：新增的两个容器必须一并接入打卡委托 —— 词语积累的好词内容卡（#cnColWordsGroup）
-       与好词好句卡（#cnColHchj）。漏绑会导致这两张卡点了不打卡（静默失效）。 */
-    ['cnColWords','cnColWordsGroup','cnColHchj','cnColPoem','cnColPoemUse','cnColEssay','enColSpeak','enColPassage','haociUseGrid','r335VocabList'].forEach(id=>{
+    /* R403③：好词好句卡（#cnColHchj）必须留在打卡委托数组内，漏绑会点了不打卡；
+       R403⑦ 已删除好词内容卡容器，数组同步去掉该 id。 */
+    ['cnColWords','cnColHchj','cnColPoem','cnColPoemUse','cnColEssay','enColSpeak','enColPassage','haociUseGrid','r335VocabList'].forEach(id=>{
       const el = document.getElementById(id);
       if(el && !el._riCheckinBound){ el._riCheckinBound = true; el.addEventListener('click', onRiCheckin); }
     });
