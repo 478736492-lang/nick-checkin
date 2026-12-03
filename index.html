@@ -45,7 +45,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=171bbf1d9de5">
+<link rel="stylesheet" href="./app_core.css?v=33d89b9e8af3">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -1343,17 +1343,15 @@
         <!-- R312-4：三行排版 —— ①好词好句（保持原宽度）+ 好词使用（自适应剩余宽度）
              ②古诗词鉴赏（卡内从左到右：古诗 / 诗词大意和创作背景 / 赏析） ③优秀作文 -->
         <div class="rd-cn-row rd-cn-row-1">
-          <!-- R402：①【词语积累】（原「好词使用」）承接原「好词好句」卡内的好词内容卡，
-               好词内容卡排在标题下方单独一行；②【文学小常识】独立成卡（好词好句内容卡已移出）。 -->
+          <!-- R403⑥⑦：词语积累与好词好句两张内容卡等宽并列；原好词词条行与
+               文学小常识那组卡及其标题一并删除，该卡内保留【每日成语】【今日金句】。 -->
           <div class="r402-cn-stack" data-page-node-id="R402cnStack">
             <div class="haoci-use-card" id="haociUseCard" data-page-node-id="R296haociUseCard">
               <div class="reading-col-head" data-page-node-id="R296haociUseHead">✨ 词语积累 <span class="haoci-use-hint">释义 · 例句</span><span class="haoci-use-count" id="haociUseCount"></span></div>
-              <div class="r402-wordrow" id="cnColWordsGroup" data-page-node-id="R402wordRow"></div>
               <div class="haoci-use-grid" id="haociUseGrid" data-page-node-id="R296haociUseGrid"></div>
               <div class="haoci-use-pager" id="haociUsePager"></div>
             </div>
             <div class="reading-col rc-words" data-page-node-id="YnDSWSGjXRzN9iG8bA0pna">
-              <div class="reading-col-head" data-page-node-id="deui0OHJjcasEiMoprh5UZ">📖 文学小常识</div>
               <div class="reading-col-list" id="cnColWords" data-page-node-id="Ac2SVKddwA2KW6jU2VEmcE"></div>
             </div>
           </div>
@@ -2464,6 +2462,35 @@
       <div class="parent-edit-hint" data-page-node-id="R83farmHint">📌 在此调整种植园排版（列数 × 行数）、管理农场市集（种子/水/阳光/肥料）与云上小卖部（礼物）；所有修改只对家长模式可见、可编辑。</div>
       <!-- R394：设置卡两列排布 —— 货币管理在种植园排版左侧；云上小卖部在作物兑换金币右侧 -->
       <div class="r394-farm-grid">
+      <!-- R402：种植园「游戏开放日期」独立设置卡 —— 只控制种植园，与知识秘境互不影响；R403②：移到货币管理与种植园排版上方 -->
+      <div class="parent-edit-group r402-farm-open-card" data-page-node-id="R402farmOpenGrp">
+        <div class="peg-title" data-page-node-id="R402farmOpenTitle">📅 种植园开放日期</div>
+        <div class="km-open-hint" id="farmOpenToday" data-page-node-id="R402farmOpenToday">--</div>
+        <label class="km-open-chk" data-page-node-id="R402farmWeekdayLbl">
+          <input type="checkbox" id="farmOpenWeekday" style="width:auto" data-page-node-id="R402farmWeekday"> 工作日限时段开放
+          <input type="time" id="farmOpenWdStart" class="peg-input" style="width:auto;min-height:30px" data-page-node-id="R402farmWdStart">
+          <span>~</span>
+          <input type="time" id="farmOpenWdEnd" class="peg-input" style="width:auto;min-height:30px" data-page-node-id="R402farmWdEnd">
+        </label>
+        <label class="km-open-chk" data-page-node-id="R402farmWeekendLbl">
+          <input type="checkbox" id="farmOpenWeekend" style="width:auto" data-page-node-id="R402farmWeekend"> 周末开放（周六 / 周日）
+        </label>
+        <label class="km-open-chk" data-page-node-id="R402farmHolidayLbl">
+          <input type="checkbox" id="farmOpenHoliday" style="width:auto" data-page-node-id="R402farmHoliday"> 法定节假日开放（按国家放假安排）
+        </label>
+        <div class="km-open-add" data-page-node-id="R402farmOpenAdd">
+          <span class="km-open-add-tip" data-page-node-id="R402farmOpenTip">自定义开放日（可选时段，留空=全天）：</span>
+          <input type="date" id="farmOpenDateInput" class="peg-input" data-page-node-id="R402farmDateInput">
+          <input type="time" id="farmOpenTimeStart" class="peg-input" style="width:auto;min-height:30px" title="开始时间，留空=全天" data-page-node-id="R402farmTimeStart">
+          <span>~</span>
+          <input type="time" id="farmOpenTimeEnd" class="peg-input" style="width:auto;min-height:30px" title="结束时间，留空=全天" data-page-node-id="R402farmTimeEnd">
+          <button type="button" class="pbtn small" id="btnFarmOpenAdd" data-page-node-id="R402farmAddBtn">＋ 添加开放日</button>
+        </div>
+        <div class="km-open-list" id="farmOpenDateList" data-page-node-id="R402farmDateList"></div>
+        <div class="r403-save-row">
+          <button type="button" class="pbtn r403-save-btn" data-r403-save="farmOpen">💾 保存</button>
+        </div>
+      </div>
       <div class="parent-edit-group r393-farm-cur r394-farm-cur" data-page-node-id="R150farmCurGrp">
         <div class="peg-title" data-page-node-id="R150farmCurTitle">💰 货币管理（星星 / 水滴 / 阳光 / 肥料 / 金币）</div>
         <div class="farm-cur-row">
@@ -2525,44 +2552,27 @@
           <button class="pbtn" id="btnFarmEditReset" data-page-node-id="R362B3PWJjTfmEUZ2mncRp">↺ 恢复默认</button>
         </div>
       </div>
-      <!-- R402：种植园「游戏开放日期」独立设置卡 —— 只控制种植园，与知识秘境互不影响 -->
-      <div class="parent-edit-group r402-farm-open-card" data-page-node-id="R402farmOpenGrp">
-        <div class="peg-title" data-page-node-id="R402farmOpenTitle">📅 种植园开放日期</div>
-        <div class="km-open-hint" id="farmOpenToday" data-page-node-id="R402farmOpenToday">--</div>
-        <label class="km-open-chk" data-page-node-id="R402farmWeekdayLbl">
-          <input type="checkbox" id="farmOpenWeekday" style="width:auto" data-page-node-id="R402farmWeekday"> 工作日限时段开放
-          <input type="time" id="farmOpenWdStart" class="peg-input" style="width:auto;min-height:30px" data-page-node-id="R402farmWdStart">
-          <span>~</span>
-          <input type="time" id="farmOpenWdEnd" class="peg-input" style="width:auto;min-height:30px" data-page-node-id="R402farmWdEnd">
-        </label>
-        <label class="km-open-chk" data-page-node-id="R402farmWeekendLbl">
-          <input type="checkbox" id="farmOpenWeekend" style="width:auto" data-page-node-id="R402farmWeekend"> 周末开放（周六 / 周日）
-        </label>
-        <label class="km-open-chk" data-page-node-id="R402farmHolidayLbl">
-          <input type="checkbox" id="farmOpenHoliday" style="width:auto" data-page-node-id="R402farmHoliday"> 法定节假日开放（按国家放假安排）
-        </label>
-        <div class="km-open-add" data-page-node-id="R402farmOpenAdd">
-          <span class="km-open-add-tip" data-page-node-id="R402farmOpenTip">自定义开放日（可选时段，留空=全天）：</span>
-          <input type="date" id="farmOpenDateInput" class="peg-input" data-page-node-id="R402farmDateInput">
-          <input type="time" id="farmOpenTimeStart" class="peg-input" style="width:auto;min-height:30px" title="开始时间，留空=全天" data-page-node-id="R402farmTimeStart">
-          <span>~</span>
-          <input type="time" id="farmOpenTimeEnd" class="peg-input" style="width:auto;min-height:30px" title="结束时间，留空=全天" data-page-node-id="R402farmTimeEnd">
-          <button type="button" class="pbtn small" id="btnFarmOpenAdd" data-page-node-id="R402farmAddBtn">＋ 添加开放日</button>
-        </div>
-        <div class="km-open-list" id="farmOpenDateList" data-page-node-id="R402farmDateList"></div>
-      </div>
       <div class="parent-edit-group r393-farm-market r394-wide" data-page-node-id="R83farmMarketGrp">
         <div class="peg-title" data-page-node-id="qvi7DFg2FE8XoWu8fHvNM5">🛒 农场市集（种子 / 水 / 阳光 / 肥料）</div>
         <div id="farmSetMarketList" class="peg-shop-list" data-page-node-id="R83farmMarketList"></div>
+        <div class="r403-save-row">
+          <button type="button" class="pbtn r403-save-btn" data-r403-save="farmMarket">💾 保存</button>
+        </div>
       </div>
       <div class="parent-edit-group r394-farm-sell" data-page-node-id="R296farmSellGrp">
         <div class="peg-title" data-page-node-id="R296farmSellTitle">💰 作物兑换金币（成熟卖出回收价）</div>
         <div id="farmSetSellList" class="peg-shop-list" data-page-node-id="R296farmSellList"></div>
+        <div class="r403-save-row">
+          <button type="button" class="pbtn r403-save-btn" data-r403-save="farmSell">💾 保存</button>
+        </div>
         <div class="farm-cur-hint" data-page-node-id="R296farmSellHint">修改后即时生效：种植园「仓库 → 卖」与卖出结算都按这里的金币数计价。</div>
       </div>
       <div class="parent-edit-group r394-farm-shop" data-page-node-id="R83farmShopGrp">
         <div class="peg-title" data-page-node-id="hELnK9ByzhZNtuMmiYPKhe">🎁 云上小卖部（礼物）</div>
         <div id="farmSetShopList" class="peg-shop-list" data-page-node-id="R83farmShopList"></div>
+        <div class="r403-save-row">
+          <button type="button" class="pbtn r403-save-btn" data-r403-save="farmShop">💾 保存</button>
+        </div>
       </div>
       </div>
     </div>
@@ -2707,8 +2717,7 @@
     </div>
     <div class="modal-body" style="overflow-y:auto" id="settingsKMBody" data-page-node-id="R85modalKMBody">
       <div class="parent-edit-hint" data-page-node-id="R85modalKMHint">📌 调整知识秘境闯关难度、奖励星星、题库与开放日期。</div>
-      <div id="kmaWrap" class="kma-embed" data-page-node-id="R217kmMergedWrap"></div>
-      <!-- R402：知识秘境「游戏开放日期」独立设置卡 —— 只控制知识秘境；默认周六 / 周日 / 法定节假日开放 -->
+      <!-- R402：知识秘境「游戏开放日期」独立设置卡 —— 只控制知识秘境；默认周六 / 周日 / 法定节假日开放。R403③：移到题库管理与数据管理上方 -->
       <div class="parent-edit-group r397-km-open-card" data-page-node-id="R121kmOpenGrp">
         <div class="peg-title" data-page-node-id="R121kmOpenTitle">📅 知识秘境开放日期</div>
         <div class="km-open-hint" id="kmOpenToday" data-page-node-id="R121kmOpenToday">--</div>
@@ -2727,7 +2736,11 @@
           <button type="button" class="pbtn small" id="btnKMOpenAdd" data-page-node-id="R121kmOpenAddBtn">＋ 添加开放日</button>
         </div>
         <div class="km-open-list" id="kmOpenDateList" data-page-node-id="R121kmOpenList"></div>
+        <div class="r403-save-row">
+          <button type="button" class="pbtn r403-save-btn" data-r403-save="kmOpen">💾 保存</button>
+        </div>
       </div>
+      <div id="kmaWrap" class="kma-embed" data-page-node-id="R217kmMergedWrap"></div>
       <div class="r397-km-cards">
 <div class="parent-edit-group" data-page-node-id="R85kmDiffGrp">
         <div class="peg-title" data-page-node-id="R85kmDiffTitle">⚔️ 难度与提示</div>
@@ -2747,6 +2760,9 @@
             </select>
           </label>
         </div>
+        <div class="r403-save-row">
+          <button type="button" class="pbtn r403-save-btn" data-r403-save="kmDiff">💾 保存</button>
+        </div>
       </div>
             <div class="parent-edit-group" data-page-node-id="R85kmRewardGrp">
         <div class="peg-title" data-page-node-id="R85kmRewardTitle">⭐ 奖励设置</div>
@@ -2754,6 +2770,9 @@
           <label data-page-node-id="R85kmPerLevelLbl">每关题数 <input type="number" id="kmPerLevel" class="peg-input" min="10" max="200" step="10" data-page-node-id="R85kmPerLevel"> 题</label>
           <label data-page-node-id="R85kmCorrectLbl">答对奖励 <input type="number" id="kmRewardCorrect" class="peg-input" min="0" max="20" step="1" data-page-node-id="R85kmCorrect"> ⭐</label>
           <label data-page-node-id="R85kmClearLbl">通关奖励 <input type="number" id="kmRewardClear" class="peg-input" min="0" max="50" step="1" data-page-node-id="R85kmClear"> ⭐</label>
+        </div>
+        <div class="r403-save-row">
+          <button type="button" class="pbtn r403-save-btn" data-r403-save="kmReward">💾 保存</button>
         </div>
       </div>
       </div>
@@ -6737,7 +6756,7 @@ window.XS_A2_VOCAB = [
 <script src="./app_img_store.js?v=65ff44f5178b"></script>
 <script src="./app_persist.js?v=c09ba114f539"></script>
 <script src="./app_store.js?v=e2274b9efabb"></script>
-<script src="./app_core.js?v=6c06f0574e86"></script>
+<script src="./app_core.js?v=d8f60fd12ddb"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
