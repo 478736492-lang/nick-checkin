@@ -10725,7 +10725,8 @@ body.theme-light-r271 .sidebar,body.theme-light-r271 .page-title,body.theme-ligh
    旧写法行1=1fr 2fr（2 列 / 1 个 gap）、行2=三等分（3 列 / 2 个 gap），
    同为 1/3 但扣掉的 gap 数不同，实际差 gap/3（约 4px）。改用相同三轨道后，
    好词好句与古诗词鉴赏宽度严格一致。R315 的 1:2 比例仍由 span 1 / span 2 保持。 */
-.reading-cn .rd-cn-row-1{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* R403⑥：第一行只剩两张卡（词语积累 / 好词好句），改为两等分轨道 */
+.reading-cn .rd-cn-row-1{grid-template-columns:repeat(2,minmax(0,1fr))}
 .reading-cn .rd-cn-row-1>.rc-words{grid-column:span 1}
 .reading-cn .rd-cn-row-1>.haoci-use-card{grid-column:span 2}
 /* R317-3：第二行三卡「等宽」 —— 古诗词鉴赏 / 古诗词应用 / 优秀作文 三张卡宽度一致。 */
@@ -11669,7 +11670,8 @@ button,.pbtn,.primary-btn,.nav-btn,[data-go],[data-check],[data-r319-act],
    ============================================================ */
 .page-reading .reading-cn .reading-cols{display:flex;flex-direction:column;gap:16px;align-items:stretch}
 .page-reading .reading-cn .rd-cn-row{display:grid;gap:16px;align-items:stretch;width:100%;min-width:0}
-.page-reading .reading-cn .rd-cn-row-1{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+/* R403⑥：词语积累与好词好句等宽（原 1fr : 2fr） */
+.page-reading .reading-cn .rd-cn-row-1{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .page-reading .reading-cn .rd-cn-row-2{grid-template-columns:repeat(3,minmax(0,1fr))}
 .page-reading .reading-cn .rd-cn-row>*{grid-column:auto !important;width:100%;min-width:0}
 .page-reading .reading-cn .rd-cn-row>.reading-col,
@@ -13833,7 +13835,8 @@ body.theme-dark-r271 [style*="background-image"]{
    R402：大阅读第一行重排 —— 词语积累（含好词内容卡单独一行）+ 文学小常识 左栏，
    好词好句（好词好句.docx）右栏；两卡位置互换。
    ============================================================ */
-.reading-cn .rd-cn-row-1>.r402-cn-stack{grid-column:span 2;min-width:0}
+/* R403⑥：第一行改为两张等宽卡 —— 词语积累（含卡内每日成语/今日金句）与好词好句各占 1 份宽 */
+.reading-cn .rd-cn-row-1>.r402-cn-stack{grid-column:span 1;min-width:0}
 .reading-cn .rd-cn-row-1>.r402-hchj{grid-column:span 1;min-width:0}
 .r402-cn-stack{display:flex;flex-direction:column;gap:2mm;min-width:0}
 .r402-cn-stack>.haoci-use-card{margin:0}
@@ -13908,4 +13911,35 @@ body.theme-dark-r271 [style*="background-image"]{
 .bk-box-wenxue .bc-name{color:var(--tone-800)}
 .bk-box-wenxue .bk-mini{border-left:4px solid var(--tone-400)}
 .wx-mini-body{white-space:pre-line;max-height:230px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:13.5px;line-height:1.75}
+
+/* ============================================================
+   R403
+   ① 种植园排版四个控件（列数 / 行数 / 间距 / 地块）与内容框高度压到原来的 1/3：
+      原 28px → 10px（≈1/3），字号同步缩小，整张「种植园排版」卡随之变矮。
+   ③ 数学角 · 数学公式内容卡点击后变绿（已掌握标记），配色走局部令牌。
+   ④ 种植园设置 / 知识秘境设置各内容卡右下角的独立保存键。
+   ============================================================ */
+.r394-farm-grid [data-page-node-id="R83farmLayoutGrp"] .peg-input-grid{gap:3px 6px}
+.r394-farm-grid [data-page-node-id="R83farmLayoutGrp"] .peg-input-grid > label{min-height:10px;font-size:9px;gap:4px;line-height:10px}
+.r394-farm-grid [data-page-node-id="R83farmLayoutGrp"] .peg-input,
+.r394-farm-grid [data-page-node-id="R83farmLayoutGrp"] select.peg-input{
+  height:10px;min-height:10px;line-height:9px;padding:0 3px;font-size:9px;box-sizing:border-box}
+.r394-farm-grid [data-page-node-id="R83farmLayoutGrp"] .peg-farm-row{gap:3px;margin-bottom:4px}
+.r394-farm-grid [data-page-node-id="R83farmLayoutGrp"] .peg-farm-actions{gap:4px}
+.r394-farm-grid [data-page-node-id="R83farmLayoutGrp"] .peg-farm-actions .primary-btn,
+.r394-farm-grid [data-page-node-id="R83farmLayoutGrp"] .peg-farm-actions .pbtn{
+  height:10px;min-height:10px;line-height:9px;padding:0 6px;font-size:9px;box-sizing:border-box}
+
+/* ③ 数学角公式卡：点击后整卡转绿（圆角与左侧色条同步变绿） */
+.sx-fs{--sx-done-bg:#e9f8ee;--sx-done-line:#2f9e5b;--sx-done-ink:#1c6b3c}
+.sx-fs-card.is-done{background:var(--sx-done-bg);border-color:var(--sx-done-line);border-left-color:var(--sx-done-line);box-shadow:0 6px 16px rgba(47,158,91,.18)}
+.sx-fs-card.is-done .sx-fs-name{color:var(--sx-done-ink)}
+.sx-fs-card.is-done .sx-fs-line{color:var(--sx-done-ink)}
+
+/* ④ 各设置项右下角独立保存键 */
+.r403-save-row{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px}
+.r403-save-row .r403-save-btn{min-width:76px;height:26px;min-height:26px;padding:0 12px;font-size:12px;font-weight:800;line-height:24px;box-sizing:border-box}
+
+/* R403②：种植园开放日期卡在「货币管理 / 种植园排版」上方通栏展示 */
+.r394-farm-grid > .r402-farm-open-card{grid-column:1 / -1;margin-bottom:0}
 
