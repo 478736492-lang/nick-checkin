@@ -4982,6 +4982,7 @@ select.peg-input{min-width:110px;max-width:210px;cursor:pointer}
   /* 首页网格：横屏下左栏略放宽，头像卡更舒展 */
   .home-grid{grid-template-columns:260px 1fr}
 
+
   /* 内容网格在宽屏下缩小 minmax，铺满更多列 */
   .yuwen-grid{grid-template-columns:repeat(auto-fill,minmax(212px,1fr))}
   .sh-poem-grid{grid-template-columns:repeat(auto-fill,minmax(262px,1fr))}
@@ -14002,4 +14003,33 @@ body.theme-dark-r271 [style*="background-image"]{
 .r394-farm-grid [data-page-node-id="R83farmLayoutGrp"] select.peg-input{
   height:3px;min-height:3px;line-height:2px;padding:0 1px;font-size:3px;box-sizing:border-box}
 .r394-farm-grid [data-page-node-id="R83farmLayoutGrp"] .peg-farm-row{gap:1px;margin-bottom:1px}
+
+/* ============================================================
+   🔴 R405⑤【iPad 横屏与电脑显示一致 + 触摸/安全区适配】
+   ============================================================ */
+/* ① 首页三列：iPad 横屏 1024~1366 中列原本被压到 315px（电脑 668px），
+   横幅标题 39px+nowrap 溢出被裁；窄屏修复只覆盖 max-width:1023 / 竖屏，
+   1024 横屏落在缝隙。这里让两侧收窄、标题自适应折行，与电脑观感一致。 */
+@media (min-width:1024px) and (orientation:landscape) and (max-width:1366px){
+  .wp-grid{grid-template-columns:minmax(150px,190px) minmax(0,1fr) minmax(210px,250px)}
+  .wp-banner-title{font-size:clamp(20px,3vw,32px);letter-spacing:2px;padding:8px 14px}
+  .wp-banner-title .wp-bt-l1,.wp-banner-title .wp-bt-l2{white-space:normal;overflow-wrap:anywhere}
+  .wp-banner-title .wp-bt-l2{font-size:clamp(17px,2.6vw,28px);letter-spacing:3px;padding-left:0}
+  .wp-slogan-zh{font-size:clamp(15px,1.8vw,22px)}
+}
+/* ② 触摸设备 :hover 粘滞：iPad 点过的按钮保持 translateY/高亮，电脑鼠标移开即恢复。
+   在 hover:none 设备上复位纯装饰性 hover 位移，保持点击反馈由 active 态承担。 */
+@media (hover:none){
+  .nav-btn:hover,.xs-card:hover,.farm-plot:hover,.nw-card:hover,.yw-round-btn:hover,
+  .wp-card:hover,.reading-item:hover,.bk-mini:hover,.wp-task-item:hover{
+    transform:none!important;
+  }
+}
+/* ③ PWA standalone 安全区：viewport-fit=cover + black-translucent 下，
+   状态栏/Home Indicator 会盖住固定元素；补 env() 内边距（Safari 忽略则为 0，无副作用）。 */
+@supports (padding:env(safe-area-inset-top)){
+  .sidebar{padding-top:calc(14px + env(safe-area-inset-top))}
+  .toast{bottom:calc(24px + env(safe-area-inset-bottom))}
+  .parent-edit-fab{bottom:calc(88px + env(safe-area-inset-bottom))}
+}
 
