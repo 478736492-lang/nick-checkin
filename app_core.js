@@ -1284,6 +1284,30 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
       return html.slice(0, i) + pre + html.slice(i);
     }catch(e){ return html; }
   }
+
+  /* R406⑤：把【历史专题】页注入中华通史原型。
+     素材来自 zhts_topic_seed.js（window.ZHTS_TOPIC_SEED = { css, body, js }），
+     全部导入自「中国历史十大专题弹窗页-4.html」：11 个专题的卡片网格 + 弹窗内的
+     蛇形节点链条 / 对照表 / 人物卡 / 总结块。
+     注入方式只在 srcdoc 字符串上做三处锚点替换，不改动原型自身的 render / go / PAGES；
+     入口按钮刻意不挂 data-act，因此原型的事件委托不会接管它，交互由素材脚本自己处理。 */
+  function r406DecorateTopic(html){
+    try{
+      const _T = (typeof window !== 'undefined' && window.ZHTS_TOPIC_SEED) || null;
+      if(!_T || !_T.css || !_T.body || !_T.js) return html;
+      if(String(html).indexOf('id="ztTopicRoot"') >= 0) return html;
+      let _o = html;
+      /* ① 样式：落在 </head> 前，类名全部 zt- 前缀 / #ztTopicRoot、#ztTopicMask 作用域内 */
+      _o = _o.replace('</head>', function(){ return '<style id="r406TopicCss">' + _T.css + '</style></head>'; });
+      /* ② 首页入口：插在「学习报告」左侧 */
+      const _btn = '<button class="btn" data-zt="open">📜 历史专题</button>\n          '
+        + '<button class="btn" data-act="nav" data-v="progress">📊 学习报告</button>';
+      _o = _o.replace('<button class="btn" data-act="nav" data-v="progress">📊 学习报告</button>', function(){ return _btn; });
+      /* ③ 全屏页 + 弹窗 + 运行脚本：落在 </body> 前 */
+      _o = _o.replace('</body>', function(){ return _T.body + '<script>' + _T.js + '<\/script></body>'; });
+      return _o;
+    }catch(e){ return html; }
+  }
   try{
     window.addEventListener('message', function(e){
       const d = e && e.data;
@@ -1339,7 +1363,7 @@ window.__KM_BG_DATA_INLINE__={"KM_CHINESE":"./assets/ae85f5594938.jpg","KM_MATH"
     /* R367-持久化2：iPad Safari 里 srcdoc iframe 的存储域可能被隔离 / 拒绝。
        进入通史前把宿主同源的 zhts_* 存档注入 iframe，并把 iframe 的每次写入
        同步回宿主 localStorage（见 message 监听），刷新与版本更新都能读回同一份数据。 */
-    const _html = r367DecorateZhtsHtml(html);
+    const _html = r406DecorateTopic(r367DecorateZhtsHtml(html));
     if(f.getAttribute('srcdoc') !== _html) f.setAttribute('srcdoc', _html);
     applyZhtsJumpView();
   }
@@ -8219,7 +8243,7 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
       const _interj = (G[0] && G[0].blocks && G[0].blocks[9]!=null) ? G[0].blocks[9] : null;
       const _blkHtml = _egBlockHtml;
       // R250-6 的分区卡片集合整体移入独立内容页（该词类章节全部知识块 + 原十大词类对应块 + 感叹词块，末卡置首保留）
-      const _detailCardsHtml = (si)=>{
+      const _detailCardList = (si)=>{
         const sub = CILEI_SUBS[si] || CILEI_SUBS[0];
         const subSec = G.filter(s=>s.key===sub.key)[0] || null;
         const subKey = subSec ? ('eg_' + subSec.key) : ('eg_unknown'+si);
@@ -8230,8 +8254,17 @@ window.EN_SENTENCE_MERGE = EN_SENTENCE_MERGE; // R206-2：导入结果（新增�
         if(si === CILEI_SUBS.length-1 && _interj) cards.push({cid:'eg_cilei#c9', b:_interj});
         // R250-6：把该词类分区最后一张内容卡片调整至首位展示
         if(cards.length > 1) cards.unshift(cards.pop());
-        return cards.map(c=>_blkHtml(c.cid, c.b)).join('');
+        /* R406②：按「页面实际展示顺序」删卡 ——
+           ① 每个词类页删除展示首张（轮转后即该词类在「十大词类」里的总览块；
+              副词页轮转后首张是感叹词块，同样删除）；
+           ② 副词页再删除展示末张（即「十大词类」⑤副词总览块）。 */
+        if(cards.length) cards.shift();
+        if(si === CILEI_SUBS.length-1 && cards.length) cards.pop();
+        return cards;
       };
+      /* R406②：测试钩子 —— 返回指定词类页实际展示的内容卡 cid 列表（闭包内函数需挂 window 才能被校验脚本读到） */
+      try{ window.__r406EgCards = _detailCardList; }catch(e){}
+      const _detailCardsHtml = (si)=> _detailCardList(si).map(c=>_blkHtml(c.cid, c.b)).join('');
       /* R260-6.3：词类按键行 —— 与八种时态的 .eg-tense-nav 完全同款：
          常驻 sticky 标题栏内、一行排开、当前项高亮、点击直接切换（不再有「返回 → 再点」两级跳）。 */
       const cileiNavHtml = (active)=>`<div class="eg-cilei-navbar eg-tense-nav">${CILEI_SUBS.map((s,si)=>
