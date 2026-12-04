@@ -45,9 +45,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=1c680cf8b36e">
+<link rel="stylesheet" href="./app_core.css?v=6c13e78ba698">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
+
+<!-- R407-1：首屏加载条。脚本改为 defer 后页面能先画出来，
+     但仍要几秒才可点。这条纯 CSS 的进度条给出「正在加载」的明确反馈，
+     app 启动完成时由 html[data-booted] 收起；不依赖任何脚本即可显示。 -->
+<div class="r407-bootbar" id="r407BootBar" aria-hidden="true"><i></i></div>
 
 <!-- ========== 左侧竖列导航（V37：删 sidebar-banner，字移至首页左卡顶部） ========== -->
 <aside class="sidebar" data-page-node-id="yofGrDQcD55KpxaQgZLeIM">
@@ -3405,61 +3410,61 @@
 <div id="toast" class="toast" hidden data-page-node-id="A8m1OtrOsBjNP54RAjRYxk"></div>
 
 <!-- V14 词汇+语法 种子数据（先于 store.js 加载） -->
-<script src="./assets/seed_seed_data_v14.js?v=e37e46ae8fc0"></script>
+<script defer src="./assets/seed_seed_data_v14.js?v=7c3722648d1f"></script>
 <!-- V71 课文朗读数据（先于 app.js 加载，app.js 的 ywKewen 依赖 window.YW_KEWEN） -->
-<script src="./assets/seed_yw_kewen_data.js?v=29b382156bd9"></script>
+<script defer src="./assets/seed_yw_kewen_data.js?v=e30cbcc491de"></script>
 <!-- R23 生字听写三表数据（先于 app.js 加载，ywShengzi 依赖 window.YW_SHENGZI_3S） -->
-<script src="./assets/seed_yw_shengzi_3s_data.js?v=d7d4b9e2e168"></script>
+<script defer src="./assets/seed_yw_shengzi_3s_data.js?v=461e41549c12"></script>
 <!-- R24-5 英语小知识·语法体系数据（先于 app.js 加载，enGrammar 读取 window.EN_GRAMMAR） -->
-<script src="./assets/seed_en_grammar_data.js?v=02f0ce2b45ab"></script>
+<script defer src="./assets/seed_en_grammar_data.js?v=26be9217a6cb"></script>
 <!-- 需求③：大阅读扩展种子数据（先于 store.js 加载，store.js 的 getReading 优先读取 window.READING_SEED_V15） -->
-<script src="./assets/seed_reading_seed_v15.js?v=8e6623017c0e"></script>
+<script src="./assets/seed_reading_seed_v15.js?v=5d947e98ab4f" type="application/x-r399-lazy"></script>
 <!-- R273-6：文学小常识 298 条（好词好句每日卡 + 收录书屋文学小常识详情页读取 window.WENXUE_CHANGSHI_SEED） -->
-<script src="./assets/seed_wenxue_changshi_seed.js?v=ca35d003dbdf"></script>
+<script defer src="./assets/seed_wenxue_changshi_seed.js?v=bbce5388c3d9"></script>
 <!-- R385：金句 168 组（普通句子 / 高分金句成对，每日阅读金句卡 + 收录书屋高分金句读取 window.JINJU_SEED） -->
-<script src="./assets/seed_jinju_seed.js?v=171906ffe407"></script>
+<script defer src="./assets/seed_jinju_seed.js?v=d91d52efde9f"></script>
 <!-- 需求⑥：新世界·拓展素养种子数据（先于 app.js 加载，szSlot 读取 window.SUZHI_SEED） -->
-<script src="./assets/seed_suzhi_seed.js?v=90d48b7a06d9"></script>
+<script src="./assets/seed_suzhi_seed.js?v=200b81fdc1de" type="application/x-r399-lazy"></script>
 <!-- 百科大讲堂种子数据（先于 store.js 加载，baikeLib 读取 window.BAIKE_SEED） -->
-<script src="./assets/seed_baike_seed.js?v=50d6ad2a1e96" type="application/x-r399-lazy"></script>
+<script src="./assets/seed_baike_seed.js?v=7dfee7a0674b" type="application/x-r399-lazy"></script>
 <!-- 大阅读·日常交流种子数据（先于 store.js 加载，getEnSpeakingTopics 读取 window.EN_SPEAKING_SEED） -->
-<script src="./assets/seed_en_speaking_seed.js?v=76855f3dff3d"></script>
-<script src="./assets/seed_en_essay_seed.js?v=c35363cad57c"></script>
-<script src="./assets/seed_en_essay_300_seed.js?v=8338a1165297" type="application/x-r399-lazy"></script>
+<script defer src="./assets/seed_en_speaking_seed.js?v=d60ffcf3605a"></script>
+<script defer src="./assets/seed_en_essay_seed.js?v=a4e9528ff78a"></script>
+<script src="./assets/seed_en_essay_300_seed.js?v=2442c28221aa" type="application/x-r399-lazy"></script>
 <!-- R334-2.1：作文300篇追加 70 篇（七年级范文 + 逐篇中文译文，app.js 的 enEssay300Raw 合并读取） -->
-<script src="./assets/seed_en_essay_r334_seed.js?v=3bd3c1f12835" type="application/x-r399-lazy"></script>
+<script src="./assets/seed_en_essay_r334_seed.js?v=ef4e7035d90a" type="application/x-r399-lazy"></script>
 <!-- 新世界·语文专区「作文素材」种子数据（先于 app.js 加载，ywSucai 读取 window.ZUOWEN_SC_SEED） -->
-<script src="./assets/seed_zuowen_sc_seed.js?v=0c79baaa0d09"></script>
+<script defer src="./assets/seed_zuowen_sc_seed.js?v=0b74b73f3b75"></script>
 <!-- V73-Req4：上海(统编版) 1-5 年级课内古诗文（先于 app.js 加载，ywGushi/ywWenyan 读取 window.YW_SH_GUSHICI） -->
-<script src="./assets/seed_yw_sh_gushi.js?v=f41288707d1e"></script>
+<script defer src="./assets/seed_yw_sh_gushi.js?v=6773e46dfc16"></script>
 <!-- 知识秘境（原疯狂大闯关）题库种子（先于 store.js 加载，getKMQuestions 回落 window.KM_QUESTIONS_SEED） -->
-<script src="./assets/seed_km_questions_seed.js?v=887e7d7b0528"></script>
+<script defer src="./assets/seed_km_questions_seed.js?v=acef4ea858a4"></script>
 <!-- R-T1：学而思巩固打卡语法题库种子（先于 store.js 加载，xsGrammarPool 回落 window.XS_TRANSLATE_SEED，100 道中译英） -->
-<script src="./assets/seed_xs_translate_seed.js?v=077686f57b78"></script>
+<script defer src="./assets/seed_xs_translate_seed.js?v=7c56eb4e3e88"></script>
 <!-- R28：新世界·数学专区「课本同步」8 单元结构化讲义（sxKeben 读取 window.MATH_KEBEN_3S） -->
-<script src="./assets/seed_math_keben_3s_data.js?v=05d32a6a3edf"></script>
-<script src="./assets/seed_history_today.js?v=f1a592c126b4"></script>
+<script defer src="./assets/seed_math_keben_3s_data.js?v=ca712638913d"></script>
+<script defer src="./assets/seed_history_today.js?v=dbac508c3296"></script>
 <!-- R62-3：必背知识数据（ywBeishu 读取 window.YW_BEISHU，PDF 全量导入） -->
-<script src="./assets/seed_beishu_data.js?v=ed43c3b7f4f4"></script>
-<script src="./assets/seed_poem_life_seed.js?v=18ea7515e03a"></script>
-<script src="./assets/seed_mao_poems.js?v=7db7f5ed4238"></script>
-<script src="./assets/seed_wantong_stories.js?v=4264f4d3f122"></script>
+<script defer src="./assets/seed_beishu_data.js?v=d3f3147a23ac"></script>
+<script defer src="./assets/seed_poem_life_seed.js?v=128327c51257"></script>
+<script src="./assets/seed_mao_poems.js?v=319cdf7c5506" type="application/x-r399-lazy"></script>
+<script src="./assets/seed_wantong_stories.js?v=59ca5d6374ce" type="application/x-r399-lazy"></script>
 <!-- R182-6：金波《童年琐记》正文数据（window.TONGNIAN_STORIES + window.KTXS_TONGNIAN_COVER） -->
-<script src="./assets/seed_tongnian_stories.js?v=71e4eed8551d"></script>
+<script src="./assets/seed_tongnian_stories.js?v=516873a79ed7" type="application/x-r399-lazy"></script>
 <!-- R231-2：计算小超市 1250 题种子（口算/竖式/巧算，先于 store.js 加载，migrateCalcBank 一次性导入） -->
-<script src="./assets/seed_seed_calc_bank.js?v=8a13fcef97c7"></script>
+<script defer src="./assets/seed_seed_calc_bank.js?v=a05047d117b2"></script>
 <!-- R242-3：乐读数学「2026 夏三 S」全部题目种子（源自 乐读数学2026夏三S.docx，含题内配图；先于 store.js 加载，一次性导入） -->
-<script src="./assets/seed_math_q3s_seed.js?v=ff426e83482c"></script>
+<script defer src="./assets/seed_math_q3s_seed.js?v=a4a5dd9263fd"></script>
 <!-- R247-2：新世界·英语专区·拓展练习「3500 词」分类词库（源自 3500个高频英语单词（带音标）.pdf） -->
-<script src="./assets/seed_en_words_3500_seed.js?v=8a764ef0eab9"></script>
+<script defer src="./assets/seed_en_words_3500_seed.js?v=7a61efb4c861"></script>
 <!-- R251-2：英语小知识「八种时态」资料 + 配套习题（源自 时态.docx） -->
-<script src="./assets/seed_en_tenses_seed.js?v=a6e4ddd9c505"></script>
+<script defer src="./assets/seed_en_tenses_seed.js?v=64beb811f4e4"></script>
 <!-- R251-3：语文专区·作文专项「专项知识」（源自 表现手法、修辞手法、表达方式.docx） -->
-<script src="./assets/seed_yw_zhuanxiang_seed.js?v=707f592eefda"></script>
+<script defer src="./assets/seed_yw_zhuanxiang_seed.js?v=06138423ebe1"></script>
 <!-- R276-3.2：中华通史原型完整页面（window.ZHTS_PROTO_HTML，iframe srcdoc 原样渲染） -->
-<script src="./assets/seed_zhts_proto_seed.js?v=04524ebd70a8" type="application/x-r399-lazy"></script>
+<script src="./assets/seed_zhts_proto_seed.js?v=f37034e19406" type="application/x-r399-lazy"></script>
 <!-- R406⑤：中华通史【历史专题】页素材（11 个专题，全量导入自专题图谱页；仅在进入该页时渲染） -->
-<script src="./assets/seed_zhts_topic_seed.js?v=6207c0b6b4e8"></script>
+<script defer src="./assets/seed_zhts_topic_seed.js?v=ff62faef7a99"></script>
 <!-- R296-4：由《打卡任务.xlsx》解析生成的打卡任务清单（必须先于 store.js 加载） -->
 <script>
 /* R296-4：由《打卡任务.xlsx》精确解析生成的打卡任务清单。
@@ -6755,11 +6760,11 @@ window.XS_A2_VOCAB = [
 ];
 
 </script>
-<script src="./assets/seed_ket_phrases_seed.js?v=9c1d164772ff"></script>
-<script src="./app_img_store.js?v=65ff44f5178b"></script>
-<script src="./app_persist.js?v=3a2c32966a7f"></script>
-<script src="./app_store.js?v=5723008f20ae"></script>
-<script src="./app_core.js?v=27fbddab5853"></script>
+<script defer src="./assets/seed_ket_phrases_seed.js?v=dcd76fd8eedd"></script>
+<script defer src="./app_img_store.js?v=458d23387560"></script>
+<script defer src="./app_persist.js?v=1e4dea70bbea"></script>
+<script defer src="./app_store.js?v=bc44c0dcd705"></script>
+<script defer src="./app_core.js?v=4130cfdd6d62"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
@@ -6861,7 +6866,15 @@ window.XS_A2_VOCAB = [
     }
     if(!window.Store){ bootFailShow('程序初始化超时，请点击重试。'); }
   }
-  var t = setTimeout(check, 20000);
+  /* R407-1：脚本改 defer 后，网络慢时 20s 会误报「初始化超时」。
+     改为 60s 起步；若届时文档仍在加载（脚本还在按序执行）最多再等一轮，
+     第二轮结束仍没就绪才提示，避免慢网下弹假故障。 */
+  var _r407Try = 0;
+  var _r407Delay = function(){
+    if(document.readyState !== 'complete' && _r407Try < 1){ _r407Try++; t = setTimeout(_r407Delay, 20000); return; }
+    check();
+  };
+  var t = setTimeout(_r407Delay, 60000);
   window.__r398BootOK = function(){ clearTimeout(t); };
 })();
 </script>
