@@ -45,7 +45,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=014d99e46d3b">
+<link rel="stylesheet" href="./app_core.css?v=8af415934cd0">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -962,7 +962,11 @@
   <!-- R378-书架：原「📊 数据统计」弹窗改为「书单与书籍」页 —— 按书单分组展示全部书籍（只读，不改任何书籍数据） -->
   <div class="modal-mask" id="modalR376BookStats" hidden>
     <div class="modal-box r376-bs-box">
-      <div class="modal-head"><h3>📚 书单与书籍</h3><button class="modal-x" data-close>×</button></div>
+      <div class="modal-head"><h3>📚 书单与书籍</h3>
+        <!-- R411②-3：一键导出（先预览图片，确认后再选图片 / Word / Excel） -->
+        <button type="button" class="primary-btn r411-bs-export" id="r376BsExport" data-page-node-id="R411bsExport">⬇ 导出</button>
+        <button class="modal-x" data-close>×</button>
+      </div>
       <div class="modal-body r376-bs-body" id="r376BsBody"></div>
       <div class="modal-foot">
         <button type="button" class="pbtn" data-close>关闭</button>
@@ -977,6 +981,23 @@
       <div class="modal-body r382-sum-body" id="r382SumBody"></div>
       <div class="modal-foot">
         <button type="button" class="pbtn" data-close>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- R411②-3：书单导出预览 —— 先看图片，确认后导出图片 / Word / Excel -->
+  <div class="modal-mask" id="modalR411ExportPreview" hidden>
+    <div class="modal-box r411-ex-box">
+      <div class="modal-head"><h3>🖼 书单导出预览</h3><button class="modal-x" data-close>×</button></div>
+      <div class="modal-body r411-ex-body">
+        <div class="r411-ex-scroll"><img id="r411ExImg" class="r411-ex-img" alt="书单导出预览" /></div>
+        <p class="r411-ex-tip" id="r411ExTip">预览内容涵盖全部书单分组与组内书籍、作者；确认无误后选择导出格式。</p>
+        <div class="r411-ex-acts">
+          <button type="button" class="primary-btn" id="r411ExPng">🖼 导出图片</button>
+          <button type="button" class="primary-btn" id="r411ExWord">📄 导出 Word</button>
+          <button type="button" class="primary-btn" id="r411ExXls">📊 导出 Excel</button>
+          <button type="button" class="pbtn" data-close>取消</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3464,7 +3485,7 @@
 <!-- R276-3.2：中华通史原型完整页面（window.ZHTS_PROTO_HTML，iframe srcdoc 原样渲染） -->
 <script src="./assets/seed_zhts_proto_seed.js?v=f37034e19406" type="application/x-r399-lazy"></script>
 <!-- R406⑤：中华通史【历史专题】页素材（11 个专题，全量导入自专题图谱页；仅在进入该页时渲染） -->
-<script defer src="./assets/seed_zhts_topic_seed.js?v=e95bfdabca3e"></script>
+<script defer src="./assets/seed_zhts_topic_seed.js?v=96f6240c721c"></script>
 <!-- R409⑤：历史专题图谱四大专题中的三份完整网页素材（懒加载，进入中华通史时按需补种） -->
 <script src="./assets/seed_zhts_topic_extra_seed.js?v=66ec3974c4d8" type="application/x-r399-lazy"></script>
 <!-- R296-4：由《打卡任务.xlsx》解析生成的打卡任务清单（必须先于 store.js 加载） -->
@@ -6766,7 +6787,7 @@ window.XS_A2_VOCAB = [
 <script defer src="./app_img_store.js?v=458d23387560"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
 <script defer src="./app_store.js?v=bc44c0dcd705"></script>
-<script defer src="./app_core.js?v=e003b95c2d34"></script>
+<script defer src="./app_core.js?v=1bff5cab9db3"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
