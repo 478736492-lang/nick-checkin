@@ -45,7 +45,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=47e161635de8">
+<link rel="stylesheet" href="./app_core.css?v=539cb462eca4">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -3486,9 +3486,9 @@
 <!-- R276-3.2：中华通史原型完整页面（window.ZHTS_PROTO_HTML，iframe srcdoc 原样渲染） -->
 <script src="./assets/seed_zhts_proto_seed.js?v=f37034e19406" type="application/x-r399-lazy"></script>
 <!-- R406⑤：中华通史【历史专题】页素材（11 个专题，全量导入自专题图谱页；仅在进入该页时渲染） -->
-<script defer src="./assets/seed_zhts_topic_seed.js?v=8ca5ed6b6b3a"></script>
+<script defer src="./assets/seed_zhts_topic_seed.js?v=ecad0970d92f"></script>
 <!-- R409⑤：历史专题图谱四大专题中的三份完整网页素材（懒加载，进入中华通史时按需补种） -->
-<script src="./assets/seed_zhts_topic_extra_seed.js?v=a69037a06e32" type="application/x-r399-lazy"></script>
+<script src="./assets/seed_zhts_topic_extra_seed.js?v=1cd67a67c702" type="application/x-r399-lazy"></script>
 <!-- R414⑤：数学专区「奥数知识点」完整素材（window.ASMST_SEED，iframe srcdoc 原样渲染） -->
 <script src="./assets/seed_asmst_seed.js?v=4fa8df6160a3" type="application/x-r399-lazy"></script>
 <!-- R296-4：由《打卡任务.xlsx》解析生成的打卡任务清单（必须先于 store.js 加载） -->
@@ -6789,8 +6789,8 @@ window.XS_A2_VOCAB = [
 <script defer src="./assets/seed_ket_phrases_seed.js?v=dcd76fd8eedd"></script>
 <script defer src="./app_img_store.js?v=458d23387560"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
-<script defer src="./app_store.js?v=cb5df9c16d74"></script>
-<script defer src="./app_core.js?v=473be2ad911a"></script>
+<script defer src="./app_store.js?v=361ab9f91344"></script>
+<script defer src="./app_core.js?v=0003d2548b71"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
@@ -7265,6 +7265,1326 @@ window.XS_A2_VOCAB = [
     <div class="modal-body" id="r342TrackBody"></div>
   </div>
 </div>
+
+<!-- R418-5：介词知识大全（内嵌附件原页，内容完整保留） -->
+<div class="modal-mask" id="modalPrepAll" hidden>
+  <div class="modal-box r418-prep-box">
+    <div class="modal-head"><h3>📘 介词知识大全</h3><button class="modal-x" data-close>×</button></div>
+    <div class="modal-body r418-prep-body"><iframe id="r418PrepFrame" title="介词知识大全" sandbox="allow-scripts"></iframe></div>
+  </div>
+</div>
+<script type="application/x-r418-jiesi" id="r418JiesiSeed"><!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>十大词类 · 介词 · 知识卡</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(180deg, #eaf3ff 0%, #cfe0f5 35%, #a4d0ff 100%) fixed;
+    color: #1b2233;
+    padding: 14px 12px 46px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+
+  /* ===== 页头（平台内容面板样式，轻量） ===== */
+  .phead {
+    background: #e3eefb;
+    border: 1.5px solid #bfe0ff;
+    border-radius: 18px;
+    box-shadow: 0 4px 14px rgba(30, 58, 138, .14);
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+  .phead h1 { font-size: 19px; font-weight: 900; color: #1e3a8a; letter-spacing: 1px; }
+  .phead p { font-size: 13px; color: #5f6473; margin-top: 4px; }
+
+  /* ===== 知识卡（与平台卡片同粒度） ===== */
+  .kcard {
+    background: rgba(255, 255, 255, .98);
+    border: 1.5px solid #bfe0ff;
+    border-radius: 18px;
+    box-shadow: 0 4px 14px rgba(30, 58, 138, .18);
+    padding: 18px 20px 14px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .khead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1.5px solid #e3eefb; flex-wrap: wrap; }
+  .khead h2 { font-size: 17px; font-weight: 900; color: #1e3a8a; }
+  .ktag {
+    flex: 0 0 auto;
+    background: #eaf0fb; color: #1e3a8a;
+    border: 1px solid #1e3a8a;
+    border-radius: 20px;
+    padding: 2px 10px; font-size: 11px; font-weight: 800;
+  }
+
+  /* ===== 词条卡（平台词条样式） ===== */
+  .map { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  @media (max-width: 720px) { .map { grid-template-columns: 1fr; } }
+  .map .entry { margin-top: 0 !important; }
+  .entry {
+    display: flex; gap: 12px; align-items: center;
+    transition: border-color .15s, box-shadow .15s;
+    background: #fff;
+    border: 1.5px solid #d3e6ff;
+    border-left: 4px solid #4a90e2;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .entry:hover { border-color: #8fc1f7; box-shadow: 0 3px 10px rgba(30,58,138,.1); }
+  .entry.green, .ph-card.green { background: #e9f8ee !important; border-color: #8fd19e !important; }
+  .entry.green { border-left-color: #4caf7d !important; }
+  .word {
+    border: none;
+    background: linear-gradient(180deg, #eaf3ff, #dcecff);
+    color: #1e3a8a;
+    font-weight: 800;
+    font-size: 18px;
+    padding: 9px 11px;
+    min-width: 72px;
+    text-align: center;
+    flex: 0 0 auto;
+    align-self: center;
+    border-radius: 10px;
+  }
+  .word.red { color: #c0392b; background: linear-gradient(180deg, #fdeeee, #fadcdc); }
+  .lines { border-left: none; padding: 0; flex: 1 1 auto; min-width: 0; }
+  .line { position: relative; padding-left: 0; margin: 3px 0; font-size: 14px; }
+  .line::before { display: none; }
+  .tag {
+    display: inline-block;
+    background: #eaf0fb; color: #1e3a8a;
+    border: 1px solid rgba(30, 58, 138, .4);
+    border-radius: 20px;
+    padding: 0 8px; margin-right: 4px;
+    font-size: 11px; font-weight: 800;
+  }
+  .en { color: #c0392b; font-weight: 700; }
+  .dg { width: 88px; height: 36px; vertical-align: middle; }
+  .bx { fill: #fff; stroke: #2f6fc7; stroke-width: 2; }
+  .ol { fill: none; stroke: #2f6fc7; stroke-width: 2; }
+  .dt { fill: #2f6fc7; }
+  .gy { fill: #6b8582; }
+  .ln { stroke: #2f6fc7; stroke-width: 2; }
+
+  /* ===== 三列行 ===== */
+  .rows { flex: 1 1 auto; min-width: 0; }
+  .r3 {
+    display: grid; grid-template-columns: 1.05fr 1.25fr 1fr; gap: 2px 12px;
+    padding: 4px 8px; font-size: 14px; margin: 0;
+    border-radius: 8px;
+  }
+  .r3::before { display: none; }
+  .r3-wide { grid-template-columns: 1.15fr 1.35fr 1fr; }
+  .rows .r3:nth-child(odd) { background: rgba(228, 238, 251, .45); }
+  @media (max-width: 720px) { .r3, .r3-wide { grid-template-columns: 1fr; } }
+
+  /* ===== 多列短语区 ===== */
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 22px; }
+  .cols + .cols { margin-top: 14px; }
+  @media (max-width: 720px) { .cols { grid-template-columns: 1fr; } }
+  .col { min-width: 0; }
+  h3.sec { font-size: 15px; margin: 12px 0 5px; font-weight: 900; color: #1e3a8a; padding-left: 9px; border-left: 4px solid #4a90e2; }
+  h3.sec:first-child { margin-top: 0; }
+  h3.hl {
+    display: inline-block;
+    background: #eaf0fb; color: #1e3a8a;
+    border: 1.5px solid #1e3a8a;
+    font-size: 13px; font-weight: 800;
+    padding: 2px 11px; border-radius: 20px;
+    margin: 12px 0 7px;
+  }
+  .it { font-size: 14px; margin: 4px 0; padding-left: 13px; position: relative; line-height: 1.5; }
+  .it::before { content: ""; position: absolute; left: 2px; top: .66em; width: 5px; height: 5px; border-radius: 50%; background: #8fc1f7; }
+  .it b { font-weight: 800; color: #1e3a8a; }
+  .para { font-size: 14px; margin: 4px 0 10px; }
+  .ph-grid { columns: 2; column-gap: 14px; margin-top: 4px; }
+  @media (max-width: 720px) { .ph-grid { columns: 1; } }
+  .ph-card { break-inside: avoid; background: #fff; border: 1px solid #d9e5f4; border-radius: 12px; padding: 12px 14px 10px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(30,58,138,.06); min-width: 0; transition: box-shadow .15s, transform .15s; }
+  .ph-card:hover { box-shadow: 0 4px 12px rgba(30,58,138,.12); transform: translateY(-1px); }
+  .ph-items { columns: 2; column-gap: 18px; }
+  .ph-items .it { break-inside: avoid; }
+  @media (max-width: 720px) { .ph-items { columns: 1; } }
+  .ph-h { font-size: 15px; font-weight: 900; color: #1e3a8a; padding: 0 9px 5px; border-left: 4px solid #4a90e2; border-bottom: 1px dashed #dbe7f6; margin-bottom: 9px; }
+  .intro { background: #eaf3ff; border: 1px solid #d5e6fa; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; color: #33415e; margin-bottom: 10px; }
+  .list2 { columns: 2; column-gap: 26px; }
+  @media (max-width: 720px) { .list2 { columns: 1; } }
+
+
+  /* ===== 主题按键（吸顶） ===== */
+  .themecard { position: sticky; top: 10px; z-index: 60; padding: 10px 12px; margin-bottom: 14px; backdrop-filter: blur(6px); }
+  .themeBtns { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
+  .themeBtns::-webkit-scrollbar { height: 5px; }
+  .themeBtns::-webkit-scrollbar-thumb { background: #b9d4f2; border-radius: 4px; }
+  .theme-btn {
+    display: flex; align-items: center; gap: 6px;
+    background: #fff; color: #1e3a8a;
+    border: 2px solid #cfe0f5; border-radius: 14px;
+    padding: 7px 10px; font-size: 12.5px; font-weight: 800; white-space: nowrap; flex: 0 0 auto;
+    box-shadow: 0 2px 6px rgba(30, 58, 138, .1);
+    cursor: pointer; font-family: inherit;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .theme-btn .tn {
+    flex: 0 0 auto; width: 19px; height: 19px; border-radius: 7px;
+    background: #e3eefb; color: #1e3a8a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+  }
+  .theme-btn:hover { border-color: #4a90e2; }
+  .theme-btn.on { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
+  .theme-btn.on .tn { background: rgba(255, 255, 255, .2); color: #fff; }
+
+  .theme-pane { display: none; }
+  .theme-pane.show { display: block; animation: fadein .18s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* ===== 编辑按键与编辑模式 ===== */
+  #editBtn {
+    position: fixed; bottom: 16px; right: 14px; top: auto; z-index: 90;
+    background: #fff; color: #1e3a8a;
+    border: 2px solid #cfe0f5; border-radius: 999px;
+    padding: 8px 16px; font-size: 13px; font-weight: 800;
+    box-shadow: 0 2px 8px rgba(30, 58, 138, .18);
+    cursor: pointer; font-family: inherit;
+  }
+  #editBtn.on { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
+  body.edit-mode .kcard { outline: 1.5px dashed rgba(30, 58, 138, .28); outline-offset: 2px; }
+  body.edit-mode [contenteditable="true"]:hover { outline: 1.5px dashed #8fc1f7; }
+  body.edit-mode [contenteditable="true"]:focus { outline: 2px solid #4a90e2; background: #fffbe6; border-radius: 4px; }
+  body.edit-mode .dg * { cursor: grab; }
+  .gfx-sel { outline: 2.5px dashed #e2453a; outline-offset: 3px; }
+  svg .gfx-sel { stroke: #e2453a !important; stroke-dasharray: 4 3; filter: drop-shadow(0 0 2px rgba(226,69,58,.9)); }
+  #editHint {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; z-index: 90;
+    background: rgba(22, 48, 107, .92); color: #fff;
+    border-radius: 999px; padding: 7px 16px;
+    font-size: 12px; font-weight: 700; display: none;
+  }
+  body.edit-mode #editHint { display: block; }
+  #gfxBar {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 54px; z-index: 90;
+    display: none; gap: 6px;
+    background: rgba(22, 48, 107, .92); border-radius: 999px; padding: 5px 8px;
+  }
+  body.edit-mode #gfxBar.show { display: flex; }
+  #gfxBar button {
+    background: #fff; color: #1e3a8a; border: none; border-radius: 999px;
+    padding: 4px 10px; font-size: 12px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+  #gfxBar button:active { background: #eaf0fb; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#111"></path>
+    </marker>
+  </defs>
+</svg>
+<button id="editBtn">✏️ 编辑</button>
+<div id="editHint">编辑模式：点文字直接改；点图示中的图形选中，方向键移动（1px，Shift 5px）或拖动；选中后可用工具条添加方框/圆点/直线/箭头或删除；Esc 取消选中</div>
+<div id="gfxBar">
+  <button data-add="rect">＋方框</button>
+  <button data-add="dot">＋圆点</button>
+  <button data-add="line">＋直线</button>
+  <button data-add="arrow">＋箭头</button>
+  <button id="delShape">🗑 删除</button>
+</div>
+<div class="wrap">
+<section class="kcard themecard">
+  <div class="themeBtns" id="themeBtns">
+<button class="theme-btn on" data-theme="1"><span class="tn">1</span><span class="tt">方位介词图解</span></button>
+<button class="theme-btn" data-theme="2"><span class="tn">2</span><span class="tt">核心介词辨析</span></button>
+<button class="theme-btn" data-theme="3"><span class="tn">3</span><span class="tt">地域方位辨析</span></button>
+<button class="theme-btn" data-theme="4"><span class="tn">4</span><span class="tt">中心词短语</span></button>
+<button class="theme-btn" data-theme="5"><span class="tn">5</span><span class="tt">短语大全</span></button>
+  </div>
+</section>
+
+<div id="themeArea">
+<section class="kcard theme-pane" data-theme="1">
+  <div class="khead"><h2>一、方位介词图解</h2><span class="ktag">🧭 图解</span></div>
+  <div class="map">
+    <div class="map-col">
+      <div class="entry">
+        <div class="word">in</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="21" y="8" width="48" height="22" class="bx"></rect><circle cx="45" cy="19" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在......之内</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">The students are reading in the classroom.</span> 学生们在教师里读书。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">between</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><line x1="20" y1="19" x2="70" y2="19" class="ln"></line><path d="M20,12 L28,12 L24,19 Z M20,26 L28,26 L24,19 Z" class="ol"></path><path d="M62,12 L70,12 L66,19 Z M62,26 L70,26 L66,19 Z" class="ol"></path><circle cx="45" cy="19" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在......之间（指二者）</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">The letter B is between A and C.</span> 字母 B 在 A 和 C 之间。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">on</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="21" y="13" width="48" height="22" class="bx"></rect><circle cx="35" cy="10" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在......上面</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">The boat is on the river.</span> 那条船在河上。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">near</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="16" y="8" width="54" height="22" class="bx"></rect><rect x="43" y="8" width="27" height="22" class="gy"></rect><circle cx="29" cy="19" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在......附近</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">I don&rsquo;t need a car because I live near the city centre.</span> 我不需要汽车，因为我住在靠近市中心。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">over</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="21" y="15" width="48" height="20" class="bx"></rect><circle cx="45" cy="7" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在......（正）上方</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">There are several bridges over the river.</span> 河上有好几座桥。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">under</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="21" y="6" width="48" height="20" class="bx"></rect><circle cx="45" cy="32" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在......（正）下方</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">The boat sailed under the bridge.</span> 船在桥下行驶。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">before</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="24" y="6" width="50" height="15" class="bx"></rect><circle cx="49" cy="13.5" r="4" class="dt"></circle><rect x="32" y="24" width="33" height="6" class="gy"></rect></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在......之前</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">He made a speech before a large audience.</span> 他在许多观众面前发表了讲话。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">onto</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="45" y="10" width="33" height="14" class="bx"></rect><line x1="24" y1="32" x2="42" y2="9" class="ln" marker-end="url(#arw)"></line></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>向上</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">The men lift the baskets onto the trucks.</span> 人们把篮子运上卡车。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">to</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><circle cx="20" cy="19" r="4.5" class="dt"></circle><line x1="28" y1="19" x2="68" y2="19" class="ln" marker-end="url(#arw)"></line></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>到......去</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">We walked to the fruit shop.</span> 我们步行到水果店。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">from</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><line x1="68" y1="19" x2="26" y2="19" class="ln" marker-end="url(#arw)"></line><circle cx="76" cy="19" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>从......来</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">We traveled to London from Edingburgh.</span> 我们从爱丁堡旅行到伦敦。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">around</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><path d="M30,12 A19,14 0 0 1 59,26" fill="none" stroke="#111" stroke-width="7"></path><path d="M30,12 A19,14 0 0 1 59,26" fill="none" stroke="#c8ccc8" stroke-width="4.5"></path><ellipse cx="42" cy="20" rx="11" ry="10" fill="#111"></ellipse><path d="M62,22 L52,33 L64,31 Z" fill="#fff" stroke="#111" stroke-width="1.5"></path></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>围绕......</div>
+          <div class="line"><span class="tag">例句：</span>All sat around the table. 所有的人围绕着桌子坐。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">among</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><circle cx="45" cy="19" r="13" class="ol"></circle><circle cx="45" cy="19" r="4.5" class="dt"></circle><path d="M32,3 L40,3 L36,9 Z M32,15 L40,15 L36,9 Z" class="ol"></path><path d="M50,3 L58,3 L54,9 Z M50,15 L58,15 L54,9 Z" class="ol"></path><path d="M41,27 L49,27 L45,32 Z M41,37 L49,37 L45,32 Z" class="ol"></path></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在...之间(指三者/三者以上)</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">The house stands among the trees.</span> 房子在树丛中。</div>
+        </div>
+      </div>
+    </div>
+    <div class="map-col">
+      <div class="entry">
+        <div class="word">above</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="24" y="11" width="48" height="20" class="bx"></rect><circle cx="60" cy="5" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在......上方</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">The plane flew above the clouds.</span> 飞机在云上飞行。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">below</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="24" y="6" width="52" height="20" class="bx"></rect><circle cx="60" cy="32" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在......下方</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">The sun sinks below the horizon.</span> 太阳沉没在地平线下。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">by</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="22" y="6" width="42" height="19" class="bx"></rect><circle cx="71" cy="14" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在......旁边</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">Our house is by the river.</span> 我们的房子在河边。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">beside</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="20" y="7" width="42" height="19" class="bx"></rect><circle cx="71" cy="13" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在......旁边</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">Come and sit beside me.</span> 过来坐在我旁边。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">next to</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="10" y="8" width="52" height="22" class="bx"></rect><rect x="46" y="8" width="16" height="22" class="gy"></rect><circle cx="43" cy="19" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>紧挨......</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">My best friend sits next to me in class.</span> 上课时我最好的朋友坐在我的旁边。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">behind</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="14" y="8" width="48" height="22" class="bx"></rect><rect x="48" y="8" width="14" height="22" class="gy"></rect><circle cx="43" cy="19" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在......后面</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">Olive hid behind a tree.</span> 奥利弗藏在一棵树后面。</div>
+        </div>
+      </div>
+
+      <div class="entry">
+        <div class="word">across</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="15" y="12" width="60" height="14" class="bx"></rect><line x1="45" y1="36" x2="45" y2="18" class="ln" marker-end="url(#arw)"></line></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>横过;越过......</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">If the road is busy, don&rsquo;t walk across it.</span> 如果道路拥挤，就不要横穿马路。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">through</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="24" y="10" width="42" height="16" class="bx"></rect><line x1="18" y1="33" x2="72" y2="4" class="ln"></line></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>穿过......</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">We drove through the tunnel.</span> 我们开车穿过了隧道。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">outside</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="18" y="8" width="40" height="20" class="bx"></rect><rect x="22" y="11" width="14" height="14" class="gy"></rect><circle cx="47" cy="18" r="4.5" class="dt"></circle></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>在......外面</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">He parked his car outside the heater.</span> 他把汽车停在剧场外。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">into</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="32" y="10" width="36" height="22" class="bx"></rect><line x1="14" y1="4" x2="48" y2="22" class="ln" marker-end="url(#arw)"></line></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>进入到...之内</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">They put the apples into the baskets.</span> 他们把苹果放进篮子里。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">out of</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="32" y="8" width="36" height="22" class="bx"></rect><line x1="50" y1="20" x2="24" y2="4" class="ln" marker-end="url(#arw)"></line></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>从......出来</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">Don&rsquo;t look out of the window in class.</span> 上课时不要朝窗外看。</div>
+        </div>
+      </div>
+      <div class="entry" style="margin-top:22px">
+        <div class="word">along</div>
+        <div class="lines">
+          <div class="line"><span class="tag">图示：</span>
+            <svg class="dg" viewBox="0 0 90 38"><rect x="24" y="18" width="42" height="14" class="bx"></rect><line x1="18" y1="10" x2="72" y2="10" class="ln" marker-end="url(#arw)"></line></svg>
+          </div>
+                    <div class="line"><span class="tag">意义：</span>沿着</div>
+          <div class="line"><span class="tag">例句：</span><span class="en">Walk along this street, thenturn left, you can see the post office.</span> 沿着这条街走，然后向右拐，你就可以看到邮局。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="kcard theme-pane" data-theme="2">
+  <div class="khead"><h2>二、核心介词用法与辨析</h2><span class="ktag">⚖️ 辨析</span></div>
+  <div class="map" style="grid-template-columns:1fr">
+    <div class="entry">
+      <div class="word red">of</div>
+      <div class="rows">
+        <div class="r3"><span>1.……的</span><span>a friend of mine</span><span>我的一个朋友。</span></div>
+        <div class="r3"><span>2.由......制成</span><span>be made of</span><span>由......制成</span></div>
+        <div class="r3"><span>3.种类 数量</span><span>ten kilos of</span><span>10 公斤</span></div>
+        <div class="r3"><span>4.由于，因为</span><span>be die of</span><span>死于</span></div>
+      </div>
+    </div>
+    <div class="entry" style="margin-top:22px">
+      <div class="word red">for</div>
+      <div class="rows">
+        <div class="r3"><span>1.当做 作为</span><span>for supper</span><span>作为晚饭</span></div>
+        <div class="r3"><span>2.原因 理由</span><span>Thank you for your help.</span><span>谢谢你的帮助</span></div>
+        <div class="r3"><span>3.给...为...</span><span>a letter for you.</span><span>给你的信</span></div>
+        <div class="r3"><span>4.计，达</span><span>for two days</span><span>共计两天</span></div>
+        <div class="r3"><span>5.目的</span><span>for a walk</span><span>去散步</span></div>
+        <div class="r3"><span>6.支持</span><span>be for</span><span>支持</span></div>
+      </div>
+    </div>
+    <div class="entry" style="margin-top:22px">
+      <div class="word red">from</div>
+      <div class="rows">
+        <div class="r3"><span>1.从...来</span><span>come from</span><span>来自</span></div>
+        <div class="r3"><span>2.分离</span><span>fall from the tree</span><span>从树上 掉下来</span></div>
+        <div class="r3"><span>3.禁止，解除</span><span>be safe from danger</span><span>脱离危险</span></div>
+        <div class="r3"><span>4.不在，缺席</span><span>be absent from</span><span>缺席</span></div>
+      </div>
+    </div>
+    <div class="entry" style="margin-top:22px">
+      <div class="word red">to</div>
+      <div class="rows">
+        <div class="r3"><span>1.从属关系</span><span>The question To the answer.</span><span>问题的答案</span></div>
+        <div class="r3"><span>2.目的</span><span>come to see you.</span><span>来看你</span></div>
+        <div class="r3"><span>3.给，向</span><span>to the children.</span><span>给孩子们</span></div>
+      </div>
+    </div>
+    <div class="entry" style="margin-top:22px">
+      <div class="word red">树上</div>
+      <div class="rows">
+        <div class="r3 r3-wide"><span>1.in the tree</span><span>外来物在树上（i 像钉子，不能长在树上）</span><span></span></div>
+        <div class="r3 r3-wide"><span>2.on the tree</span><span>长在树上的（o 像果子，长在树上）</span><span></span></div>
+      </div>
+    </div>
+    <div class="entry" style="margin-top:22px">
+      <div class="word red">墙上</div>
+      <div class="rows">
+        <div class="r3 r3-wide"><span>1.in the wall</span><span>镶在墙里（像钉子，入墙里）</span><span></span></div>
+        <div class="r3 r3-wide"><span>2.on the wall</span><span>长在表面（o 像钟表，挂在墙上）</span><span></span></div>
+      </div>
+    </div>
+    <div class="entry" style="margin-top:22px">
+      <div class="word red">身上</div>
+      <div class="rows">
+        <div class="line">1.in+身上穿的衣服（衣服、颜色、鞋帽、款式、尺码）</div>
+        <div class="line">2.with+除了身上衣服之后的（五官、首饰、配件、伤疤、胎记）</div>
+        <div class="r3 r3-wide" style="margin-top:6px"><span>in a red dress</span><span>with two big eyes</span><span></span></div>
+        <div class="r3 r3-wide"><span>in a long dress</span><span>with a pair of glasses</span><span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="kcard theme-pane" data-theme="3">
+  <div class="khead"><h2>三、地域与方位介词辨析</h2><span class="ktag">⏰ 辨析</span></div>
+  <div class="map" style="grid-template-columns:1fr">
+    <div class="entry">
+      <div class="word red">墙上</div>
+      <div class="rows">
+        <div class="r3 r3-wide"><span>in 区域内部</span><span>Beijing is in the north of China.</span><span>（内部）</span></div>
+        <div class="r3 r3-wide"><span>on 相邻,接壤</span><span>Hainan is on the south of Heibei</span><span>（相邻）</span></div>
+        <div class="r3 r3-wide"><span>to 不相邻,不接壤</span><span>Japan is to the east of China.</span><span>（隔海，不相邻，不接壤）</span></div>
+      </div>
+    </div>
+    <div class="entry" style="margin-top:24px">
+      <div class="word red">地域<br>介词</div>
+      <div class="rows">
+        <div class="r3 r3-wide"><span>in(区域内部)</span><span>Beijing is in the north of China</span><span>北京在中国的北部</span></div>
+        <div class="r3 r3-wide"><span>on（相邻相壤）</span><span>Canada is on the north of America.</span><span>加拿大在美国的北边</span></div>
+        <div class="r3 r3-wide"><span>to（不相邻不接壤）</span><span>Japan is to the east of China.</span><span>日本在中国的东面</span></div>
+      </div>
+    </div>
+    <div class="entry" style="margin-top:24px">
+      <div class="word red">方位<br>介词</div>
+      <div class="rows">
+        <div class="r3 r3-wide"><span>in front of 在...里面</span><span>It is in front of the box.</span><span>它在盒子前面</span></div>
+        <div class="r3 r3-wide"><span>behind 在...后面</span><span>It is behind the box.</span><span>它在盒子后面</span></div>
+        <div class="r3 r3-wide"><span>in 在...里</span><span>It is in the box.</span><span>它在盒子里面</span></div>
+        <div class="r3 r3-wide"><span>under 在...正下方</span><span>It is under the table.</span><span>它在桌子正下面</span></div>
+        <div class="r3 r3-wide"><span>below 在...下面</span><span>It is below the table.</span><span>它在桌子下面</span></div>
+        <div class="r3 r3-wide"><span>on 在...上</span><span>It is on the box.</span><span>它在盒子上面</span></div>
+        <div class="r3 r3-wide"><span>over 正上方</span><span>It is over the box.</span><span>它在盒子正上面</span></div>
+        <div class="r3 r3-wide"><span>above 在上方</span><span>It is above the box.</span><span>它在盒子上面</span></div>
+      </div>
+    </div>
+    <div class="entry" style="margin-top:24px">
+      <div class="word red" style="font-size:18px">in 用于较长时间</div>
+      <div class="rows">
+        <div class="line">泛指一天的早上/下午/傍晚</div>
+        <div class="line">in the morning/&#8203;afternoon/&#8203;evening</div>
+        <div class="line">周、月、季节、年等＞一天的时间</div>
+        <div class="line">in a week/a month/winter/2022</div>
+      </div>
+    </div>
+    <div class="entry" style="margin-top:24px">
+      <div class="word red" style="font-size:18px">on 用于某天<br>或者几天</div>
+      <div class="rows">
+        <div class="r3 r3-wide"><span>用在某一天</span><span>on April</span><span>在 4 月 21 日</span></div>
+        <div class="r3 r3-wide"><span>用在星期前</span><span>on Friday 周五 on weekdays</span><span>在工作日</span></div>
+        <div class="r3 r3-wide"><span>用在节假日前</span><span>on New Year's Day</span><span>在新年</span></div>
+      </div>
+    </div>
+    <div class="entry" style="margin-top:24px">
+      <div class="word red" style="font-size:18px">at 用于很短<br>具体时间</div>
+      <div class="rows">
+        <div class="r3 r3-wide"><span>用于具体钟点</span><span>at 9:00</span><span>在九点</span></div>
+        <div class="r3 r3-wide"><span>用于很短的时间</span><span>at noon/night</span><span>在中午/深夜</span></div>
+        <div class="r3 r3-wide"><span>用于三餐前</span><span>at lunch</span><span>在吃午饭</span></div>
+        <div class="r3 r3-wide"><span>用于固定搭配</span><span>at the moment</span><span>此刻</span></div>
+        <div class="r3 r3-wide"><span>at the end 最后</span><span>at this time</span><span>在这个时候</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="kcard theme-pane" data-theme="4">
+  <div class="khead"><h2>四、介词搭配与易混词组</h2><span class="ktag">📚 短语</span></div>
+  <div class="ph-grid">
+      <div class="ph-card">
+        <div class="ph-h">以 for 为中心短语</div>
+        <p class="it"><b>ask...for...</b> 请求，恳求（给予）</p>
+        <p class="it"><b>care for</b> 关心；关怀；照顾</p>
+        <p class="it"><b>pay for</b> 付费；付出代价</p>
+        <p class="it"><b>prepare for...</b> 为...做准备</p>
+        <p class="it"><b>stand for</b> 代表</p>
+        <p class="it"><b>thanks for...</b> 为...而感谢</p>
+        <p class="it"><b>leave for</b> 离开(去另一个地方)</p>
+        <p class="it"><b>look for</b> 寻找；寻求</p>
+        <p class="it"><b>wait for</b> 等候；等待</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 from 为中心短语</div>
+        <p class="it"><b>come from</b> 来自...</p>
+        <p class="it"><b>hear from...</b> 收到...的来信</p>
+        <p class="it"><b>keep...away from</b> 远离</p>
+        <p class="it"><b>learn...from...</b> 向...学习...</p>
+        <p class="it"><b>prevent...from</b> 妨碍；防止</p>
+        <p class="it"><b>separate...from</b> 把...与分开</p>
+        <p class="it"><b>stay away from</b> 远离</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 up 为中心短语</div>
+        <p class="it"><b>bring up</b> 教养；养育</p>
+        <p class="it"><b>dress up</b> 穿上盛装</p>
+        <p class="it"><b>drink up</b> 喝完</p>
+        <p class="it"><b>eat up</b> 吃光</p>
+        <p class="it"><b>call up</b> 打电话给；征召</p>
+        <p class="it"><b>cut up</b> 切碎</p>
+        <p class="it"><b>cheer up</b> 使振奋；使高兴起来</p>
+        <p class="it"><b>clean up</b> (把...)打扫干净</p>
+        <p class="it"><b>fix up</b> 修理；修补</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 in 为中心短语</div>
+        <p class="it"><b>arrive in</b> 到达</p>
+        <p class="it"><b>believe in</b> 信任；信赖</p>
+        <p class="it"><b>take in</b> 吸入；吞入（体内）</p>
+        <p class="it"><b>take part in</b> 参加</p>
+        <p class="it"><b>take pride in</b> 为...感到自豪</p>
+        <p class="it"><b>do badly in</b> 在...方面做得差</p>
+        <p class="it"><b>do well in</b> 在...方面做得好</p>
+        <p class="it"><b>give in</b> 屈服；投降</p>
+        <p class="it"><b>hand in</b> 交上；提交；呈送</p>
+        <p class="it"><b>join in</b> 参加；加入</p>
+        <p class="it"><b>major in</b> 主修；专研</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 into 为中心短语</div>
+        <p class="it"><b>break into</b> 破门而入</p>
+        <p class="it"><b>walk into</b> 走路时撞着</p>
+        <p class="it"><b>change...into</b> 把...转变成...</p>
+        <p class="it"><b>divide...into...</b> 把...分成...</p>
+        <p class="it"><b>look into</b> 向...里面看；调查</p>
+        <p class="it"><b>turn...into</b> 变成</p>
+        <p class="it"><b>fall into</b> 落入；陷入</p>
+        <p class="it"><b>get into</b> 陷入；参与</p>
+        <p class="it"><b>knock into...</b> 撞上</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 of 为中心短语</div>
+        <p class="it"><b>hear of</b> 听说</p>
+        <p class="it"><b>get in the way of</b> 挡...的路</p>
+        <p class="it"><b>get out of</b> 离开；从...出来</p>
+        <p class="it"><b>think of</b> 认为；想起</p>
+        <p class="it"><b>go out of one's way</b> 特地</p>
+        <p class="it"><b>run out(of)</b> 用尽；耗尽</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 off 为中心短语</div>
+        <p class="it"><b>cut off</b> 切掉</p>
+        <p class="it"><b>get off</b> 下车</p>
+        <p class="it"><b>show off</b> 炫耀</p>
+        <p class="it"><b>turn off</b> 关掉</p>
+        <p class="it"><b>break off</b> 突然中止；中断</p>
+        <p class="it"><b>clean...off</b> 把...擦掉</p>
+        <p class="it"><b>shut off</b> 关闭；停止运转</p>
+        <p class="it"><b>take off</b> 脱下(衣服)；(飞机等)起飞</p>
+        <p class="it">起飞</p>
+        <p class="it"><b>drop off</b> 减少；下降</p>
+        <p class="it"><b>fall off</b> 数量减少；质量下降</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 on 为中心短语</div>
+      <div class="ph-items">
+      <p class="it"><b>call on</b> 号召；拜访</p>
+      <p class="it"><b>carry on</b> 坚持</p>
+      <p class="it"><b>rely on</b> 依靠</p>
+      <p class="it"><b>try on</b> 试穿</p>
+      <p class="it"><b>turn on</b> 接通（电流、煤气、水等）</p>
+      <p class="it"><b>work on</b> 从事；忙于</p>
+      <p class="it"><b>keep on</b> 继续(进行)</p>
+      <p class="it"><b>live on...</b> 以食...为生</p>
+      <p class="it"><b>pass on</b> 传递</p>
+      <p class="it"><b>come on</b> 快；加油</p>
+      <p class="it"><b>concentrate on</b> 全神贯注于</p>
+      <p class="it"><b>depend on/upon</b> 取决于</p>
+      <p class="it"><b>feed on</b> 以...为食</p>
+      <p class="it"><b>get on</b> 上车</p>
+      <p class="it"><b>put on</b> 增加（体重）；发胖</p>
+      </div>
+      </div>
+<div class="ph-card">
+        <div class="ph-h">以 over 为中心短语</div>
+        <p class="it"><b>take over</b> 接管</p>
+        <p class="it"><b>fall over</b> 绊倒</p>
+        <p class="it"><b>get over</b> 克服</p>
+        <p class="it"><b>come over</b> 顺便来访</p>
+        <p class="it"><b>look over</b> (仔细)检查</p>
+        <p class="it"><b>go over</b> 仔细检查；复习</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 out 为中心短语</div>
+      <div class="ph-items">
+      <p class="it"><b>blow out</b> 吹灭</p>
+      <p class="it"><b>lay out</b> 摆弄；布置</p>
+      <p class="it"><b>leave out</b> 忽略；不提及</p>
+      <p class="it"><b>look out</b> 留神；当心</p>
+      <p class="it"><b>point out</b> 指出</p>
+      <p class="it"><b>break out</b> (战争、火灾等)突然发生</p>
+      <p class="it"><b>bring out</b> 使显现；使表现出</p>
+      <p class="it"><b>check out</b> 核查；查实</p>
+      <p class="it"><b>get out of</b> 离开；从...出来</p>
+      <p class="it"><b>jump out</b> 跳出</p>
+      <p class="it"><b>keep out</b> 不进入</p>
+      <p class="it"><b>clean out</b> 清除；打扫干净</p>
+      <p class="it"><b>clear out</b> 清理；丢掉</p>
+      <p class="it"><b>come out</b> 出版；发表</p>
+      <p class="it"><b>cut out</b> 删除；删去</p>
+      <p class="it"><b>eat out</b> 出去吃饭</p>
+      <p class="it"><b>sell out</b> 售完；售罄</p>
+      <p class="it"><b>set out</b> 出发；启程</p>
+      <p class="it"><b>stand out</b> 显眼；突出</p>
+      <p class="it"><b>take out</b> 取出</p>
+      <p class="it"><b>work out</b> 成功地发展；解决</p>
+      <p class="it"><b>run out(of)</b> 用尽；耗尽</p>
+      <p class="it"><b>think out</b> 思考；思索</p>
+      <p class="it"><b>find out</b> 查明；弄清</p>
+      <p class="it"><b>put out</b> 扑灭；熄灭(火)</p>
+      <p class="it"><b>rush out</b> 冲出去</p>
+      <p class="it"><b>try out</b> 参加...的选拔；试用</p>
+      </div>
+      </div>
+<div class="ph-card">
+        <div class="ph-h">介词与动词搭配</div>
+      <div class="ph-items">
+      <p class="it"><b>arrive in/ at</b> 到达</p>
+      <p class="it"><b>ask for</b> 要，请求</p>
+      <p class="it"><b>hear of</b> 听说</p>
+      <p class="it"><b>help's b.with sth.</b>帮助...做</p>
+      <p class="it"><b>laugh at</b> 嘲笑</p>
+      <p class="it"><b>die of</b> 死于...</p>
+      <p class="it"><b>depend on</b> 依靠，依赖</p>
+      <p class="it"><b>smile at</b> 向...微笑</p>
+      <p class="it"><b>believe in</b> 信任</p>
+      <p class="it"><b>learn from</b> 向...学习</p>
+      <p class="it"><b>leave for</b> 离开一地去另一地</p>
+      <p class="it"><b>talk to</b> 与...谈话</p>
+      <p class="it"><b>do well in</b> 在...方面做得好</p>
+      <p class="it"><b>give in</b> 投降</p>
+      <p class="it"><b>go on</b> 继续</p>
+      <p class="it"><b>hear from</b> 收到...来信</p>
+      <p class="it"><b>send for</b> 派人去请</p>
+      <p class="it"><b>shout at</b> 大声叫喊，吼叫</p>
+      <p class="it"><b>take away</b> 拿走，带走</p>
+      <p class="it"><b>think of</b> 考虑，关心</p>
+      <p class="it"><b>turn into</b> 把...变成</p>
+      <p class="it"><b>go in for</b> 从事，致力于</p>
+      <p class="it"><b>put up</b> 穿上，挂上</p>
+      <p class="it"><b>take down</b> 拿下，取了</p>
+      <p class="it"><b>look at</b> (有意识地)看</p>
+      <p class="it"><b>speak to</b> 对某人说</p>
+      <p class="it"><b>get to</b> 到达</p>
+      <p class="it"><b>point to</b> 指着...</p>
+      <p class="it"><b>fill with</b> 充满，装满</p>
+      <p class="it"><b>begin with</b> 以...开始</p>
+      <p class="it"><b>wait for</b> 等候，等待</p>
+      <p class="it"><b>take off</b> 脱下，起飞</p>
+      <p class="it"><b>turn on/off</b> 打开(关上)</p>
+      <p class="it"><b>listen to</b> 听</p>
+      <p class="it"><b>look after</b> 照顾，照看</p>
+      <p class="it"><b>look for</b> 寻找</p>
+      <p class="it"><b>look like</b> 看上去像</p>
+      <p class="it"><b>deal/do with</b> 处置，对待</p>
+      <p class="it"><b>meet with</b> 偶尔遇见，遭遇</p>
+      <p class="it"><b>pass on</b> 传递</p>
+      <p class="it"><b>belong to</b> 属于</p>
+      <p class="it"><b>write to</b> 写信给...</p>
+      <p class="it"><b>call on</b> 号召，访问，邀请</p>
+      <p class="it"><b>look out</b> 向四周看，到处看</p>
+      </div>
+      </div>
+<div class="ph-card">
+        <div class="ph-h">介词与形容词、过去分词和动词等搭配</div>
+      <div class="ph-items">
+      <p class="it"><b>be born in</b> 出生于...</p>
+      <p class="it"><b>be good at</b> 擅长...</p>
+      <p class="it"><b>be made of</b> 由...制成</p>
+      <p class="it"><b>go to school</b> 上学</p>
+      <p class="it"><b>go to bed/sleep</b> 睡觉</p>
+      <p class="it"><b>take part in</b> 参加</p>
+      <p class="it"><b>break into</b> 闯入</p>
+      <p class="it"><b>take care of</b> 照顾 关心，保管</p>
+      <p class="it"><b>be busy with</b> 忙于...</p>
+      <p class="it"><b>be strict with</b> 对...严格要求</p>
+      <p class="it"><b>give a lesson to</b> 给...上课</p>
+      <p class="it"><b>go to the cinema</b> 去看电影</p>
+      <p class="it"><b>be kind to sB.</b> 对某人友好</p>
+      <p class="it"><b>say hello to</b> 向...问好</p>
+      <p class="it"><b>be angry with sb</b> 对某人生气</p>
+      <p class="it"><b>be angry at sth.</b> 为某事生气</p>
+      <p class="it"><b>be surprised at</b> 对...感到惊奇</p>
+      <p class="it"><b>be tired of</b> 讨厌.../厌倦...</p>
+      <p class="it"><b>be interested in</b> 对...感兴趣</p>
+      <p class="it"><b>be proud of</b> 以...为自豪/骄傲</p>
+      <p class="it"><b>be full of</b> 充满...</p>
+      <p class="it"><b>take/catch hold of</b> 抓住</p>
+      <p class="it"><b>be sure of</b> 确信...</p>
+      <p class="it"><b>catch up with</b> 跟上，赶上</p>
+      <p class="it"><b>look forward to</b> 盼望，期待</p>
+      <p class="it"><b>keep out of</b> 不让进入</p>
+      <p class="it"><b>go on strike</b> 罢工</p>
+      <p class="it"><b>be used to</b> 习惯于...</p>
+      <p class="it"><b>be pleased with sb.</b> 对某人感到满意</p>
+      <p class="it"><b>be satisfied with sth.</b>对某事感到满意</p>
+      <p class="it"><b>have nothing to do with</b> 与...无关</p>
+      </div>
+      </div>
+<div class="ph-card">
+        <div class="ph-h">看似相同，但意义有别的词组</div>
+      <div class="ph-items">
+      <p class="it"><b>1.介词词组</b></p>
+      <p class="it"><b>at table</b> 在进餐</p>
+      <p class="it"><b>at the table</b> 在 桌子 旁 (=beside the desk)</p>
+      <p class="it"><b>at desk</b> 在读书或做作业</p>
+      <p class="it"><b>at the desk</b> 在书桌旁</p>
+      <p class="it"><b>at school</b> 在校上学（指学生）</p>
+      <p class="it"><b>at the school</b> 在学校（指教职工）</p>
+      <p class="it"><b>at sea</b> 在航海中</p>
+      <p class="it"><b>at the sea</b> 在海边</p>
+      <p class="it"><b>by day</b> 白天</p>
+      <p class="it"><b>by the day</b> 按日，论日</p>
+      <p class="it"><b>behind time</b> 误期</p>
+      <p class="it"><b>behind the time</b> 落后于时代</p>
+      <p class="it"><b>in class</b> 在上课，在课内</p>
+      <p class="it"><b>in the class</b> 在这个班</p>
+      <p class="it"><b>in bed</b> 卧床，在睡觉</p>
+      <p class="it"><b>in the bed</b> 在床上</p>
+      <p class="it"><b>in prison</b> 坐牢</p>
+      <p class="it"><b>in the prison</b> 在监狱</p>
+      <p class="it"><b>in red</b> 穿着红色的衣服</p>
+      <p class="it"><b>in the red</b> 负债，亏损</p>
+      <p class="it"><b>in hospital</b> 住院(指病人)</p>
+      <p class="it"><b>in the hospital</b> (因事)在医院</p>
+      <p class="it"><b>in office</b> 在办公，执政</p>
+      <p class="it"><b>in the office</b> 在办公室</p>
+      <p class="it"><b>in secret</b> 秘密，私下</p>
+      <p class="it"><b>in the secret</b> 参入秘密，参人阴谋</p>
+      <p class="it"><b>in place of</b> 代替，而不是</p>
+      <p class="it"><b>in the place of</b> 在...地方</p>
+      <p class="it"><b>in case of</b> 万一，如果</p>
+      <p class="it"><b>in the case of</b> 就...来说</p>
+      <p class="it"><b>of age</b> 成年人</p>
+      <p class="it"><b>of an age</b> 同龄人</p>
+      <p class="it"><b>out of office</b> 离职</p>
+      <p class="it"><b>out of the office</b> 离开办公室</p>
+      <p class="it"><b>out of prison</b> (因犯罪)出狱</p>
+      <p class="it"><b>out of the prison</b> (因事)从监狱出来</p>
+      <p class="it"><b>out of question</b> 毫无疑问</p>
+      <p class="it"><b>out of the question</b> 不可能，办不到</p>
+      <p class="it"><b>in front of the bus</b> 在公共汽车的前面（不在车上）</p>
+      <p class="it"><b>in the front of the bus</b> 在公共汽车的前部（在车上）</p>
+      <p class="it"><b>2.含有介词的动词词组</b></p>
+      <p class="it"><b>come out of hospital</b> (病好)出院</p>
+      <p class="it"><b>come out of the hospital</b> (因事)从医院里出来</p>
+      <p class="it"><b>come out of prison</b> (刑满)释放</p>
+      <p class="it"><b>come out of the prison</b> (因事)从监狱里出来</p>
+      <p class="it"><b>go to school</b> 去上学</p>
+      <p class="it"><b>go to the school</b> (因事)去学校</p>
+      <p class="it"><b>go to college</b> 上大学</p>
+      <p class="it"><b>go to the/ a college</b> 去一所学校（办事）</p>
+      <p class="it"><b>go to bed</b> 上床睡觉</p>
+      <p class="it"><b>go to the bed</b> 去床边</p>
+      <p class="it"><b>go to hospital</b> 去住院</p>
+      <p class="it"><b>go to the hospital</b> (因事)去医院</p>
+      <p class="it"><b>go to prison</b> 去坐牢</p>
+      <p class="it"><b>go to the prison</b> (因事)去监狱</p>
+      <p class="it"><b>go to sea</b> 当海员</p>
+      <p class="it"><b>go to the sea</b> 去海边</p>
+      <p class="it"><b>go to court</b> 起诉</p>
+      <p class="it"><b>go to the court</b> (因事)去法庭</p>
+      <p class="it"><b>go to church</b> 做礼拜</p>
+      <p class="it"><b>go to the church</b> (因事)去教堂</p>
+      <p class="it"><b>keep house</b> 管理家务</p>
+      <p class="it"><b>keep the house</b> 守在家里</p>
+      <p class="it"><b>take place</b> 发生</p>
+      <p class="it"><b>take the place</b> 代替</p>
+      <p class="it"><b>3.有无冠词，意义无多大区别的介词词组</b></p>
+      <p class="it"><b>at (the)most</b> 至多</p>
+      <p class="it"><b>at(the)first</b> 起初</p>
+      <p class="it"><b>all(the)day</b> 整天</p>
+      <p class="it"><b>catch(a)cold</b> 感冒</p>
+      <p class="it"><b>in(the)future</b> 将来</p>
+      <p class="it"><b>in (the)memory of</b> 纪念</p>
+      <p class="it"><b>go to(the)office</b> 去办公室</p>
+      <p class="it"><b>go to(the)market</b> 去市场</p>
+      <p class="it"><b>on(a)holiday</b> 在度假</p>
+      <p class="it"><b>(the)day before yesterday</b> 前天</p>
+      <p class="it"><b>(the)most of</b> 大多数</p>
+      <p class="it"><b>with(a)smiling face</b> 面带微笑</p>
+      </div>
+      </div>
+<div class="ph-card">
+        <div class="ph-h">表示时间的介词及介词短语</div>
+        <p class="para">in, at, on, before, after, till, since, for, from, to, until, by, in the middle of, at the beginning of, at the end of, at half past five, at night, in a week, in the morning, in class, at sunrise, in spring / summer / autumn / winter, on Sunday, on Saturday afternoon, on a winter evening, for a long time, for two months, after school, since liberation, before lunch, at the time of, at the age of</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">表示地点的介词及介词短语</div>
+        <p class="para">in, at, into, to, on, beside, before, behind, above, under, outside, inside, up, from, far...</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">介词与名词搭配</div>
+      <div class="ph-items">
+      <p class="it"><b>in time</b> 及时</p>
+      <p class="it"><b>in front of</b> 在...前面</p>
+      <p class="it"><b>in English</b> 用英语</p>
+      <p class="it"><b>in the middle</b> 在中间</p>
+      <p class="it"><b>at night</b> 在晚上</p>
+      <p class="it"><b>at hospital</b> 在医院</p>
+      <p class="it"><b>with a smile</b> 带着微笑</p>
+      <p class="it"><b>of course</b> 当然(可以)</p>
+      <p class="it"><b>in a hurry</b> 匆忙，急忙</p>
+      <p class="it"><b>in a minute</b> 一会儿</p>
+      <p class="it"><b>in bed</b> 卧床</p>
+      <p class="it"><b>at last</b> 最后，终于</p>
+      <p class="it"><b>at the meeting</b> 在会上</p>
+      <p class="it"><b>at least</b> 至少</p>
+      <p class="it"><b>on one's way to</b> 在...的路上</p>
+      <p class="it"><b>on foot</b> 步行</p>
+      <p class="it"><b>by bus</b> 乘公共汽车</p>
+      <p class="it"><b>at home</b> 在家</p>
+      <p class="it"><b>in the sun</b> 在阳光下</p>
+      <p class="it"><b>in life</b> 一生中</p>
+      <p class="it"><b>on time</b> 准时，按时</p>
+      <p class="it"><b>at noon</b> 在中午</p>
+      <p class="it"><b>by the way</b> 顺便说说/问问</p>
+      <p class="it"><b>at first</b> 首先，起初</p>
+      <p class="it"><b>in a tree</b> 在树上</p>
+      <p class="it"><b>at the table</b> 在桌子旁</p>
+      <p class="it"><b>at work</b> 在工作</p>
+      <p class="it"><b>by train</b> 乘火车</p>
+      <p class="it"><b>day by day</b> 日复一日</p>
+      <p class="it"><b>in surprise</b> 惊奇地</p>
+      <p class="it"><b>at once</b> 立刻，马上</p>
+      <p class="it"><b>at the foot of</b> 在...脚下</p>
+      <p class="it"><b>at all</b> 压根儿</p>
+      <p class="it"><b>at dinner</b> 在吃正餐</p>
+      <p class="it"><b>one by one</b> 一个接一个</p>
+      <p class="it"><b>by spaceship</b> 乘坐宇宙飞船</p>
+      <p class="it"><b>in a low voice</b> 大声地</p>
+      <p class="it"><b>at the same time</b> 同时，然而</p>
+      <p class="it"><b>by hand</b> 用手，手工，亲手</p>
+      <p class="it"><b>by the end of</b> 到...结束时</p>
+      <p class="it"><b>in a word</b> 总而言之，一句话</p>
+      <p class="it"><b>in trouble</b> 处于困境</p>
+      <p class="it"><b>in fact</b> 事实上</p>
+      <p class="it"><b>on the left/right</b> 在左/右边</p>
+      <p class="it"><b>on top of</b> 在...顶上</p>
+      <p class="it"><b>in the distance</b> 在远处</p>
+      <p class="it"><b>in public</b> 当众，公开地</p>
+      <p class="it"><b>at school</b> 在学校</p>
+      <p class="it"><b>at the back of</b> 在...后面</p>
+      <p class="it"><b>in the day</b> 在白天</p>
+      <p class="it"><b>in line</b> 成一直线</p>
+      <p class="it"><b>in a short while</b> 不久</p>
+      <p class="it"><b>in all</b> 总共，总计</p>
+      <p class="it"><b>in town</b> 在城里</p>
+      <p class="it"><b>at the beginning of</b> 在...开始</p>
+      <p class="it"><b>at the end of</b> 在...结尾</p>
+      <p class="it"><b>in the street</b> 在街上</p>
+      <p class="it"><b>in the end</b> 最后，终于</p>
+      <p class="it"><b>in space</b> 在空间</p>
+      <p class="it"><b>in no time</b> 立刻，很快</p>
+      <p class="it"><b>in order</b> 按顺序，整齐，正常</p>
+      <p class="it"><b>in order to</b> 为了，以便</p>
+      <p class="it"><b>in silence</b> 不作声</p>
+      <p class="it"><b>out of breath</b> 上气不接下气</p>
+      <p class="it"><b>out of sight</b> 消失，看不见</p>
+      <p class="it"><b>on duty</b> 值日</p>
+      <p class="it"><b>out of work</b> 失业</p>
+      <p class="it"><b>on the radio</b> 通过无线电广播</p>
+      <p class="it"><b>to this day</b> 直到现在</p>
+      <p class="it"><b>to one's surprise</b> 使某人吃惊</p>
+      <p class="it"><b>to one's joy</b> 使某人高兴</p>
+      <p class="it"><b>on the other side of</b> 在...的另一边</p>
+      </div>
+      </div>
+      </div>
+</section>
+
+
+
+<section class="kcard theme-pane" data-theme="5">
+  <div class="khead"><h2>五、常用介词短语大全</h2><span class="ktag">📚 短语</span></div>
+  <div class="ph-grid">
+      <div class="ph-card">
+        <div class="ph-h">以 at 为中心短语</div>
+        <div class="ph-items">
+        <p class="it"><b>at once</b> 立刻</p>
+        <p class="it"><b>at last</b> 最后</p>
+        <p class="it"><b>at first</b> 起先，首先</p>
+        <p class="it"><b>at the age of...</b> 在...岁时</p>
+        <p class="it"><b>at the end of...</b> 在......之末</p>
+        <p class="it"><b>at the beginning of...</b> 在...之初</p>
+        <p class="it"><b>at the foot of...</b> 在...脚下</p>
+        <p class="it"><b>at the same time</b> 同时</p>
+        <p class="it"><b>at night/noon</b> 在夜里/中午</p>
+        <p class="it"><b>at/ on the weekend</b> 在周末</p>
+        </div>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 with 为中心短语</div>
+        <p class="it"><b>with one's help</b> 在某人的帮助下，由于某人的帮助下</p>
+        <p class="it"><b>with the help of</b> 在...的帮助下</p>
+        <p class="it"><b>with a smile</b> 面带笑容</p>
+        <p class="it"><b>with one's own eyes</b> 亲眼看见</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 from 为中心短语</div>
+        <p class="it"><b>from now on</b> 从现在起</p>
+        <p class="it"><b>from then on</b> 从那时起</p>
+        <p class="it"><b>far example</b> 例如</p>
+        <p class="it"><b>far away from</b> 远离</p>
+        <p class="it"><b>from morning till night</b> 从早到晚</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 by 为中心短语</div>
+        <p class="it"><b>by and by</b> 不久</p>
+        <p class="it"><b>by air mail</b> 航空邮件</p>
+        <p class="it"><b>by bike/air/train/bus</b> 骑自行车/乘飞机/火车/汽车</p>
+        <p class="it"><b>by ordinary mail</b> 寄平信</p>
+        <p class="it"><b>by the way</b> 顺便说</p>
+        <p class="it"><b>by the window</b> 在窗边</p>
+        <p class="it"><b>by the end of...</b>到......底为止</p>
+        <p class="it"><b>little by little</b> 逐渐地</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 in 为中心短语</div>
+        <div class="ph-items">
+        <p class="it"><b>in all</b> 总共</p>
+        <p class="it"><b>in fact</b> 事实上</p>
+        <p class="it"><b>in one's twenties</b> 在某人二十几岁时</p>
+        <p class="it"><b>in a hurry</b> 匆忙</p>
+        <p class="it"><b>in the middle of</b> 在......中间</p>
+        <p class="it"><b>in no time(in a minute)</b> 立刻，很快</p>
+        <p class="it"><b>in time(on time)</b> 及时</p>
+        <p class="it"><b>in public</b> 公众，公开地</p>
+        <p class="it"><b>in order to</b> 为了...</p>
+        <p class="it"><b>in front of</b> 在...前面</p>
+        <p class="it"><b>in the sun</b> 在阳光下</p>
+        <p class="it"><b>in the end</b> 最后，终于</p>
+        <p class="it"><b>in surprise</b> 惊奇地</p>
+        <p class="it"><b>in turn</b> 依次</p>
+        </div>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 on 为中心短语</div>
+        <p class="it"><b>on one's way to</b> 某人在去......的路上</p>
+        <p class="it"><b>on foot</b> 步行，走路</p>
+        <p class="it"><b>a talk on space</b> 一个关于太空的报告</p>
+        <p class="it"><b>on the other hand</b> 另一方面</p>
+        <p class="it"><b>on the left(right)</b>在左(右)边</p>
+        <p class="it"><b>on the other side of</b> 在...另一边</p>
+        <p class="it"><b>on the radio</b> 通过收音机（无线电广播</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">以 to 为中心短语</div>
+        <p class="it"><b>to one's joy</b> 使...高兴的是</p>
+        <p class="it"><b>to one's surprise</b> 使...惊讶的是</p>
+      </div>
+      <div class="ph-card">
+        <div class="ph-h">其他常用短语</div>
+        <p class="it"><b>after a while</b> 过了一会儿</p>
+        <p class="it"><b>of course</b> 当然</p>
+        <p class="it"><b>a bit(of)</b> 有一点儿</p>
+        <p class="it"><b>a lot of</b> 许多</p>
+        <p class="it"><b>a little</b> 一点儿</p>
+      </div>
+  </div>
+</section>
+</div>
+</div>
+</div>
+<\script>
+(function () {
+  var KEY = 'jiesi_card_edit_v4';
+  var VER = 'jiesi-v21-20261207';
+  var area = document.getElementById('themeArea');
+  var btnBox = document.getElementById('themeBtns');
+  var editBtn = document.getElementById('editBtn');
+  var editMode = false, selected = null, saveTimer = null;
+  var gfxBar = document.getElementById('gfxBar');
+  function showBar() { gfxBar.classList.toggle('show', editMode && !!selected); }
+
+  /* ---- 恢复已保存的编辑 ---- */
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && saved.ver === VER && saved.html) { area.innerHTML = saved.html; }
+    if (saved && saved.ver === VER && saved.theme) { selectTheme(saved.theme, false); }
+  } catch (e) {}
+
+  /* ---- 主题切换 ---- */
+  function selectTheme(n, save) {
+    var btns = btnBox.querySelectorAll('.theme-btn');
+    var panes = area.querySelectorAll('.theme-pane');
+    btns.forEach(function (b) { b.classList.toggle('on', b.dataset.theme == n); });
+    panes.forEach(function (p) { p.classList.toggle('show', p.dataset.theme == n); });
+    if (save) scheduleSave();
+  }
+  btnBox.addEventListener('click', function (e) {
+    var b = e.target.closest('.theme-btn');
+    if (b) selectTheme(b.dataset.theme, true);
+  });
+  selectTheme(1, false);
+
+  /* ---- 点击内容卡变绿/取消 ---- */
+  area.addEventListener('click', function (e) {
+    if (editMode) return;
+    if (e.target.closest && e.target.closest('[contenteditable="true"]')) return;
+    var card = e.target.closest('.entry, .ph-card');
+    if (!card || !area.contains(card)) return;
+    card.classList.toggle('green');
+    scheduleSave();
+  });
+
+  /* ---- 保存 ---- */
+  function doSave() {
+    var clean = area.innerHTML
+      .replace(/ contenteditable="true"/g, '')
+      .replace(/ gfx-sel/g, '')
+      .replace(/ class="([^"]*)\s*gfx-sel/g, ' class="$1');
+    var cur = 1;
+    btnBox.querySelectorAll('.theme-btn').forEach(function (b, i) { if (b.classList.contains('on')) cur = i + 1; });
+    try { localStorage.setItem(KEY, JSON.stringify({ ver: VER, theme: cur, html: clean })); } catch (e) {}
+  }
+  function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 800); }
+
+  /* ---- 编辑模式 ---- */
+  var TEXT_SEL = '.phead h1, .phead p, .khead h2, .ktag, .word, .line, .it, .para, h3.sec, h3.hl, .ph-h, .theme-btn .tt';
+  function setEdit(on) {
+    editMode = on;
+    document.body.classList.toggle('edit-mode', on);
+    editBtn.classList.toggle('on', on);
+    editBtn.textContent = on ? '✅ 完成' : '✏️ 编辑';
+    document.querySelectorAll(TEXT_SEL).forEach(function (el) {
+      if (on) { el.setAttribute('contenteditable', 'true'); el.spellcheck = false; }
+      else { el.removeAttribute('contenteditable'); }
+    });
+    if (!on) { deselect(); doSave(); }
+  }
+  editBtn.addEventListener('click', function () { setEdit(!editMode); });
+
+  /* ---- 图标选中：方框、圆点等图形分别选中 ---- */
+  var SHAPE_SEL = 'rect, circle, ellipse, line, polyline, polygon, path, use';
+  function gfxOf(el) {
+    if (!el || !el.closest) return null;
+    if (!el.closest('svg') || !el.closest('#themeArea')) return null;
+    return el.matches(SHAPE_SEL) ? el : null;
+  }
+  function userScale(el) {
+    var m = el.getScreenCTM();
+    return (m && m.a) ? 1 / m.a : 1;
+  }
+  function applyMove(el, x, y) {
+    el.dataset.gdx = x; el.dataset.gdy = y;
+    el.setAttribute('transform', 'translate(' + x + ',' + y + ')');
+  }
+  function deselect() {
+    if (selected) { selected.classList.remove('gfx-sel'); selected = null; }
+    showBar();
+  }
+  document.addEventListener('click', function (e) {
+    if (!editMode) return;
+    var g = gfxOf(e.target);
+    if (g && g.closest('#themeArea')) {
+      if (selected !== g) { deselect(); selected = g; g.classList.add('gfx-sel'); }
+      showBar();
+      e.preventDefault();
+    } else if (!e.target.closest('[contenteditable="true"]') && !e.target.closest('#gfxBar')) {
+      deselect();
+    }
+  });
+
+  /* ---- 键盘移动 ---- */
+  document.addEventListener('keydown', function (e) {
+    if (!editMode || !selected) return;
+    var ae = document.activeElement;
+    if (ae && (ae.isContentEditable || /INPUT|TEXTAREA/.test(ae.tagName))) return;
+    var step = e.shiftKey ? 5 : 1;
+    var dx = 0, dy = 0;
+    if (e.key === 'ArrowLeft') dx = -step;
+    else if (e.key === 'ArrowRight') dx = step;
+    else if (e.key === 'ArrowUp') dy = -step;
+    else if (e.key === 'ArrowDown') dy = step;
+    else if (e.key === 'Escape') { deselect(); return; }
+    else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      var del = selected; deselect(); del.remove(); scheduleSave(); return;
+    }
+    else return;
+    e.preventDefault();
+    var k = userScale(selected);
+    var x = (parseFloat(selected.dataset.gdx) || 0) + dx * k;
+    var y = (parseFloat(selected.dataset.gdy) || 0) + dy * k;
+    applyMove(selected, x, y);
+    scheduleSave();
+  });
+
+  /* ---- 拖动 ---- */
+  var drag = null;
+  document.addEventListener('mousedown', function (e) {
+    if (!editMode || !selected) return;
+    var g = gfxOf(e.target);
+    if (g === selected) {
+      drag = { el: g, sx: e.clientX, sy: e.clientY, ox: parseFloat(g.dataset.gdx) || 0, oy: parseFloat(g.dataset.gdy) || 0 };
+      e.preventDefault();
+    }
+  });
+  document.addEventListener('mousemove', function (e) {
+    if (!drag) return;
+    var k = userScale(drag.el);
+    var x = drag.ox + (e.clientX - drag.sx) * k, y = drag.oy + (e.clientY - drag.sy) * k;
+    applyMove(drag.el, x, y);
+  });
+  document.addEventListener('mouseup', function () { if (drag) { drag = null; scheduleSave(); } });
+
+  /* ---- 文字修改保存 ---- */
+  document.addEventListener('input', function (e) {
+    if (editMode && e.target.closest && e.target.closest('#themeArea')) scheduleSave();
+  });
+
+  /* ---- 工具条：添加图形 / 删除 ---- */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function addShape(kind) {
+    if (!selected) return;
+    var svg = selected.ownerSVGElement;
+    if (!svg) return;
+    var el;
+    if (kind === 'rect') {
+      el = document.createElementNS(SVGNS, 'rect');
+      el.setAttribute('x', 30); el.setAttribute('y', 12);
+      el.setAttribute('width', 30); el.setAttribute('height', 16);
+      el.setAttribute('class', 'bx');
+    } else if (kind === 'dot') {
+      el = document.createElementNS(SVGNS, 'circle');
+      el.setAttribute('cx', 30); el.setAttribute('cy', 19); el.setAttribute('r', 4.5);
+      el.setAttribute('class', 'dt');
+    } else if (kind === 'line') {
+      el = document.createElementNS(SVGNS, 'line');
+      el.setAttribute('x1', 20); el.setAttribute('y1', 19);
+      el.setAttribute('x2', 60); el.setAttribute('y2', 19);
+      el.setAttribute('class', 'ln');
+    } else if (kind === 'arrow') {
+      el = document.createElementNS(SVGNS, 'line');
+      el.setAttribute('x1', 20); el.setAttribute('y1', 19);
+      el.setAttribute('x2', 60); el.setAttribute('y2', 19);
+      el.setAttribute('class', 'ln');
+      el.setAttribute('marker-end', 'url(#arw)');
+    }
+    if (!el) return;
+    svg.appendChild(el);
+    deselect();
+    selected = el; el.classList.add('gfx-sel');
+    showBar();
+    scheduleSave();
+  }
+  gfxBar.addEventListener('click', function (e) {
+    if (!editMode) return;
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.add) { addShape(b.dataset.add); }
+    else if (b.id === 'delShape' && selected) {
+      var del = selected; deselect(); del.remove(); scheduleSave();
+    }
+  });
+})();
+<\/script>>
+</body>
+</html>
+</script>
 
 <!-- 护眼暖色遮罩（只做视觉，不拦截点击） -->
 <div class="r256-eye-overlay" id="r256EyeOverlay" hidden></div>
