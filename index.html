@@ -45,7 +45,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=900b2aae6b86">
+<link rel="stylesheet" href="./app_core.css?v=54c5675c2afa">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -1901,12 +1901,7 @@
             <!-- R314-F：小日记片段作为可选做子任务类型 -->
             <option data-page-node-id="R314OptDiarySubject">小日记片段</option>
           </select>
-          <button type="button" class="pbtn small" id="btnTaskSubjectAdd" data-page-node-id="R416btnSubjAdd">＋ 新增学科</button>
-        </div>
-        <div class="te-row te-subject-add" id="tSubjectAddRow" hidden data-page-node-id="R416subjAddRow">
-          <input type="text" id="tSubjectNewName" maxlength="12" placeholder="输入自定义学科名称，如：科学" data-page-node-id="R416subjNewName">
-          <button type="button" class="primary-btn small" id="btnTaskSubjectAddOk" data-page-node-id="R416subjAddOk">确定</button>
-          <button type="button" class="pbtn small" id="btnTaskSubjectAddCancel" data-page-node-id="R416subjAddCancel">取消</button>
+          <!-- R423-1：【＋ 新增学科】已移到「打卡任务设置」弹窗题头（新增任务左边），此处不再重复放键 -->
         </div>
       </div>
             <div class="te-block" data-page-node-id="R312teName">
@@ -2624,10 +2619,14 @@
       <button class="modal-x" data-close data-page-node-id="R85modalTaskX">×</button>
     </div>
     <div class="modal-body" style="overflow-y:auto" data-page-node-id="R85modalTaskBody">
-      <!-- R420-1：提示文字与【新增任务】同一行，按键靠右 -->
+      <!-- R420-1：提示文字与新增按键同一行，按键靠右
+           R423-1：【新增学科】从「新增任务」弹窗移到此处，排在【新增任务】左边，两个按键与底部【保存设置】同尺寸 -->
       <div class="r420-task-toolbar" data-page-node-id="R420taskToolbar">
         <div class="parent-edit-hint" data-page-node-id="R85modalTaskHint">📌 在此管理每日打卡任务：必做、选做（含运动、家务、作息）与星星奖励。</div>
-        <button class="pbtn small r420-add-task" id="btnSettingsAddTask" data-page-node-id="R420btnAddTask">＋ 新增任务</button>
+        <div class="r423-task-tools" data-page-node-id="R423taskTools">
+          <button class="pbtn settings-save-modal-btn" id="btnSettingsAddSubject" data-page-node-id="R423btnAddSubject">＋ 新增学科</button>
+          <button class="pbtn settings-save-modal-btn r420-add-task" id="btnSettingsAddTask" data-page-node-id="R420btnAddTask">＋ 新增任务</button>
+        </div>
       </div>
       <div class="settings-task-grid" data-page-node-id="R85taskGrid">
         <div class="settings-task-section" data-page-node-id="R85taskReqSec">
@@ -2677,6 +2676,24 @@
         <button class="primary-btn settings-save-modal-btn" data-commit-settings data-page-node-id="R133saveTask">💾 保存设置</button>
         <button class="pbtn" data-close data-page-node-id="R85modalTaskClose">关闭</button>
       </div>
+  </div>
+</div>
+
+<!-- ========== R423-1：新增学科弹窗（入口在「打卡任务设置」题头，新增任务左边） ========== -->
+<div class="modal-mask" id="modalSubjectAdd" hidden data-page-node-id="R423subjectAddMask">
+  <div class="modal-box" style="width:min(440px,92vw)" data-page-node-id="R423subjectAddBox">
+    <div class="modal-head" data-page-node-id="R423subjectAddHead">
+      <h3 data-page-node-id="R423subjectAddTitle">＋ 新增学科</h3>
+      <button class="modal-x" data-close data-page-node-id="R423subjectAddX">×</button>
+    </div>
+    <div class="modal-body" data-page-node-id="R423subjectAddBody">
+      <div class="parent-edit-hint" data-page-node-id="R423subjectAddHint">新增的学科会出现在「新增任务 / 编辑任务」的学科下拉里，不会改动任何已有任务。</div>
+      <input type="text" id="r423SubjectName" maxlength="12" placeholder="输入自定义学科名称，如：科学" data-page-node-id="R423subjectNameInput" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1.5px solid var(--tone-line);font-size:15px;margin-top:6px">
+    </div>
+    <div class="modal-foot" data-page-node-id="R423subjectAddFoot">
+      <button class="primary-btn settings-save-modal-btn" id="btnSubjectAddOk" data-page-node-id="R423subjectAddOk">确定</button>
+      <button class="pbtn" data-close data-page-node-id="R423subjectAddCancel">取消</button>
+    </div>
   </div>
 </div>
 
@@ -6791,8 +6808,8 @@ window.XS_A2_VOCAB = [
 <script defer src="./assets/seed_ket_phrases_seed.js?v=dcd76fd8eedd"></script>
 <script defer src="./app_img_store.js?v=458d23387560"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
-<script defer src="./app_store.js?v=585ca6527b9e"></script>
-<script defer src="./app_core.js?v=cd98502fd71a"></script>
+<script defer src="./app_store.js?v=9ad46f45cc41"></script>
+<script defer src="./app_core.js?v=05f7b806a402"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
