@@ -45,7 +45,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=4df0718290c7">
+<link rel="stylesheet" href="./app_core.css?v=c2ab36d91dc4">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -1376,7 +1376,8 @@
             <div class="haoci-use-card" id="haociUseCard" data-page-node-id="R296haociUseCard">
               <div class="reading-col-head" data-page-node-id="R296haociUseHead">✨ 词语积累 <span class="haoci-use-hint">释义 · 例句</span></div>
               <!-- R406①：每日成语移入【词语积累】卡内，排在卡标题下方、词语网格上方 -->
-              <div class="daily-lit-inline" id="dailyLitInline"><div class="dl-grid"><div class="dl-item" id="dailyLitChengyu"></div></div></div>
+              <!-- R429-5②：每日成语右侧并排新增【文学常识】卡（同上卡片样式与打卡交互） -->
+              <div class="daily-lit-inline" id="dailyLitInline"><div class="dl-grid"><div class="dl-item" id="dailyLitChengyu"></div><div class="dl-item" id="dailyLitChangshi"></div></div></div>
               <div class="haoci-use-grid" id="haociUseGrid" data-page-node-id="R296haociUseGrid"></div>
             </div>
             <!-- R410-1②：删除词语积累与古诗词鉴赏之间那条无内容的条形空白卡；
@@ -1447,7 +1448,7 @@
         <!-- R59-5：「📥 收录今日」按键已移除 —— 收录统一由每日 23:30 定时自动归档完成 -->
         <!-- R61-3：归档状态标记文字已按需求删除 -->
       </div>
-      <div class="bs-page-intro" data-page-node-id="CXfmIhyvSrGBLLreL5IfAK">好词好句 · 词语积累 · 高分金句 · 古诗词鉴赏 · 古诗词应用 · 优秀作文 · 成语学习 · 日常交流 · 英语短文 —— 全部内容按主题分类，点主题栏切换，分页浏览（每日 23:30 自动收录当日打卡内容）</div>
+      <div class="bs-page-intro" data-page-node-id="CXfmIhyvSrGBLLreL5IfAK">好词好句 · 词语积累 · 高分金句 · 古诗词鉴赏 · 古诗词应用 · 优秀作文 · 成语学习 · 文学常识 · 日常交流 · 英语短文 —— 全部内容按主题分类，点主题栏切换，分页浏览（每日 23:30 自动收录当日打卡内容）</div>
       <!-- R57-2：主题栏 —— 按主题分类切换（好词好句 / 文学小常识 / 古诗词鉴赏 / 优秀作文 / 日常交流 / 英语短文） -->
       <div class="bs-tabs" id="bsTabs" data-page-node-id="bsR57tabs0001"></div>
       <!-- R57-2：主题内容区 —— 单主题展示 + 分页（各主题独立页码，每页 8 条） -->
@@ -1466,6 +1467,8 @@
         <div class="bs-theme-body" id="bsColChengyu" hidden data-page-node-id="bsR57body0006"></div>
         <!-- R385：收录书屋新增次级板块「高分金句」（普通句子 + 高分金句成对展示） -->
         <div class="bs-theme-body" id="bsColJinju" hidden data-page-node-id="R385bsJinjuBody"></div>
+        <!-- R429-5②：收录书屋新增「文学常识」板块（文学常识.docx 200 条） -->
+        <div class="bs-theme-body" id="bsColChangshi" hidden data-page-node-id="R429bsChangshiBody"></div>
       </div>
     </div>
   </div></section>
@@ -3462,6 +3465,8 @@
 <script src="./assets/seed_reading_seed_v15.js?v=5d947e98ab4f" type="application/x-r399-lazy"></script>
 <!-- R273-6：文学小常识 298 条（好词好句每日卡 + 收录书屋文学小常识详情页读取 window.WENXUE_CHANGSHI_SEED） -->
 <script defer src="./assets/seed_wenxue_changshi_seed.js?v=bbce5388c3d9"></script>
+<!-- R429：文学常识 200 条（文学常识.docx，每日文学常识卡 + 收录书屋·文学常识读取 window.LITERACY_SEED） -->
+<script defer src="./assets/seed_literacy_seed.js?v=861d6eac8c79"></script>
 <!-- R385：金句 168 组（普通句子 / 高分金句成对，每日阅读金句卡 + 收录书屋高分金句读取 window.JINJU_SEED） -->
 <script defer src="./assets/seed_jinju_seed.js?v=d91d52efde9f"></script>
 <!-- 需求⑥：新世界·拓展素养种子数据（先于 app.js 加载，szSlot 读取 window.SUZHI_SEED） -->
@@ -3507,7 +3512,7 @@
 <!-- R406⑤：中华通史【历史专题】页素材（11 个专题，全量导入自专题图谱页；仅在进入该页时渲染） -->
 <script defer src="./assets/seed_zhts_topic_seed.js?v=83aa82180dd9"></script>
 <!-- R409⑤：历史专题图谱四大专题中的三份完整网页素材（懒加载，进入中华通史时按需补种） -->
-<script src="./assets/seed_zhts_topic_extra_seed.js?v=9a7c22e762a3" type="application/x-r399-lazy"></script>
+<script src="./assets/seed_zhts_topic_extra_seed.js?v=54ed7e6bcd34" type="application/x-r399-lazy"></script>
 <!-- R414⑤：数学专区「奥数知识点」完整素材（window.ASMST_SEED，iframe srcdoc 原样渲染） -->
 <script src="./assets/seed_asmst_seed.js?v=4fa8df6160a3" type="application/x-r399-lazy"></script>
 <!-- R296-4：由《打卡任务.xlsx》解析生成的打卡任务清单（必须先于 store.js 加载） -->
@@ -6809,7 +6814,7 @@ window.XS_A2_VOCAB = [
 <script defer src="./app_img_store.js?v=458d23387560"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
 <script defer src="./app_store.js?v=3dfdbccba8d4"></script>
-<script defer src="./app_core.js?v=71220d5b84f2"></script>
+<script defer src="./app_core.js?v=803ee2c31a0f"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
