@@ -45,7 +45,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=c2ab36d91dc4">
+<link rel="stylesheet" href="./app_core.css?v=5d87c878ec87">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -1376,8 +1376,8 @@
             <div class="haoci-use-card" id="haociUseCard" data-page-node-id="R296haociUseCard">
               <div class="reading-col-head" data-page-node-id="R296haociUseHead">✨ 词语积累 <span class="haoci-use-hint">释义 · 例句</span></div>
               <!-- R406①：每日成语移入【词语积累】卡内，排在卡标题下方、词语网格上方 -->
-              <!-- R429-5②：每日成语右侧并排新增【文学常识】卡（同上卡片样式与打卡交互） -->
-              <div class="daily-lit-inline" id="dailyLitInline"><div class="dl-grid"><div class="dl-item" id="dailyLitChengyu"></div><div class="dl-item" id="dailyLitChangshi"></div></div></div>
+              <!-- R430-二①：每日成语移到文学常识卡下方（上下排列） -->
+              <div class="daily-lit-inline" id="dailyLitInline"><div class="dl-grid"><div class="dl-item" id="dailyLitChangshi"></div><div class="dl-item" id="dailyLitChengyu"></div></div></div>
               <div class="haoci-use-grid" id="haociUseGrid" data-page-node-id="R296haociUseGrid"></div>
             </div>
             <!-- R410-1②：删除词语积累与古诗词鉴赏之间那条无内容的条形空白卡；
@@ -1943,22 +1943,25 @@
         <div class="te-row te-date-row" data-page-node-id="R312teDateRow">
           <input type="date" id="tCheckDate" data-page-node-id="2OzBsu2hwW920WzBNJ6dNF">
           <button type="button" class="pbtn small" id="btnAddExtraDate" data-page-node-id="mPLs8T9i8u8HRBv5UHdkdD">＋ 添加日期</button>
-          <!-- R428-2②：完成奖励移到打卡日期右侧 -->
-          <div class="te-inline-stars star-pick-label" id="r428InlineStars" data-page-node-id="R428inlineStars">
-            <span class="te-inline-stars-label" data-page-node-id="R428inlineStarsLabel">完成奖励</span>
-            <input type="hidden" id="tStars" value="2">
-            <button type="button" class="star-pick-btn" id="tStarsBtn">⭐ 2</button>
-            <div class="star-pop" id="tStarsPop" hidden>
-              <div class="star-pop-title">选择完成奖励 ⭐ 数量（0~20）</div>
-              <div class="star-pop-grid" id="tStarsGrid"></div>
-            </div>
-          </div>
         </div>
         <div class="te-chips" id="tExtraDates" data-page-node-id="wPdzuSqVKJqvR2M0OCF7fH"></div>
         <div class="te-note" data-page-node-id="Hta0CJT7btLwwHoWmARsxg">不选任何日期 = 每天打卡（可选指定具体日期，可加多个）</div>
         <div class="form-hint" id="tDaysPreview" data-page-node-id="k9gIBhatUVjuQ8icDl16BH"></div>
       </div>
-      <!-- R428-2②：完成奖励设置已并入「打卡日期」行的右侧，不再单独占一块 -->
+      <!-- R430-2：完成奖励从「打卡日期」行拆出，独立设置卡 -->
+      <!-- R430-3：星星数量展开选择，范围 0～10 颗 -->
+      <div class="te-block te-stars-block" id="r430StarsBlock" data-page-node-id="R430starsBlock">
+        <div class="te-head" data-page-node-id="R430starsHead">⭐ 完成奖励</div>
+        <div class="te-row te-stars-row" data-page-node-id="R430starsRow">
+          <input type="hidden" id="tStars" value="2">
+          <button type="button" class="star-pick-btn" id="tStarsBtn">⭐ 2</button>
+          <span class="te-stars-hint" data-page-node-id="R430starsHint">可选 0～10 颗星</span>
+          <div class="star-pop" id="tStarsPop" hidden>
+            <div class="star-pop-title">选择完成奖励 ⭐ 数量（0~10）</div>
+            <div class="star-pop-grid" id="tStarsGrid"></div>
+          </div>
+        </div>
+      </div>
       <!-- R311-3.1：周末专属设置项已删除（数据字段 weekendOnly 保留，编辑时原值不覆盖） -->
       <div class="form-warn" id="tWarn" data-page-node-id="lqDbvL6V4Jl6kpiY4lDfng"></div>
     </div>
@@ -6814,7 +6817,7 @@ window.XS_A2_VOCAB = [
 <script defer src="./app_img_store.js?v=458d23387560"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
 <script defer src="./app_store.js?v=3dfdbccba8d4"></script>
-<script defer src="./app_core.js?v=803ee2c31a0f"></script>
+<script defer src="./app_core.js?v=23efcfebd85d"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
