@@ -45,7 +45,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=d758bd3392d1">
+<link rel="stylesheet" href="./app_core.css?v=6a50c0b4c4f4">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -1911,7 +1911,8 @@
           </div>
           <div class="te-f te-f-min" data-page-node-id="R312teMinutes">
             <div class="te-head" data-page-node-id="R312teMinutesHead">预估时长(分钟)</div>
-            <input type="number" id="tMinutes" min="1" value="15" data-page-node-id="5dJolS4I1Y14GOTlcDXUgQ">
+            <input type="hidden" id="tMinutes" value="15" data-page-node-id="5dJolS4I1Y14GOTlcDXUgQ">
+            <button type="button" id="tMinutesBtn" class="r432-minutes-btn" data-page-node-id="R432minutesBtn">15 分钟</button>
           </div>
         </div>
       </div>
@@ -1953,10 +1954,7 @@
       <!-- R430-2 / R431-2：完成奖励缩短为右卡；R431-3：星星平铺，不再弹窗 -->
       <div class="te-block te-stars-block" id="r430StarsBlock" data-page-node-id="R430starsBlock">
         <div class="te-head" data-page-node-id="R430starsHead">⭐ 完成奖励</div>
-        <div class="te-row te-stars-row" data-page-node-id="R430starsRow">
-          <input type="hidden" id="tStars" value="2">
-          <span class="te-stars-hint" data-page-node-id="R430starsHint">可选 0～10 颗星</span>
-        </div>
+        <input type="hidden" id="tStars" value="2">
         <div class="star-grid-flat" id="tStarsGrid" data-page-node-id="R431starsGrid"></div>
       </div>
       </div>
@@ -2697,6 +2695,27 @@
     <div class="modal-foot" data-page-node-id="R423subjectAddFoot">
       <button class="primary-btn settings-save-modal-btn" id="btnSubjectAddOk" data-page-node-id="R423subjectAddOk">确定</button>
       <button class="pbtn" data-close data-page-node-id="R423subjectAddCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== R432-1：预估时长滑动选择弹窗 ========== -->
+<div class="modal-mask" id="modalMinutesPicker" hidden data-page-node-id="R432minutesMask">
+  <div class="modal-box r432-minutes-box" style="width:min(480px,92vw)" data-page-node-id="R432minutesBox">
+    <div class="modal-head" data-page-node-id="R432minutesHead">
+      <h3 data-page-node-id="R432minutesTitle">预估时长</h3>
+      <button class="modal-x" data-close data-page-node-id="R432minutesX">×</button>
+    </div>
+    <div class="modal-body r432-minutes-body" data-page-node-id="R432minutesBody">
+      <div class="r432-minutes-value" id="r432MinutesValue" data-page-node-id="R432minutesValue">15 分钟</div>
+      <input type="range" id="r432MinutesRange" min="0" max="7" step="1" value="1" data-page-node-id="R432minutesRange">
+      <div class="r432-minutes-ticks" id="r432MinutesTicks" data-page-node-id="R432minutesTicks">
+        <span>10</span><span>15</span><span>20</span><span>30</span><span>45</span><span>60</span><span>90</span><span>120</span>
+      </div>
+    </div>
+    <div class="modal-foot" data-page-node-id="R432minutesFoot">
+      <button class="primary-btn" id="r432MinutesOk" data-page-node-id="R432minutesOk">确定</button>
+      <button class="pbtn" data-close data-page-node-id="R432minutesCancel">取消</button>
     </div>
   </div>
 </div>
@@ -3513,7 +3532,7 @@
 <!-- R406⑤：中华通史【历史专题】页素材（11 个专题，全量导入自专题图谱页；仅在进入该页时渲染） -->
 <script defer src="./assets/seed_zhts_topic_seed.js?v=83aa82180dd9"></script>
 <!-- R409⑤：历史专题图谱四大专题中的三份完整网页素材（懒加载，进入中华通史时按需补种） -->
-<script src="./assets/seed_zhts_topic_extra_seed.js?v=503f1053917b" type="application/x-r399-lazy"></script>
+<script src="./assets/seed_zhts_topic_extra_seed.js?v=68efbb3ad442" type="application/x-r399-lazy"></script>
 <!-- R414⑤：数学专区「奥数知识点」完整素材（window.ASMST_SEED，iframe srcdoc 原样渲染） -->
 <script src="./assets/seed_asmst_seed.js?v=4fa8df6160a3" type="application/x-r399-lazy"></script>
 <!-- R296-4：由《打卡任务.xlsx》解析生成的打卡任务清单（必须先于 store.js 加载） -->
@@ -6815,7 +6834,7 @@ window.XS_A2_VOCAB = [
 <script defer src="./app_img_store.js?v=458d23387560"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
 <script defer src="./app_store.js?v=58192ee1a9f6"></script>
-<script defer src="./app_core.js?v=c484e5ffb031"></script>
+<script defer src="./app_core.js?v=e62e423cbf18"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
