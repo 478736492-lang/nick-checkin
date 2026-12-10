@@ -50,10 +50,10 @@ var PRECACHE = ['./', './index.html'];
 var NAV_TIMEOUT = 2500;      // R119.1：有缓存时的快速回退窗口（原 6000ms 偏长）
 var HARD_TIMEOUT = 12000;    // R398：无缓存且网络长时间无响应时的兜底（原 30s 太久，用户就是「一直转圈」）
 var PRECACHE_TIMEOUT = 25000; // R119.1：预缓存最多占用这么久，超时就先激活 SW
-/* R70：构建指纹。部署脚本会把 aa14449b98b7 替换为当期 index.html 的 sha256 前 12 位。
+/* R70：构建指纹。部署脚本会把 2335d4c60c82 替换为当期 index.html 的 sha256 前 12 位。
  * 作用：只在站点内容真的变化时，sw.js 本身才变化，从而触发浏览器 SW 更新流程
  * （install → 重新预缓存新 index.html → installed → 页面自动重载到新版）。 */
-var BUILD = 'aa14449b98b7';
+var BUILD = '2335d4c60c82';
 /* R244-6：缓存名绑定构建指纹 —— 版本更新时 activate 会清掉上一版缓存，
  * 避免外置种子脚本停留在旧内容（表现为百科等板块数据「被清零」）。 */
 var CACHE_NAME = 'zoo-checkin-v1-' + BUILD;
@@ -71,11 +71,11 @@ var ASSET_CACHE = 'zoo-checkin-assets-v1';
    Cache Storage 里的静态 shell 与内置素材。USER_DATA_TOUCH_FORBIDDEN 供静态门禁校验。 */
 var USER_DATA_TOUCH_FORBIDDEN = true;
 var USER_DB_NAME_ISOLATED = 'nick_checkin_main_db';
-/* R93：版本号与版本更新时间。部署脚本会把 R432 替换为当期轮次号（如 R93）、
- * 2026-12-10 15:20 替换为本次部署时间（北京时间，格式 YYYY-MM-DD HH:mm）。
+/* R93：版本号与版本更新时间。部署脚本会把 R433 替换为当期轮次号（如 R93）、
+ * 2026-12-10 21:57 替换为本次部署时间（北京时间，格式 YYYY-MM-DD HH:mm）。
  * 用途：「设置中心 → 版本与更新」显示「当前版本 + 更新时间」，点「检查更新」后即为最新读数。 */
-var APP_VERSION = 'R432';
-var BUILD_TIME = '2026-12-10 15:20';
+var APP_VERSION = 'R433';
+var BUILD_TIME = '2026-12-10 21:57';
 
 self.addEventListener('install', function (e) {
   /* 🔴 R398 关键修复：这里绝不能再无条件 skipWaiting()。
@@ -252,6 +252,29 @@ self.addEventListener('fetch', function (e) {
   // 绝不会出现「新 HTML + 旧 JS」的结构错配。
   var R397_VERSIONED = /\/(app_core\.js|app_store\.js|app_persist\.js|app_img_store\.js|app_core\.css|assets\/seed_[A-Za-z0-9._-]+\.js)$/;
   if(R397_VERSIONED.test(url.pathname)){
+    /* R433-P1-8：优先返回预压缩副本（Hosting 网关未开启 gzip 时的前端兜底） */
+    try{
+      var ae=String(req.headers.get('accept-encoding')||'');
+      if(/gzip/.test(ae) && /[?&]v=/.test(url.search)){
+        var gzUrl=new URL(url.href+'.gz');
+        e.respondWith(
+          caches.match(gzUrl.href).then(function(cached){
+            return cached ? {res:cached,cached:true} : fetch(gzUrl.href,{cache:'no-cache'}).then(function(r){ return {res:r,cached:false}; });
+          }).then(function(got){
+            var gzRes=got&&got.res;
+            if(gzRes && gzRes.ok){
+              var h=new Headers(gzRes.headers);
+              h.set('Content-Encoding','gzip');
+              h.set('Cache-Control','public, max-age=31536000, immutable');
+              if(!got.cached) caches.open(ASSET_CACHE).then(function(c){ c.put(gzUrl.href,gzRes.clone()); }).catch(function(){});
+              return new Response(gzRes.body,{status:200,headers:h});
+            }
+            return fetch(req);
+          }).catch(function(){ return fetch(req); })
+        );
+        return;
+      }
+    }catch(err){}
     var isCss = /\.css$/.test(url.pathname);
     /* R399：带 ?v= 的请求是「内容寻址」的，放进跨版本保留的 ASSET_CACHE：
        内容没变 → URL 不变 → 直接命中上一版缓存，发版后不用重下 7MB 种子；
@@ -269,6 +292,7 @@ self.addEventListener('fetch', function (e) {
               if(res && res.ok){
                 var copy = res.clone();
                 caches.open(vCache).then(function(c){ c.put(req, copy); }).catch(function(){});
+                try{ var h2=new Headers(res.headers); h2.set('Cache-Control','public, max-age=31536000, immutable'); return new Response(res.body,{status:res.status,headers:h2}); }catch(e2){}
               }
               return res;
             }).catch(function(){
