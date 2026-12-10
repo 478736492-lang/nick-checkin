@@ -45,7 +45,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=5d87c878ec87">
+<link rel="stylesheet" href="./app_core.css?v=d758bd3392d1">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -1467,7 +1467,7 @@
         <div class="bs-theme-body" id="bsColChengyu" hidden data-page-node-id="bsR57body0006"></div>
         <!-- R385：收录书屋新增次级板块「高分金句」（普通句子 + 高分金句成对展示） -->
         <div class="bs-theme-body" id="bsColJinju" hidden data-page-node-id="R385bsJinjuBody"></div>
-        <!-- R429-5②：收录书屋新增「文学常识」板块（文学常识.docx 200 条） -->
+        <!-- R429-5② / R431-六：收录书屋「文学常识」板块（原 200 条 + 百科文学小常识合并去重） -->
         <div class="bs-theme-body" id="bsColChangshi" hidden data-page-node-id="R429bsChangshiBody"></div>
       </div>
     </div>
@@ -1929,6 +1929,8 @@
       </div>
       <!-- V11.4：打卡日期 — 多选 7 天 / 跳选具体日期 -->
       <!-- R312-2：日期设置块与任务卡片跳转同款蓝底虚线；「添加日期」移到日期选择框右侧 -->
+      <!-- R431-2：打卡日期 + 完成奖励 两卡并排（日期卡缩短，奖励卡在其右侧） -->
+      <div class="r431-date-stars" data-page-node-id="R431dateStars">
       <div class="te-block" id="tDaysBlock" data-page-node-id="R312teDays">
         <div class="te-head" data-page-node-id="6fqlw5VPpBwTT21E63oa2p">📅 打卡日期（多选或跳选）</div>
         <div class="te-row" id="tDaysWeek" data-page-node-id="p6ZJjiEG69htXjiEYFpJyY">
@@ -1948,19 +1950,15 @@
         <div class="te-note" data-page-node-id="Hta0CJT7btLwwHoWmARsxg">不选任何日期 = 每天打卡（可选指定具体日期，可加多个）</div>
         <div class="form-hint" id="tDaysPreview" data-page-node-id="k9gIBhatUVjuQ8icDl16BH"></div>
       </div>
-      <!-- R430-2：完成奖励从「打卡日期」行拆出，独立设置卡 -->
-      <!-- R430-3：星星数量展开选择，范围 0～10 颗 -->
+      <!-- R430-2 / R431-2：完成奖励缩短为右卡；R431-3：星星平铺，不再弹窗 -->
       <div class="te-block te-stars-block" id="r430StarsBlock" data-page-node-id="R430starsBlock">
         <div class="te-head" data-page-node-id="R430starsHead">⭐ 完成奖励</div>
         <div class="te-row te-stars-row" data-page-node-id="R430starsRow">
           <input type="hidden" id="tStars" value="2">
-          <button type="button" class="star-pick-btn" id="tStarsBtn">⭐ 2</button>
           <span class="te-stars-hint" data-page-node-id="R430starsHint">可选 0～10 颗星</span>
-          <div class="star-pop" id="tStarsPop" hidden>
-            <div class="star-pop-title">选择完成奖励 ⭐ 数量（0~10）</div>
-            <div class="star-pop-grid" id="tStarsGrid"></div>
-          </div>
         </div>
+        <div class="star-grid-flat" id="tStarsGrid" data-page-node-id="R431starsGrid"></div>
+      </div>
       </div>
       <!-- R311-3.1：周末专属设置项已删除（数据字段 weekendOnly 保留，编辑时原值不覆盖） -->
       <div class="form-warn" id="tWarn" data-page-node-id="lqDbvL6V4Jl6kpiY4lDfng"></div>
@@ -3515,7 +3513,7 @@
 <!-- R406⑤：中华通史【历史专题】页素材（11 个专题，全量导入自专题图谱页；仅在进入该页时渲染） -->
 <script defer src="./assets/seed_zhts_topic_seed.js?v=83aa82180dd9"></script>
 <!-- R409⑤：历史专题图谱四大专题中的三份完整网页素材（懒加载，进入中华通史时按需补种） -->
-<script src="./assets/seed_zhts_topic_extra_seed.js?v=54ed7e6bcd34" type="application/x-r399-lazy"></script>
+<script src="./assets/seed_zhts_topic_extra_seed.js?v=503f1053917b" type="application/x-r399-lazy"></script>
 <!-- R414⑤：数学专区「奥数知识点」完整素材（window.ASMST_SEED，iframe srcdoc 原样渲染） -->
 <script src="./assets/seed_asmst_seed.js?v=4fa8df6160a3" type="application/x-r399-lazy"></script>
 <!-- R296-4：由《打卡任务.xlsx》解析生成的打卡任务清单（必须先于 store.js 加载） -->
@@ -6816,8 +6814,8 @@ window.XS_A2_VOCAB = [
 <script defer src="./assets/seed_ket_phrases_seed.js?v=dcd76fd8eedd"></script>
 <script defer src="./app_img_store.js?v=458d23387560"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
-<script defer src="./app_store.js?v=3dfdbccba8d4"></script>
-<script defer src="./app_core.js?v=23efcfebd85d"></script>
+<script defer src="./app_store.js?v=58192ee1a9f6"></script>
+<script defer src="./app_core.js?v=c484e5ffb031"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
