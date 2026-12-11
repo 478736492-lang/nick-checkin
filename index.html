@@ -49,7 +49,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=3fb8d20ff6c9">
+<link rel="stylesheet" href="./app_core.css?v=0dc9d79c03be">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -2984,18 +2984,41 @@
         </div>
         <div id="exportPreview" class="export-preview" data-page-node-id="R85exportPreview"></div>
       </div>
+      <!-- R437-一①②：持久化数据库 与 备份与恢复 合并为同一张卡；冗余入口（手动快照 / 重复的整份导出与导入 /
+           存储校验 / 单独修复键 / 匿名遥测开关）已移除，自检报告内仍保留「一键修复」入口 -->
       <div class="set-card localdb-card" id="localDbCard" data-page-node-id="R270localDbCard">
-        <div class="set-card-title" data-page-node-id="R270localDbTitle">🗄️ 备份与恢复（手动兜底）</div>
-        <div class="form-warn" style="margin-bottom:8px" data-page-node-id="R270localDbWarn">全部数据已实时保存在本机；导入采用<b>合并</b>策略，不清空现有数据。<b>浏览器清理缓存、无痕模式会丢失本地存储数据，请定期备份。</b></div>
+        <div class="set-card-title" data-page-node-id="R270localDbTitle">🗄️ 数据备份与恢复</div>
+        <div class="form-warn" style="margin-bottom:8px" data-page-node-id="R270localDbWarn">全部数据实时保存在本机 IndexedDB 主库，并由多重快照兜底；导入采用<b>合并</b>策略，不清空现有数据。<b>浏览器清理缓存、无痕模式会丢失本地数据，请定期备份。</b></div>
+        <div class="r272-pwa-tip" id="r272PwaTip" data-page-node-id="R437pwaTip"></div>
+        <div class="r272-stat" id="r272Stat" data-page-node-id="R437r272Stat">正在读取存储状态…</div>
+        <div class="localdb-group-h" data-page-node-id="R437grpBackup">备份与恢复</div>
         <div class="localdb-actions" data-page-node-id="R270localDbActions">
           <button type="button" class="pbtn localdb-btn" id="btnLocalBackup" data-page-node-id="R270btnLocalBackup"><i>⬇️</i><b>一键全量备份导出</b><span>导出完整本地数据为 JSON 备份文件</span></button>
           <button type="button" class="pbtn localdb-btn" id="btnLocalRestore" data-page-node-id="R270btnLocalRestore"><i>⬆️</i><b>从备份文件导入恢复</b><span>与现有数据合并，不覆盖、不清空</span></button>
+          <button type="button" class="pbtn localdb-btn" id="btnR272List" data-r272-act="list" data-page-node-id="R437btnSnapshotList"><i>🗂️</i><b>历史快照恢复</b><span>列出最近 10 份快照，点任一即可回退</span></button>
+          <button type="button" class="pbtn localdb-btn" id="btnR369Auto" data-r272-act="auto" data-page-node-id="R437btnAutoBackup"><i>📅</i><b>每周自动备份</b><span>自动导出全量 JSON 到「文件」App，点此开关</span></button>
+        </div>
+        <div class="localdb-group-h" data-page-node-id="R437grpDiag">存储诊断</div>
+        <div class="localdb-actions" data-page-node-id="R437diagActions">
+          <button type="button" class="pbtn localdb-btn" id="btnR272SelfCheck" data-r272-act="selfcheck" data-page-node-id="R437btnSelfCheck"><i>🩺</i><b>一键数据自检</b><span>校验全部数据表，严重损坏优先从快照恢复</span></button>
           <button type="button" class="pbtn localdb-btn" id="btnLocalUsage" data-page-node-id="R270btnLocalUsage"><i>📊</i><b>查看本地存储占用</b><span>逐项列出各副本体积与总用量</span></button>
-          <button type="button" class="pbtn localdb-btn" id="btnLocalVerify" data-page-node-id="R270btnLocalVerify"><i>🩺</i><b>存储校验</b><span>检查结构完整性、可写性与兜底链</span></button>
-          <button type="button" class="pbtn localdb-btn" id="btnLocalRepair" data-page-node-id="R270btnLocalRepair"><i>🛠️</i><b>修复损坏数据</b><span>从备份回退并补全结构，只补不删</span></button>
+          <button type="button" class="pbtn localdb-btn" id="btnR434Offline" data-r272-act="offlinecheck" data-page-node-id="R437btnOffline"><i>📦</i><b>离线包完整性自检</b><span>检查离线缓存是否齐全，缺失时提示重新联网</span></button>
+        </div>
+        <div class="localdb-group-h" data-page-node-id="R437grpSafe">账号与加密</div>
+        <div class="localdb-actions" data-page-node-id="R437safeActions">
+          <button type="button" class="pbtn localdb-btn" id="btnR433Login" data-r272-act="cloudlogin" data-page-node-id="R437btnLogin"><i>🔑</i><b>正式账号登录（可选）</b><span>邮箱密码登录，云端文档按 uid 独立隔离</span></button>
+          <button type="button" class="pbtn localdb-btn" id="btnR433EncExport" data-r272-act="encexport" data-page-node-id="R437btnEncExport"><i>🔐</i><b>导出加密备份</b><span>AES-GCM 加密后导出，密码不落盘</span></button>
+          <button type="button" class="pbtn localdb-btn" id="btnR433EncImport" data-r272-act="encimport" data-page-node-id="R437btnEncImport"><i>🔓</i><b>导入加密备份</b><span>输入密码解密，合并前展示变更与冲突</span></button>
+        </div>
+        <div class="localdb-group-h" data-page-node-id="R437grpMaint">维护</div>
+        <div class="localdb-actions" data-page-node-id="R437maintActions">
+          <button type="button" class="pbtn localdb-btn" id="btnR434Compact" data-r272-act="compact" data-page-node-id="R437btnCompact"><i>🧹</i><b>清理冗余存储副本</b><span>保留主库与最新快照，删除旧版重复副本</span></button>
         </div>
         <input type="file" id="localRestoreFile" accept=".json,application/json" hidden data-page-node-id="R270localRestoreFile">
+        <input type="file" id="r272ImportFile" accept=".json,application/json" hidden data-page-node-id="R437r272ImportFile">
+        <input type="file" id="r433EncFile" accept=".json,application/json" hidden data-page-node-id="R437r433EncFile">
         <div class="localdb-report" id="localDbReport" data-page-node-id="R270localDbReport" hidden></div>
+        <div class="localdb-report" id="r272Report" data-page-node-id="R437r272Report" hidden></div>
       </div>
       </div>
     </div>
@@ -3554,7 +3577,7 @@
 <!-- R414⑤：数学专区「奥数知识点」完整素材（window.ASMST_SEED，iframe srcdoc 原样渲染） -->
 <script src="./assets/seed_asmst_seed.js?v=4fa8df6160a3" type="application/x-r399-lazy"></script>
 <!-- R436-五③：语文角「仿写练笔」完整素材（window.ZWFX_SEED，iframe srcdoc 原样渲染；源自 作文仿写小练笔训练-10.html） -->
-<script defer src="./assets/seed_zwfx_seed.js?v=5630003db353"></script>
+<script defer src="./assets/seed_zwfx_seed.js?v=0682c074391b"></script>
 <!-- R296-4：由《打卡任务.xlsx》解析生成的打卡任务清单（必须先于 store.js 加载） -->
 <script>
 /* R296-4：由《打卡任务.xlsx》精确解析生成的打卡任务清单。
@@ -6854,7 +6877,7 @@ window.XS_A2_VOCAB = [
 <script defer src="./app_img_store.js?v=458d23387560"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
 <script defer src="./app_store.js?v=ef72dc899432"></script>
-<script defer src="./app_core.js?v=22eb68a71d91"></script>
+<script defer src="./app_core.js?v=9196906ad796"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
