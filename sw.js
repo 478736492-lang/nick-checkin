@@ -72,10 +72,10 @@ var ASSET_CACHE = 'zoo-checkin-assets-v1';
 var USER_DATA_TOUCH_FORBIDDEN = true;
 var USER_DB_NAME_ISOLATED = 'nick_checkin_main_db';
 /* R93：版本号与版本更新时间。部署脚本会把 R439 替换为当期轮次号（如 R93）、
- * 2026-12-12 17:48 替换为本次部署时间（北京时间，格式 YYYY-MM-DD HH:mm）。
+ * 2026-12-12 19:04 替换为本次部署时间（北京时间，格式 YYYY-MM-DD HH:mm）。
  * 用途：「设置中心 → 版本与更新」显示「当前版本 + 更新时间」，点「检查更新」后即为最新读数。 */
 var APP_VERSION = 'R439';
-var BUILD_TIME = '2026-12-12 17:48';
+var BUILD_TIME = '2026-12-12 19:04';
 
 self.addEventListener('install', function (e) {
   /* 🔴 R398 关键修复：这里绝不能再无条件 skipWaiting()。
