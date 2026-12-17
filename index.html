@@ -49,7 +49,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=7da40e047d7e">
+<link rel="stylesheet" href="./app_core.css?v=e1ca9e10dbfe">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -855,7 +855,7 @@
   <!-- R319-1：书籍新增 / 编辑小弹窗（分类 + 书名 + 作者） -->
   <div class="modal-mask" id="modalR319BookEdit" hidden>
     <div class="modal-box r319-bookedit-box">
-      <div class="modal-head"><h3 id="r319BeTitle">添加书籍</h3><button class="r321-be-back" data-close>← 返回</button></div>
+      <div class="modal-head"><h3 id="r319BeTitle">添加书籍</h3></div>
       <div class="modal-body r319-be-body">
         <label class="r319-be-label">所属分类
           <select id="r319BeCat" class="r319-be-select"></select>
@@ -921,7 +921,7 @@
   <!-- R340-1.5：编辑书单态【导出书单】—— 单本 / 多选 / 全书单 × 图片 / Word / Excel，先预览再下载 -->
   <div class="modal-mask" id="modalR340Export" hidden>
     <div class="modal-box r340-ex-box">
-      <div class="modal-head"><h3>📤 导出书单</h3><button class="modal-x" data-close>×</button></div>
+      <div class="modal-head"><h3>📤 导出书单</h3></div>
       <div class="modal-body r340-ex-body">
         <div class="r340-ex-sec">
           <div class="r340-ex-t">① 选择导出范围</div>
@@ -967,12 +967,11 @@
     <div class="modal-box r376-bs-box">
       <div class="modal-head"><h3>📚 书单与书籍</h3>
         <!-- R411②-3：一键导出（先预览图片，确认后再选图片 / Word / Excel） -->
-        <button type="button" class="primary-btn r411-bs-export" id="r376BsExport" data-page-node-id="R411bsExport">⬇ 导出</button>
-        <button class="modal-x" data-close>×</button>
+        <button type="button" class="primary-btn r411-bs-export r456-h30" id="r376BsExport" data-page-node-id="R411bsExport">⬇ 导出</button>
       </div>
       <div class="modal-body r376-bs-body" id="r376BsBody"></div>
       <div class="modal-foot">
-        <button type="button" class="pbtn" data-close>关闭</button>
+        <button type="button" class="pbtn r456-h30" data-close>关闭</button>
       </div>
     </div>
   </div>
@@ -1026,10 +1025,19 @@
     </div>
   </div>
 
+  <!-- R456-一：书架搜索按键弹出的搜索结果页（只读展示匹配书籍，点条目打开书籍详情） -->
+  <div class="modal-mask" id="modalR456BookSearch" hidden>
+    <div class="modal-box r456-search-box">
+      <div class="modal-head"><h3 id="r456SearchTitle">🔍 搜索结果</h3></div>
+      <div class="modal-body r456-search-body" id="r456SearchBody"></div>
+      <div class="modal-foot"><button type="button" class="pbtn r456-h30" data-close>关闭</button></div>
+    </div>
+  </div>
+
   <!-- R319-1：新增分类小弹窗 -->
   <div class="modal-mask" id="modalR319CatAdd" hidden>
     <div class="modal-box r319-catadd-box">
-      <div class="modal-head"><h3 id="r319CatTitle">添加书单</h3><button type="button" class="pbtn r328-bl-close" data-close>关闭</button></div>
+      <div class="modal-head"><h3 id="r319CatTitle">添加书单</h3></div>
       <div class="modal-body r319-be-body">
         <label class="r319-be-label">书单名称
           <input type="text" id="r319CatName" class="nw-add-input" maxlength="20" placeholder="如：科普" />
@@ -2387,7 +2395,7 @@
   <div class="modal-box" style="min-width:680px;max-width:95vw" data-page-node-id="n6xEej6tG2pTIfuHZ8ygNc">
     <div class="modal-head" data-page-node-id="MHdTljAWJu8z9PSYTSTQQ0">
       <h3 data-page-node-id="5yiVZtPBVbqGgDjjZoLaos">📚 百科集中营 <span class="baike-lib-sub" data-page-node-id="vxkER0K9YPLFXyZceW3ec1">全部主题内容 · 点主题按钮切换浏览，内容分页展示</span></h3>
-      <button class="modal-x" data-close data-page-node-id="A2R3QdWpEGP6WVUkOcQhW5">×</button>
+      
     </div>
     <div class="modal-body" id="baikeLibBody" data-page-node-id="nuRo09SdZCWeRhFQwasd4v"></div>
     <div class="modal-foot" data-page-node-id="JfkRtsB1x0kqz9DLaFo1Eh">
@@ -2629,7 +2637,7 @@
   <div class="modal-box" style="width:min(1000px,96vw);max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalTaskBox">
     <div class="modal-head" data-page-node-id="R85modalTaskHead">
       <h3 data-page-node-id="R85modalTaskTitle">📝 打卡任务设置</h3>
-      <button class="modal-x" data-close data-page-node-id="R85modalTaskX">×</button>
+      
     </div>
     <div class="modal-body" style="overflow-y:auto" data-page-node-id="R85modalTaskBody">
       <!-- R420-1：提示文字与新增按键同一行，按键靠右
@@ -2764,7 +2772,7 @@
   <div class="modal-box" style="width:min(1000px,96vw);max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalGameBox">
     <div class="modal-head" data-page-node-id="R85modalGameHead">
       <h3 data-page-node-id="R85modalGameTitle">🎮 游戏设置</h3>
-      <button class="modal-x" data-close data-page-node-id="R85modalGameX">×</button>
+      
     </div>
     <div class="modal-body" style="overflow-y:auto" data-page-node-id="R85modalGameBody">
       <!-- R393-4：删除首层说明文字（红色 📌 提示）与首层空卡层；打开即直达游戏设置内容 -->
@@ -2890,7 +2898,7 @@
   <div class="modal-box" style="width:min(1000px,96vw);max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalMusicBox">
     <div class="modal-head" data-page-node-id="R85modalMusicHead">
       <h3 data-page-node-id="R85modalMusicTitle">🎵 音乐设置</h3>
-      <button class="modal-x" data-close data-page-node-id="R85modalMusicX">×</button>
+      
     </div>
     <div class="modal-body" style="overflow-y:auto" id="settingsMusicBody" data-page-node-id="R85modalMusicBody">
             <!-- R393-6：种植园背景音乐卡（左）与知识秘境背景音乐卡（右）并排一行两个 -->
@@ -2942,7 +2950,7 @@
   <div class="modal-box" style="width:min(1000px,96vw);max-width:96vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R85modalSyncBox">
     <div class="modal-head" data-page-node-id="R85modalSyncHead">
       <h3 data-page-node-id="R85modalSyncTitle">☁️ 数据同步</h3>
-      <button class="modal-x" data-close data-page-node-id="R85modalSyncX">×</button>
+      
     </div>
     <div class="modal-body" style="overflow-y:auto" id="settingsSyncBody" data-page-node-id="R85modalSyncBody">
       <div class="r398-sync-stack">
@@ -3048,7 +3056,7 @@
   <div class="modal-box" style="min-width:520px;max-width:90vw" data-page-node-id="R85modalVerBox">
     <div class="modal-head" data-page-node-id="R85modalVerHead">
       <h3 data-page-node-id="R85modalVerTitle">🔄 版本与更新</h3>
-      <button class="modal-x" data-close data-page-node-id="R85modalVerX">×</button>
+      
     </div>
     <div class="modal-body" data-page-node-id="R85modalVerBody">
       <div class="set-card hidden-in-child" data-page-node-id="R85verCard">
@@ -7010,8 +7018,8 @@ window.XS_A2_VOCAB = [
 <script defer src="./assets/seed_ket_phrases_seed.js?v=dcd76fd8eedd"></script>
 <script defer src="./app_img_store.js?v=458d23387560"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
-<script defer src="./app_store.js?v=4326a8f6921b"></script>
-<script defer src="./app_core.js?v=505549db04e4"></script>
+<script defer src="./app_store.js?v=ac8999411491"></script>
+<script defer src="./app_core.js?v=ef043ca8c78f"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
@@ -7491,7 +7499,7 @@ window.XS_A2_VOCAB = [
 <!-- ========== R342：读书轨迹统计 ========== -->
 <div class="modal-mask" id="modalR342Track" hidden>
   <div class="modal-box r342-track-box">
-    <div class="modal-head"><h3>📈 读书轨迹</h3><button class="modal-x" data-close>×</button></div>
+    <div class="modal-head"><h3>📈 读书轨迹</h3><button type="button" class="pbtn r456-track-back r456-h30" data-close>← 返回</button></div>
     <div class="modal-body" id="r342TrackBody"></div>
   </div>
 </div>
