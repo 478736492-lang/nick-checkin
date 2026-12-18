@@ -49,7 +49,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=7bb35bf28b3f">
+<link rel="stylesheet" href="./app_core.css?v=16af418c69d4">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -197,9 +197,7 @@
       <!-- 中列底端：必做（与 banner 同列同宽，可拖入/拖出） -->
       <div class="wp-card wp-card-bizuo" data-card="required" data-page-node-id="bVpAcTmMoRO8qiNjsTAeMP">
         <div class="wp-card-title" data-page-node-id="OoJbyD0LGWSBEKUHN9d1EK">必做</div>
-        <!-- R460：必做内容卡右上角「切换时期」按键（三/四/五年级 × 学期中/暑假/寒假 → 必选任务随时期切换） -->
-        <button type="button" class="r460-req-switch" id="btnHomeReqPeriod" title="切换年级 / 假期时期" data-page-node-id="R460btnReqPeriod">切换时期 ▾</button>
-        <div class="r460-req-pop" id="r460ReqPop" hidden data-page-node-id="R460reqPop"></div>
+        <!-- R462：时期选择按键已移入「一周打卡计划」弹窗标题右侧 -->
         <div class="wp-card-body wp-tasks" id="wpCardRequired" data-page-node-id="Z9bsRSD6bvFqS0r85ulQbH"></div>
       </div>
 
@@ -694,7 +692,12 @@
     <div class="modal-box modal-course-table" data-page-node-id="R249weekPlanBox">
       <div class="ct-head-row" data-page-node-id="R249wpHeadRow">
         <button class="nw-back" id="btnWeekPlanClose" title="关闭" data-page-node-id="R249btnWeekPlanClose">← 返回首页</button>
-        <!-- R461：三/四/五年级 寒假·暑假 六套周计划主题切换（分页展示） -->
+        <!-- R462：标题右侧的时期选择（上学期 / 下学期），同步首页必做与周计划 -->
+        <span class="r462-wp-title">📅 一周打卡计划</span>
+        <span class="r462-period-slot">
+          <button type="button" class="r460-req-switch" id="btnHomeReqPeriod" title="切换学期（同步首页必做与周计划）" data-page-node-id="R460btnReqPeriod">上学期 ▾</button>
+          <div class="r460-req-pop" id="r460ReqPop" hidden data-page-node-id="R460reqPop"></div>
+        </span>
         <div class="r461-wp-tabs" id="r461WpTabs" data-page-node-id="R461wpTabs"></div>
         <!-- R250-8：编辑模式下支持新增 / 删除表格行与列 -->
         <div class="ct-rowcol-tools" id="weekRowColTools" hidden data-page-node-id="R250weekRowColTools">
@@ -2385,9 +2388,9 @@
   <div class="modal-box r460gr-box" data-page-node-id="R460GrowBox">
     <div class="modal-head" data-page-node-id="R460GrowHead">
       <h3 data-page-node-id="R460GrowTitle">🌱 成长板块 · 请假补签</h3>
-      <button type="button" class="pbtn r460gr-back" data-close data-page-node-id="R460GrowClose">返回</button>
     </div>
     <div class="modal-body r460gr-body" id="r460GrowBody" data-page-node-id="R460GrowBody"></div>
+    <div class="modal-foot r462-gr-foot"><button type="button" class="pbtn r460gr-back" data-close data-page-node-id="R460GrowClose">返回</button></div>
     <div class="r460gr-panel-root" id="r460GrowPanel" data-page-node-id="R460GrowPanel"></div>
   </div>
 </div>
@@ -3643,7 +3646,7 @@
 <!-- R414⑤：数学专区「奥数知识点」完整素材（window.ASMST_SEED，iframe srcdoc 原样渲染） -->
 <script src="./assets/seed_asmst_seed.js?v=4fa8df6160a3" type="application/x-r399-lazy"></script>
 <!-- R436-五③：语文角「仿写练笔」完整素材（window.ZWFX_SEED，iframe srcdoc 原样渲染；源自 作文仿写小练笔训练-10.html） -->
-<script defer src="./assets/seed_zwfx_seed.js?v=0682c074391b"></script>
+<script defer src="./assets/seed_zwfx_seed.js?v=d311de5ed528"></script>
 <!-- R296-4：由《打卡任务.xlsx》解析生成的打卡任务清单（必须先于 store.js 加载） -->
 <script>
 /* R296-4：由《打卡任务.xlsx》精确解析生成的打卡任务清单。
@@ -7060,8 +7063,8 @@ window.XS_A2_VOCAB = [
 <script defer src="./assets/seed_ket_phrases_seed.js?v=dcd76fd8eedd"></script>
 <script defer src="./app_img_store.js?v=458d23387560"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
-<script defer src="./app_store.js?v=b92de86cd973"></script>
-<script defer src="./app_core.js?v=280acd148fa8"></script>
+<script defer src="./app_store.js?v=f1650e59e7bf"></script>
+<script defer src="./app_core.js?v=5131231a5222"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
