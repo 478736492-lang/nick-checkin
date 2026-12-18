@@ -49,7 +49,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=3bdb78264ee1">
+<link rel="stylesheet" href="./app_core.css?v=b8e735fbef27">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -697,16 +697,16 @@
           <div class="r460-req-pop" id="r460ReqPop" hidden data-page-node-id="R460reqPop"></div>
         </span>
         <button class="nw-back" id="btnWeekPlanClose" title="关闭" data-page-node-id="R249btnWeekPlanClose">← 返回首页</button>
-        <!-- R250-8：编辑模式下支持新增 / 删除表格行与列 -->
-        <div class="ct-rowcol-tools" id="weekRowColTools" hidden data-page-node-id="R250weekRowColTools">
-          <button type="button" id="btnWeekAddRow" title="新增一行">＋行</button>
-          <button type="button" id="btnWeekDelRow" title="删除最后一行">－行</button>
-          <button type="button" id="btnWeekAddCol" title="新增一列">＋列</button>
-          <button type="button" id="btnWeekDelCol" title="删除最后一列">－列</button>
-        </div>
         <button type="button" class="nw-sched-gear" id="btnWeekPlanGear" title="进入编辑状态后可修改所有方格" data-page-node-id="R249btnWeekPlanGear">✏️ 编辑</button>
       </div>
       <div class="nw-sub-body" id="weekPlanMount" data-page-node-id="R249weekPlanMount"></div>
+      <!-- R464-3：＋行 / －行 / ＋列 / －列 固定展示在表格右下侧，外观与返回键一致（仅编辑态显示） -->
+      <div class="ct-rowcol-tools r464-wp-tools" id="weekRowColTools" hidden data-page-node-id="R250weekRowColTools">
+        <button type="button" id="btnWeekAddRow" title="新增一行">＋行</button>
+        <button type="button" id="btnWeekDelRow" title="删除最后一行">－行</button>
+        <button type="button" id="btnWeekAddCol" title="新增一列">＋列</button>
+        <button type="button" id="btnWeekDelCol" title="删除最后一列">－列</button>
+      </div>
     </div>
   </div>
 
@@ -1879,7 +1879,7 @@
   <div class="modal-box modal-dayplan" data-page-node-id="HBlbsvMymGr3N6mjmCx5iT">
     <div class="modal-head" data-page-node-id="ZxGKoPT7eiFO903uIYTrKz">
       <h3 id="dayPlanTitle" data-page-node-id="7PGiox5nXAcwwe2yLTApeS">某日学习计划</h3>
-      <button class="modal-x" data-close data-page-node-id="vHHiNUgBj4gnCiFwxa24CI">×</button>
+      <!-- R464：本月完成度各日期弹窗右上角 × 按键已删除 -->
     </div>
     <div class="modal-body" data-page-node-id="BNT5pHFHH70JNvBKPNtNUw">
       <div class="day-plan-progress" id="dayPlanProgress" data-page-node-id="cumXHpl92sAenHnAfewMvF"></div>
@@ -1898,7 +1898,7 @@
   <div class="modal-box" data-page-node-id="TxLjvKKEczrZwKTQ1NhdBD">
     <div class="modal-head" data-page-node-id="SwibDLUu6jbaNIgQbn0y1C">
       <h3 id="taskEditTitle" data-page-node-id="N8ZHOjbjV1HVG8H8Z7pMhl">新增/编辑任务</h3>
-      <button class="modal-x" data-close data-page-node-id="ezLvvUzJTXDwBB64h0Kern">×</button>
+      <button type="button" class="modal-x r464-task-back" data-close data-page-node-id="ezLvvUzJTXDwBB64h0Kern">← 返回</button>
     </div>
     <div class="modal-body te-body" data-page-node-id="FMju28xzkEX3PSvxptRx8n">
       <!-- R312-2：全部设置项统一为「蓝色区域 + 虚线」块，标题字体与任务卡片跳转保持一致 -->
@@ -1987,16 +1987,21 @@
         </div>
         <!-- R436-三⑥：删除一周打卡计划底部说明文字 -->
       </div>
-      <!-- R461：新增任务可指定三/四/五年级 寒暑假时期，只有对应日期显示 -->
+      <!-- R461：新增任务可指定适用时期；R464：选项与一周打卡计划时期选择一致（12 项），可多选，移至一周打卡计划设置项右侧 -->
       <div class="te-block r461-task-period" id="r461TaskPeriodBlock">
-        <div class="te-head">📆 适用时期（可选）</div>
-        <div class="r461-period-row" id="tPeriodRow">
-          <button type="button" class="r461-period-btn on" data-r461-tp="">不限</button>
+        <div class="te-head">📆 使用时期（可多选）</div>
+        <div class="r461-period-row r464-period-row" id="tPeriodRow">
+          <button type="button" class="r461-period-btn" data-r461-tp="3|last">三年级上学期</button>
           <button type="button" class="r461-period-btn" data-r461-tp="3|winter">三年级寒假</button>
+          <button type="button" class="r461-period-btn" data-r461-tp="3|next">三年级下学期</button>
           <button type="button" class="r461-period-btn" data-r461-tp="3|summer">三年级暑假</button>
+          <button type="button" class="r461-period-btn" data-r461-tp="4|last">四年级上学期</button>
           <button type="button" class="r461-period-btn" data-r461-tp="4|winter">四年级寒假</button>
+          <button type="button" class="r461-period-btn" data-r461-tp="4|next">四年级下学期</button>
           <button type="button" class="r461-period-btn" data-r461-tp="4|summer">四年级暑假</button>
+          <button type="button" class="r461-period-btn" data-r461-tp="5|last">五年级上学期</button>
           <button type="button" class="r461-period-btn" data-r461-tp="5|winter">五年级寒假</button>
+          <button type="button" class="r461-period-btn" data-r461-tp="5|next">五年级下学期</button>
           <button type="button" class="r461-period-btn" data-r461-tp="5|summer">五年级暑假</button>
           <input type="hidden" id="tPeriodVal" value="">
         </div>
@@ -2007,7 +2012,7 @@
     <div class="modal-foot" data-page-node-id="xmh6nSugqicOPGXExSdPxh">
       <button class="pbtn danger hidden-in-child" id="btnDeleteTask" data-page-node-id="WitonC0vUdHANe2wnDQHiF">🗑️ 删除</button>
       <button class="primary-btn" id="btnSaveTask" data-page-node-id="OSK6cmlH16RHIBV4F3DQH9">保存</button>
-      <button class="pbtn" data-close data-page-node-id="CIKikccu2OYPttUj3pH3Pi">取消</button>
+      <!-- R464：取消按键已移除，右上角 × 已改为返回按键 -->
     </div>
   </div>
 </div>
@@ -7061,8 +7066,8 @@ window.XS_A2_VOCAB = [
 <script defer src="./assets/seed_ket_phrases_seed.js?v=dcd76fd8eedd"></script>
 <script defer src="./app_img_store.js?v=458d23387560"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
-<script defer src="./app_store.js?v=47c0e7177530"></script>
-<script defer src="./app_core.js?v=e3c060c2fa9a"></script>
+<script defer src="./app_store.js?v=b2bea41bc326"></script>
+<script defer src="./app_core.js?v=20d70a64b286"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
