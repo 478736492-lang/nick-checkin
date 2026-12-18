@@ -49,7 +49,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=83c746c424a3">
+<link rel="stylesheet" href="./app_core.css?v=0fe3e4299bcc">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -137,7 +137,11 @@
       <div class="wp-card wp-card-left-stats" data-page-node-id="kC959HRKgA9qIHlwHOBCRF">
         <!-- R52-2：今日完成度（总任务饼图 + 各科目横向柱状图） -->
         <!-- R249-4：首页「一周打卡计划」入口按键（置于今日完成度卡片上方） -->
-        <button class="wp-plan-btn" id="btnWeekPlan" title="查看一周打卡计划" data-page-node-id="R249btnWeekPlan">📅 一周打卡计划</button>
+        <!-- R460：一周打卡计划宽度缩短 + 右侧新增「请假补签」（成长板块） -->
+        <div class="wp-plan-row" data-page-node-id="R460planRow">
+          <button class="wp-plan-btn" id="btnWeekPlan" title="查看一周打卡计划" data-page-node-id="R249btnWeekPlan">📅 一周打卡计划</button>
+          <button class="wp-plan-btn wp-grow-btn" id="btnGrowLeave" type="button" title="请假补签（成长板块）" data-page-node-id="R460btnGrowLeave">🏖 请假补签</button>
+        </div>
         <div class="wp-section wp-today" data-page-node-id="R52todaySec001">
           <div class="wp-mini-head" data-page-node-id="R52todayHead001">📈 今日完成度</div>
         <div class="wp-today-wrap" id="todayRateWrap" data-page-node-id="R52todayWrap001">
@@ -193,6 +197,9 @@
       <!-- 中列底端：必做（与 banner 同列同宽，可拖入/拖出） -->
       <div class="wp-card wp-card-bizuo" data-card="required" data-page-node-id="bVpAcTmMoRO8qiNjsTAeMP">
         <div class="wp-card-title" data-page-node-id="OoJbyD0LGWSBEKUHN9d1EK">必做</div>
+        <!-- R460：必做内容卡右上角「切换时期」按键（三/四/五年级 × 学期中/暑假/寒假 → 必选任务随时期切换） -->
+        <button type="button" class="r460-req-switch" id="btnHomeReqPeriod" title="切换年级 / 假期时期" data-page-node-id="R460btnReqPeriod">切换时期 ▾</button>
+        <div class="r460-req-pop" id="r460ReqPop" hidden data-page-node-id="R460reqPop"></div>
         <div class="wp-card-body wp-tasks" id="wpCardRequired" data-page-node-id="Z9bsRSD6bvFqS0r85ulQbH"></div>
       </div>
 
@@ -2354,6 +2361,18 @@
     <div class="modal-foot" data-page-node-id="R459consolFoot">
       <button class="pbtn" data-close data-page-node-id="R459consolFootClose">完成</button>
     </div>
+  </div>
+</div>
+
+<!-- ========== R460-6 弹窗：成长板块（请假补签，复刻成长板块网页并与首页打卡任务关联） ========== -->
+<div class="modal-mask r460gr-modal" id="modalR460Grow" hidden data-page-node-id="R460GrowModal">
+  <div class="modal-box r460gr-box" data-page-node-id="R460GrowBox">
+    <div class="modal-head" data-page-node-id="R460GrowHead">
+      <h3 data-page-node-id="R460GrowTitle">🌱 成长板块 · 请假补签</h3>
+      <button type="button" class="pbtn r460gr-back" data-close data-page-node-id="R460GrowClose">返回</button>
+    </div>
+    <div class="modal-body r460gr-body" id="r460GrowBody" data-page-node-id="R460GrowBody"></div>
+    <div class="r460gr-panel-root" id="r460GrowPanel" data-page-node-id="R460GrowPanel"></div>
   </div>
 </div>
 
@@ -7025,8 +7044,8 @@ window.XS_A2_VOCAB = [
 <script defer src="./assets/seed_ket_phrases_seed.js?v=dcd76fd8eedd"></script>
 <script defer src="./app_img_store.js?v=458d23387560"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
-<script defer src="./app_store.js?v=e038706ed8fe"></script>
-<script defer src="./app_core.js?v=c24465af6da5"></script>
+<script defer src="./app_store.js?v=16a21b4b41e3"></script>
+<script defer src="./app_core.js?v=8f01b7879f5c"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
