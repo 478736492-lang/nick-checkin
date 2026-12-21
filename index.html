@@ -49,7 +49,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=82bd5be7aaa9">
+<link rel="stylesheet" href="./app_core.css?v=fd44da70cc0c">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -1496,6 +1496,11 @@
 
   <!-- ================= 百科 v10：9 主题（百科大讲堂）；每段内容后打卡→🦥；统计每主题已打卡次数 ================= -->
   <section class="page page-baike" data-page="baike" data-zone="baike" hidden data-page-node-id="AaaCPVtVn27I1lMHge2vSB">
+    <!-- R479：百科讲堂 —— 以参考网页完整内容 iframe srcdoc 原样渲染（排版/数据/交互一字未改）；
+         原书架式卡片 DOM 保留但隐藏，供历史静态断言与其它板块跳转引用。 -->
+    <iframe id="r479BaikeFrame" class="r479-baike-frame" title="百科讲堂" sandbox="allow-scripts allow-same-origin allow-forms allow-modals"></iframe>
+    <div id="r479BaikeFallback" class="r479-baike-fallback" hidden></div>
+    <div class="r479-baike-legacy" id="r479BaikeLegacy">
     <div class="page-title" data-page-node-id="5pEJzxFuIHzGsJ5I8yH3SV">
       <div class="page-title-main" data-page-node-id="zNcEjZxoWgeYGLeJXcMyEA">
         <h2 data-page-node-id="GUlAUVBSHs2uQW26cBVCqG"></h2>
@@ -1509,7 +1514,9 @@
     </div>
     <div class="baike-boxes" id="baikeBoxes" data-page-node-id="aQjZoYDupVE31Zuj8379Sl"></div>
     <!-- v6：底部角色照排已删除 -->
-  </div></section>
+  </div>
+    </div><!-- /r479-baike-legacy -->
+  </section>
 
   <!-- ================= 知识秘境（内嵌 Canvas 闯关 + 后台改题，原疯狂大闯关升级重构） ================= -->
   <section class="page page-knowledge" data-page="knowledge" hidden data-page-node-id="gurjF8vKlyFe4ei7LipI1i">
@@ -1876,6 +1883,22 @@
     </div>
     <div class="modal-foot">
       <button class="primary-btn" data-close>关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- R479：历史上的今天 · 事件小故事弹窗（源自参考网页，沿用平台弹窗外观） -->
+<div class="modal-mask" id="modalHistStory" hidden style="z-index:1200">
+  <div class="modal-box modal-hist-story">
+    <div class="modal-head">
+      <h3 id="histStoryTitle">📖 小故事</h3>
+    </div>
+    <div class="modal-body">
+      <div class="hist-story-body" id="histStoryBody"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="pbtn" id="histStoryBack">← 返回全年列表</button>
+      <button class="primary-btn" data-hist-close>关闭</button>
     </div>
   </div>
 </div>
@@ -2424,6 +2447,7 @@
     </div>
     <div class="modal-body kp-viewer-body" data-page-node-id="r125kpViewerBodyQ7Xb2m">
       <img id="kpViewerImg" alt="重点知识图片放大查看" loading="lazy" decoding="async" data-page-node-id="r125kpViewerImgQ7Xb2m" />
+      <iframe id="r479KpFrame" class="r479-kp-frame" title="图片放大预览" hidden></iframe>
     </div>
     <div class="kp-viewer-foot r476-viewer-foot"><button type="button" class="pbtn r476-viewer-close" data-close>✕ 关闭</button></div>
   </div>
@@ -3608,6 +3632,9 @@
 <script src="./assets/seed_suzhi_seed.js?v=200b81fdc1de" type="application/x-r399-lazy"></script>
 <!-- 百科大讲堂种子数据（先于 store.js 加载，baikeLib 读取 window.BAIKE_SEED） -->
 <script src="./assets/seed_baike_seed.js?v=7dfee7a0674b" type="application/x-r399-lazy"></script>
+<!-- R479：百科讲堂参考页完整 HTML（iframe srcdoc 原样渲染）+ 历史上的今天完整数据 -->
+<script src="./assets/seed_baike_hall_html.js?v=46ffc680e391" type="application/x-r399-lazy"></script>
+<script defer src="./assets/seed_hist_full_data.js?v=c4d08da863db"></script>
 <!-- 大阅读·日常交流种子数据（先于 store.js 加载，getEnSpeakingTopics 读取 window.EN_SPEAKING_SEED） -->
 <script defer src="./assets/seed_en_speaking_seed.js?v=d60ffcf3605a"></script>
 <script defer src="./assets/seed_en_essay_seed.js?v=a4e9528ff78a"></script>
@@ -7073,7 +7100,7 @@ window.XS_A2_VOCAB = [
 <script defer src="./app_img_store.js?v=f94c96bbc2d4"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
 <script defer src="./app_store.js?v=7fb9d200f3d5"></script>
-<script defer src="./app_core.js?v=695d08b5fcd9"></script>
+<script defer src="./app_core.js?v=3987195dd568"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
