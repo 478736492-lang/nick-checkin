@@ -6,7 +6,7 @@
 <!-- R433-P0-1：访问控制令牌不留在 URL；首次落地后即擦除 sharecode，后续仅依赖 HttpOnly Cookie + 短期会话令牌。 -->
 <script>(function(){try{var m=/(?:^|&)sharecode=([^&]+)/.exec(String(location.search||""));if(m&&window.sessionStorage){sessionStorage.setItem("r433_access_token",m[1]);sessionStorage.setItem("r433_token_at",String(Date.now()));}if(location.search){history.replaceState(null,"",location.pathname+location.hash);}}catch(e){}})();</script>
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://static.cloudbase.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' https://static.cloudbase.net https://zh.wikipedia.org; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudbase.net https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' https://static.cloudbase.net https://zh.wikipedia.org https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://unpkg.com; worker-src 'self' blob: data:; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="txp63PBKafuAIvQgPCrB3q">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" data-page-node-id="bLAdK0fHIxdLUZ3tfIvYfK">
 <meta name="apple-mobile-web-app-title" content="学习打卡" data-page-node-id="gdX5SkLc0100dNpHQ2Y29F">
@@ -49,7 +49,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=fb485741a39e">
+<link rel="stylesheet" href="./app_core.css?v=4296570145d3">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -7098,7 +7098,7 @@ window.XS_A2_VOCAB = [
 <script defer src="./app_img_store.js?v=f94c96bbc2d4"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
 <script defer src="./app_store.js?v=238009d3b4cd"></script>
-<script defer src="./app_core.js?v=a9d38913d6ed"></script>
+<script defer src="./app_core.js?v=3de1f1fbed3f"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
