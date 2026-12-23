@@ -49,7 +49,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=3b939658490e">
+<link rel="stylesheet" href="./app_core.css?v=164c51272b6e">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -1353,7 +1353,7 @@
     <!-- R56-6：回退 R53-6 —— 收录书屋退回为独立页面（点按钮切换），主视图恢复「语文三栏 + 英语两栏」并列 -->
     <!-- R375-大阅读：四大板块 —— 书籍阅读 / 每日阅读 / 积累摘抄 / 收录书屋（前三块新建于收录书屋左侧） -->
     <div class="reading-bs-bar r375-board-bar" data-page-node-id="8oC8cVF52ObGALl22uflj2">
-      <button class="rd-panel-btn r375-board-btn is-active" data-rd-board="daily" type="button">📖 每日阅读</button>
+      <button class="rd-panel-btn r375-board-btn is-active" data-rd-board="daily" type="button">📖 阅读累积</button>
       <button class="rd-panel-btn r375-board-btn" data-rd-board="excerpt" type="button">✍️ 积累摘抄</button>
       <button class="rd-panel-btn r375-board-btn" data-rd-board="books" type="button">📚 书籍阅读</button>
     </div>
@@ -1820,12 +1820,12 @@
     <!-- R315-G1：原「成长中心」其余板块并入成长档案（顺序按使用频次：先挑战目标，再积累与作息） -->
     <div class="archive-grid r315-archive-grid" id="r316ArchiveGrid2" data-r316-atab-grid="second" data-page-node-id="R315ArchiveGrid">
       <div class="card r315-card" data-r316-atab-panel="challenge" data-page-node-id="R315ArchiveChallengeCard">
-        <div class="card-head" data-page-node-id="R315ArchiveChallengeHead"><h3 data-page-node-id="R315ArchiveChallengeH3">🔥 阶段性挑战</h3><button type="button" class="pbtn r314-mini r320-ch-setup-btn hidden-in-child" id="r320ChSetupBtn" aria-expanded="false" data-page-node-id="R320ChSetupBtn">＋ 新增</button></div>
+        <div class="card-head" data-page-node-id="R315ArchiveChallengeHead"><h3 data-page-node-id="R315ArchiveChallengeH3">🔥 阶段性挑战</h3><button type="button" class="pbtn r314-mini r320-ch-setup-btn hidden-in-child" id="r320ChSetupBtn" aria-expanded="false" data-page-node-id="R320ChSetupBtn">＋ 新增</button><button type="button" class="pbtn r314-mini r487-edit-btn hidden-in-child" id="r487ChEditBtn" aria-label="编辑阶段性挑战">✎ 编辑</button></div>
         <div id="archiveChallengeHost" data-page-node-id="R315ArchiveChallengeHost"></div>
         <div id="r320ChSetupHost" class="r320-ch-setup-host" data-page-node-id="R320ChSetupHost" hidden></div>
       </div>
       <div class="card r315-card" data-r316-atab-panel="goal" data-page-node-id="R315ArchiveGoalCard">
-        <div class="card-head" data-page-node-id="R315ArchiveGoalHead"><h3 data-page-node-id="R315ArchiveGoalH3">🎯 单元目标</h3><button type="button" class="pbtn r314-mini r321-goal-add-btn hidden-in-child" id="r321GoalAddBtn" data-page-node-id="R321GoalAddBtn">＋ 新增</button></div>
+        <div class="card-head" data-page-node-id="R315ArchiveGoalHead"><h3 data-page-node-id="R315ArchiveGoalH3">🎯 单元目标</h3><button type="button" class="pbtn r314-mini r321-goal-add-btn hidden-in-child" id="r321GoalAddBtn" data-page-node-id="R321GoalAddBtn">＋ 新增</button><button type="button" class="pbtn r314-mini r487-edit-btn hidden-in-child" id="r487GoalEditBtn" aria-label="编辑单元目标">✎ 编辑</button></div>
         <div id="archiveGoalHost" data-page-node-id="R315ArchiveGoalHost"></div>
       </div>
       <!-- R317-2：摘抄本卡片已迁移至新世界语文专区（精读仿写右侧） -->
@@ -1837,6 +1837,14 @@
   </div></section>
 
 </main>
+
+<!-- ========== 弹窗：R487 成长档案编辑（阶段挑战 / 单元目标） ========== -->
+<div class="modal-mask" id="modalR487Edit" hidden>
+  <div class="modal-box modal-sm r487-edit-modal">
+    <div class="modal-head"><h3 id="r487EditTitle">✎ 编辑</h3><button type="button" class="modal-x" data-close aria-label="关闭">×</button></div>
+    <div class="modal-body r487-edit-body" id="r487EditBody"></div>
+  </div>
+</div>
 
 <!-- ========== 弹窗：某日计划 ========== -->
 <!-- V37：节日详情弹窗（点击首页右上节日卡打开） -->
@@ -2057,7 +2065,6 @@
   <div class="modal-box modal-sm r486-jump-confirm">
     <div class="modal-head">
       <h3>🧭 任务跳转确认</h3>
-      <button type="button" class="modal-x" id="r486JumpX" aria-label="关闭">×</button>
     </div>
     <div class="modal-body">
       <div class="r486-jump-text" id="r486JumpText"></div>
@@ -7124,7 +7131,7 @@ window.XS_A2_VOCAB = [
 <script defer src="./app_img_store.js?v=f94c96bbc2d4"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
 <script defer src="./app_store.js?v=a2d9356e7a5b"></script>
-<script defer src="./app_core.js?v=0d7d4fdd51f5"></script>
+<script defer src="./app_core.js?v=f9992f5d30a4"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
