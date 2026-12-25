@@ -49,7 +49,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=55161f349bd0">
+<link rel="stylesheet" href="./app_core.css?v=021dc6982a19">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -1355,9 +1355,17 @@
     <!-- R375-大阅读：四大板块 —— 书籍阅读 / 每日阅读 / 积累摘抄 / 收录书屋（前三块新建于收录书屋左侧） -->
     <div class="reading-bs-bar r375-board-bar" data-page-node-id="8oC8cVF52ObGALl22uflj2">
       <button class="rd-panel-btn r375-board-btn is-active" data-rd-board="daily" type="button">📖 阅读累积</button>
+      <!-- R493-大阅读：在「阅读累积」「积累摘抄」之间新增诗词长卷板块入口 -->
+      <button class="rd-panel-btn r375-board-btn" data-rd-board="cycj" type="button">📜 诗词长卷</button>
       <button class="rd-panel-btn r375-board-btn" data-rd-board="excerpt" type="button">✍️ 积累摘抄</button>
       <button class="rd-panel-btn r375-board-btn" data-rd-board="books" type="button">📚 书籍阅读</button>
     </div>
+
+    <!-- R493-大阅读：诗词长卷板块（完整复刻《十二年诗词长卷》网页） -->
+    <div class="r375-board" id="rdBoardCycj" data-rd-board-panel="cycj" hidden>
+      <div class="r493-cycj-host" id="r493CycjHost"></div>
+    </div>
+    <!-- /#rdBoardCycj -->
 
     <!-- R375-大阅读1：书籍阅读板块（我的书架 / 书籍online） -->
     <div class="r375-board" id="rdBoardBooks" data-rd-board-panel="books" hidden>
@@ -3683,6 +3691,8 @@
 <script defer src="./assets/seed_km_questions_hard_seed.js?v=962cccd6a7da"></script>
 <script defer src="./assets/seed_r489_3b_keben_seed.js?v=8e26c7d4ad73"></script>
 <script defer src="./assets/seed_r491_xs_grammar_seed.js?v=2cc217f36d9a"></script>
+<!-- R493-大阅读：诗词长卷完整页面种子（window.R493_CYCJ） -->
+<script defer src="./assets/seed_r493_cycj_seed.js?v=e54ecff3760e"></script>
 <!-- R-T1：学而思巩固打卡语法题库种子（先于 store.js 加载，xsGrammarPool 回落 window.XS_TRANSLATE_SEED，100 道中译英） -->
 <script defer src="./assets/seed_xs_translate_seed.js?v=7c56eb4e3e88"></script>
 <!-- R28：新世界·数学专区「课本同步」8 单元结构化讲义（sxKeben 读取 window.MATH_KEBEN_3S） -->
@@ -7136,7 +7146,7 @@ window.XS_A2_VOCAB = [
 <script defer src="./app_img_store.js?v=f94c96bbc2d4"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
 <script defer src="./app_store.js?v=6628b8edc6b6"></script>
-<script defer src="./app_core.js?v=27bd90345beb"></script>
+<script defer src="./app_core.js?v=23448b503a72"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
