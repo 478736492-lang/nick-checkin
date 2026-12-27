@@ -49,7 +49,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=1892bd88c559">
+<link rel="stylesheet" href="./app_core.css?v=518d39e0b41b">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -519,16 +519,18 @@
       </div>
       <div class="modal-body calc-bank-two calc-bank-solo">
         <div class="calc-bank-col calc-bank-left">
-          <div class="calc-bank-hint">共 <b id="calcBankCount">0</b> 题 · 每日按「口算 4 / 竖式 4 / 巧算 2」抽 10 题；直接改数字或运算符即可编辑。题号即「全库序号」（口算 1–500 / 竖式 501–1000 / 巧算 1001–1250）。</div>
-          <div class="calc-bank-tabs" id="calcBankTabs">
-            <button type="button" class="calc-bank-tab active" data-cat="all">全部</button>
-            <button type="button" class="calc-bank-tab" data-cat="口算">口算</button>
-            <button type="button" class="calc-bank-tab" data-cat="竖式">竖式</button>
-            <button type="button" class="calc-bank-tab" data-cat="巧算">巧算</button>
-          </div>
-          <div class="calc-bank-search">
-            <input type="number" id="calcBankSearchNo" class="calc-bank-search-input" inputmode="numeric" min="1" placeholder="输入题号，如 521" aria-label="按题库序号搜索" />
-            <button type="button" class="calc-bank-search-btn" id="btnCalcBankSearch">🔍 搜索并跳转</button>
+          <div class="r497-calc-toprow">
+            <div class="calc-bank-tabs" id="calcBankTabs">
+              <button type="button" class="calc-bank-tab active" data-cat="all">全部</button>
+              <button type="button" class="calc-bank-tab" data-cat="口算">口算</button>
+              <button type="button" class="calc-bank-tab" data-cat="竖式">竖式</button>
+              <button type="button" class="calc-bank-tab" data-cat="巧算">巧算</button>
+            </div>
+            <div class="calc-bank-search">
+              <input type="number" id="calcBankSearchNo" class="calc-bank-search-input" inputmode="numeric" min="1" placeholder="输入题号，如 521" aria-label="按题库序号搜索" />
+              <button type="button" class="calc-bank-search-btn" id="btnCalcBankSearch">🔍 搜索并跳转</button>
+            </div>
+            <div class="calc-bank-hint" id="calcBankHint">共 1250 题 · 每日按「口算 4 / 竖式 4 / 巧算 2」抽 10 题；直接改数字或运算符即可编辑。</div>
           </div>
           <div class="calc-bank-list" id="calcBankList"></div>
           <div class="calc-bank-add">
@@ -550,9 +552,6 @@
           <div class="calc-bank-add-tip">想加三数混合题？把第二个运算符从「两数」改成 + − × ÷，再填第三个数即可（先乘除、后加减）。</div>
         </div>
       </div>
-      <div class="modal-foot">
-        <button class="pbtn" data-close>完成</button>
-      </div>
     </div>
   </div>
 
@@ -568,7 +567,7 @@
         <div class="calc-bank-wrong-list calc-wrong-list-lg" id="calcWrongList"></div>
       </div>
       <div class="modal-foot">
-        <button type="button" class="primary-btn calc-wrong-batch-btn" id="btnCalcWrongBatchGrade">批改</button>
+        <button type="button" class="primary-btn calc-wrong-batch-btn" id="btnCalcWrongBatchGrade">👨‍🏫批改</button>
       </div>
     </div>
   </div>
@@ -784,14 +783,17 @@
     <div class="modal-box modal-book-cover">
       <div class="modal-head ktxs-cover-head">
         <div class="ktxs-cover-title-row">
-          <h3 id="ktxsCoverTitle">书籍封面</h3>
+          <h3 class="r497-cover-head-lbl">书籍封面</h3>
           <button type="button" class="secondary-btn ktxs-cover-change" id="btnKtxsCoverChange">🖼️ 更换封面</button>
         </div>
       </div>
       <div class="modal-body ktxs-cover-body">
         <div class="ktxs-cover-img ktxs-cover-img-click" id="ktxsCoverImg"></div>
         <div class="ktxs-cover-info">
-          <div class="ktxs-cover-info-cat" id="ktxsCoverCat"></div>
+          <div class="r497-cover-catrow">
+            <div class="ktxs-cover-info-cat" id="ktxsCoverCat"></div>
+            <h3 id="ktxsCoverTitle">书籍封面</h3>
+          </div>
           <div class="ktxs-cover-info-author" id="ktxsCoverAuthor"></div>
           <div class="ktxs-cover-info-intro" id="ktxsCoverIntro"></div>
           <div class="ktxs-cover-info-tip">👆 点击封面进入正文阅读</div>
@@ -1872,7 +1874,7 @@
           <div class="fest-countdown" id="festCountdown" data-page-node-id="XMMsbs1lpCPASLwU1Y6f6Q">--</div>
         </div>
         <!-- R119-1：节日【已学习】打卡键移至日期栏后方（说明文字已删，仅保留按键本体） -->
-        <button type="button" class="fest-learn-btn" id="festLearnBtn" data-page-node-id="R118festLearnBtn">📖 已学习</button>
+        <button type="button" class="fest-learn-btn" id="festLearnBtn" data-page-node-id="R118festLearnBtn">📖已学</button>
       </div>
       <div class="fest-section" data-page-node-id="Ja61AkpDCI5G2h5uYCn31C">
         <div class="fest-section-title" data-page-node-id="cuqFmadqeT72yzzGzDfvtK">📖 来源故事</div>
@@ -2506,7 +2508,7 @@
     </div>
     <div class="modal-foot math-lecture-actions">
       <button class="pbtn math-btn-edit" id="mathLectureEdit" title="编辑这张讲义图的名称">✏️ 编辑</button>
-      <button class="pbtn math-btn-mastery" id="mathLectureMastered" title="打卡 +1 张（再点取消）">□未学</button>
+      <button class="pbtn math-btn-mastery" id="mathLectureMastered" title="打卡 +1 张（再点取消）">📖未学</button>
       <button class="pbtn math-btn-need" id="mathLectureNeed" title="标记需巩固（卡片会变红）">🔄 需巩固</button>
       <button type="button" class="pbtn r476-viewer-close r476-ml-close" data-close>✕ 关闭</button>
     </div>
@@ -3006,8 +3008,8 @@
   <div class="modal-box" style="width:min(760px,95vw);max-width:95vw;max-height:86vh;display:flex;flex-direction:column" data-page-node-id="R218kmQBankBox">
     <div class="modal-head" data-page-node-id="R218kmQBankHead">
       <h3 data-page-node-id="R218kmQBankTitle">📚 题库管理</h3>
+      <div class="r489-km-diff" id="kmaDiffBar" data-page-node-id="R489kmDiffBar"><span class="r489-km-diff-lbl">难度选择</span><button type="button" class="r489-km-diff-btn active" data-km-diff="normal">一般难度</button><button type="button" class="r489-km-diff-btn" data-km-diff="hard">困难难度</button></div>
     </div>
-    <div class="r489-km-diff" id="kmaDiffBar" data-page-node-id="R489kmDiffBar"><span class="r489-km-diff-lbl">难度选择</span><button type="button" class="r489-km-diff-btn active" data-km-diff="normal">一般难度</button><button type="button" class="r489-km-diff-btn" data-km-diff="hard">困难难度</button><span class="r489-km-diff-note">一般难度使用原有题库 · 困难难度使用 6-10 级新增题库</span></div>
     <div class="modal-body" style="overflow-y:auto" id="kmaQBankBody" data-page-node-id="R218kmQBankBody"></div>
     <div class="modal-foot" data-page-node-id="R218kmQBankFoot">
       <button class="pbtn" data-close data-page-node-id="R218kmQBankClose">← 返回设置</button>
@@ -3689,10 +3691,10 @@
 <!-- 知识秘境（原疯狂大闯关）题库种子（先于 store.js 加载，getKMQuestions 回落 window.KM_QUESTIONS_SEED） -->
 <script defer src="./assets/seed_km_questions_seed.js?v=acef4ea858a4"></script>
 <script defer src="./assets/seed_km_questions_hard_seed.js?v=962cccd6a7da"></script>
-<script defer src="./assets/seed_r489_3b_keben_seed.js?v=8e26c7d4ad73"></script>
+<script defer src="./assets/seed_r489_3b_keben_seed.js?v=c55bfdd4e6b0"></script>
 <script defer src="./assets/seed_r491_xs_grammar_seed.js?v=2cc217f36d9a"></script>
 <!-- R493-大阅读：诗词长卷完整页面种子（window.R493_CYCJ） -->
-<script defer src="./assets/seed_r493_cycj_seed.js?v=e17354f56003"></script>
+<script defer src="./assets/seed_r493_cycj_seed.js?v=9fe9874ba254"></script>
 <!-- R-T1：学而思巩固打卡语法题库种子（先于 store.js 加载，xsGrammarPool 回落 window.XS_TRANSLATE_SEED，100 道中译英） -->
 <script defer src="./assets/seed_xs_translate_seed.js?v=7c56eb4e3e88"></script>
 <!-- R28：新世界·数学专区「课本同步」8 单元结构化讲义（sxKeben 读取 window.MATH_KEBEN_3S） -->
@@ -3718,13 +3720,13 @@
 <!-- R251-3：语文专区·作文专项「专项知识」（源自 表现手法、修辞手法、表达方式.docx） -->
 <script defer src="./assets/seed_yw_zhuanxiang_seed.js?v=06138423ebe1"></script>
 <!-- R276-3.2：中华通史原型完整页面（window.ZHTS_PROTO_HTML，iframe srcdoc 原样渲染） -->
-<script src="./assets/seed_zhts_proto_seed.js?v=d737b986584a" type="application/x-r399-lazy"></script>
+<script src="./assets/seed_zhts_proto_seed.js?v=4152897577a7" type="application/x-r399-lazy"></script>
 <!-- R472：语法周周练完整原型（iframe srcdoc 原样渲染） -->
-<script src="./assets/seed_zyzr_proto_seed.js?v=2e5199c268b9" type="application/x-r399-lazy"></script>
+<script src="./assets/seed_zyzr_proto_seed.js?v=074b90cf2bef" type="application/x-r399-lazy"></script>
 <!-- R406⑤：中华通史【历史专题】页素材（11 个专题，全量导入自专题图谱页；仅在进入该页时渲染） -->
-<script defer src="./assets/seed_zhts_topic_seed.js?v=83aa82180dd9"></script>
+<script defer src="./assets/seed_zhts_topic_seed.js?v=77151e14f31c"></script>
 <!-- R409⑤：历史专题图谱四大专题中的三份完整网页素材（懒加载，进入中华通史时按需补种） -->
-<script src="./assets/seed_zhts_topic_extra_seed.js?v=97114cb7e733" type="application/x-r399-lazy"></script>
+<script src="./assets/seed_zhts_topic_extra_seed.js?v=d2bab91bd451" type="application/x-r399-lazy"></script>
 <!-- R414⑤：数学专区「奥数知识点」完整素材（window.ASMST_SEED，iframe srcdoc 原样渲染） -->
 <script src="./assets/seed_asmst_seed.js?v=4fa8df6160a3" type="application/x-r399-lazy"></script>
 <!-- R436-五③：语文角「仿写练笔」完整素材（window.ZWFX_SEED，iframe srcdoc 原样渲染；源自 作文仿写小练笔训练-10.html） -->
@@ -7146,7 +7148,7 @@ window.XS_A2_VOCAB = [
 <script defer src="./app_img_store.js?v=f94c96bbc2d4"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
 <script defer src="./app_store.js?v=6628b8edc6b6"></script>
-<script defer src="./app_core.js?v=c41332d6ad38"></script>
+<script defer src="./app_core.js?v=f383463ab7d6"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
