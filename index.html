@@ -49,7 +49,7 @@
 <script>window.addEventListener("load",function(){setTimeout(function(){if(document.querySelector("link[rel=manifest]"))return;var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest"+(location.search||"");document.head.appendChild(l);},1800);});</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./app_core.css?v=4c8760ab938e">
+<link rel="stylesheet" href="./app_core.css?v=32f76c41bded">
 </head>
 <body class="theme-zootopia" data-page-node-id="uEiqru0TBToe1GOXmNwiUh">
 
@@ -816,7 +816,7 @@
         </div>
         <input type="file" id="ktxsCoverFile" accept="image/*" hidden />
       </div>
-      <div class="modal-foot r476-cover-foot"><button type="button" class="pbtn r476-viewer-close" data-close>✕ 关闭</button></div>
+      <div class="modal-foot r476-cover-foot"><button type="button" class="pbtn r505-cover-del" id="btnKtxsCoverDel" title="删除本书">🗑 删除书籍</button><button type="button" class="pbtn r476-viewer-close" data-close>✕ 关闭</button></div>
     </div>
   </div>
 
@@ -3124,7 +3124,7 @@
       <!-- R270-6.1：原「分类导出文件」独立卡片并入本弹窗（独立卡片已移除），控件 ID 保持不变 -->
       <div class="set-card" data-page-node-id="R85exportCard">
         <div class="set-card-title" data-page-node-id="R85exportTitle">📤 分类导出文件</div>
-        <div class="form-warn" style="margin-bottom:8px" data-page-node-id="R85exportWarn">选板块与分版块后导出，支持 JSON / CSV / MD / Excel / Word / PDF 六种格式。</div>
+        <div class="form-warn" style="margin-bottom:8px" data-page-node-id="R85exportWarn">R505-8：可选择「📦 全部板块」一次导出全部数据，或选择单个板块（及其分版块）单独导出；支持 JSON / CSV / MD / Excel / Word / PDF 六种格式。</div>
         <div class="export-row" data-page-node-id="R85exportRow">
           <label class="export-label">板块
             <select id="exportBoard" class="export-select" data-page-node-id="R85selBoard"></select>
@@ -3144,8 +3144,8 @@
           </label>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px" data-page-node-id="R85exportBtns">
-          <button class="pbtn" id="btnExportCate" data-page-node-id="R85btnExportCate">📤 导出所选</button>
-          <button class="pbtn" id="btnExportAll" style="border-color:#4fa8e0;color:#4fa8e0" data-page-node-id="R85btnExportAll">📦 导出全部板块</button>
+          <button class="pbtn" id="btnExportCate" data-page-node-id="R85btnExportCate">📤 导出所选板块</button>
+          <button class="pbtn" id="btnExportAll" style="border-color:#4fa8e0;color:#4fa8e0" data-page-node-id="R85btnExportAll">📦 导出全部板块数据</button>
           <span id="exportCount" class="export-count" data-page-node-id="R85exportCount"></span>
         </div>
         <div id="exportPreview" class="export-preview" data-page-node-id="R85exportPreview"></div>
@@ -3700,12 +3700,14 @@
 <script defer src="./assets/seed_en_grammar_data.js?v=26be9217a6cb"></script>
 <!-- 需求③：大阅读扩展种子数据（先于 store.js 加载，store.js 的 getReading 优先读取 window.READING_SEED_V15） -->
 <script src="./assets/seed_reading_seed_v15.js?v=5d947e98ab4f" type="application/x-r399-lazy"></script>
+<!-- R505-10：70 篇英语短文（原网页排版 / 颜色标注 / 词表交互），先于 store.js 加载 -->
+<script defer src="./assets/seed_en_passages_70_seed.js?v=01437f698c96"></script>
 <!-- R273-6：文学小常识 298 条（好词好句每日卡 + 收录书屋文学小常识详情页读取 window.WENXUE_CHANGSHI_SEED） -->
 <script defer src="./assets/seed_wenxue_changshi_seed.js?v=bbce5388c3d9"></script>
 <!-- R429：文学常识 200 条（文学常识.docx，每日文学常识卡 + 收录书屋·文学常识读取 window.LITERACY_SEED） -->
 <script defer src="./assets/seed_literacy_seed.js?v=861d6eac8c79"></script>
 <!-- R385：金句 168 组（普通句子 / 高分金句成对，每日阅读金句卡 + 收录书屋高分金句读取 window.JINJU_SEED） -->
-<script defer src="./assets/seed_jinju_seed.js?v=d91d52efde9f"></script>
+<script defer src="./assets/seed_jinju_seed.js?v=a8993d7e17ac"></script>
 <!-- 需求⑥：新世界·拓展素养种子数据（先于 app.js 加载，szSlot 读取 window.SUZHI_SEED） -->
 <script src="./assets/seed_suzhi_seed.js?v=200b81fdc1de" type="application/x-r399-lazy"></script>
 <!-- 百科大讲堂种子数据（先于 store.js 加载，baikeLib 读取 window.BAIKE_SEED） -->
@@ -3763,7 +3765,7 @@
 <!-- R409⑤：历史专题图谱四大专题中的三份完整网页素材（懒加载，进入中华通史时按需补种） -->
 <script src="./assets/seed_zhts_topic_extra_seed.js?v=d2bab91bd451" type="application/x-r399-lazy"></script>
 <!-- R501-7：疯狂动物城英语单词闯关完整离线版（window.ZOOTOPIA_GAME_HTML，点击卡片时按需注入 iframe srcdoc） -->
-<script src="./assets/seed_zootopia_game_seed.js?v=24090816129c" type="application/x-r399-lazy"></script>
+<script src="./assets/seed_zootopia_game_seed.js?v=b61ec6ca672d" type="application/x-r399-lazy"></script>
 <!-- R414⑤：数学专区「奥数知识点」完整素材（window.ASMST_SEED，iframe srcdoc 原样渲染） -->
 <script src="./assets/seed_asmst_seed.js?v=4fa8df6160a3" type="application/x-r399-lazy"></script>
 <!-- R436-五③：语文角「仿写练笔」完整素材（window.ZWFX_SEED，iframe srcdoc 原样渲染；源自 作文仿写小练笔训练-10.html） -->
@@ -7185,8 +7187,8 @@ window.XS_A2_VOCAB = [
 <script defer src="./assets/seed_zhongkao_phrases_seed.js?v=4147b2929c17"></script>
 <script defer src="./app_img_store.js?v=f94c96bbc2d4"></script>
 <script defer src="./app_persist.js?v=1e4dea70bbea"></script>
-<script defer src="./app_store.js?v=8b99320788bd"></script>
-<script defer src="./app_core.js?v=60be0dc8ec6a"></script>
+<script defer src="./app_store.js?v=6935ba517213"></script>
+<script defer src="./app_core.js?v=f85634b9873b"></script>
 
 <!-- R69：完全离线支持 —— 注册 Service Worker，把整个应用缓存到设备本地，断网也能用
      R70：启动即检测新版 —— sw.js 携带构建指纹，内容变化时浏览器自动重装并把新 index.html
