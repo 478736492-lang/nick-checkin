@@ -71,11 +71,11 @@ var ASSET_CACHE = 'zoo-checkin-assets-v1';
    Cache Storage 里的静态 shell 与内置素材。USER_DATA_TOUCH_FORBIDDEN 供静态门禁校验。 */
 var USER_DATA_TOUCH_FORBIDDEN = true;
 var USER_DB_NAME_ISOLATED = 'nick_checkin_main_db';
-/* R93：版本号与版本更新时间。部署脚本会把 R0 替换为当期轮次号（如 R93）、
- * 2027-01-03 02:06 替换为本次部署时间（北京时间，格式 YYYY-MM-DD HH:mm）。
+/* R93：版本号与版本更新时间。部署脚本会把 R521 替换为当期轮次号（如 R93）、
+ * 2027-01-03 02:10 替换为本次部署时间（北京时间，格式 YYYY-MM-DD HH:mm）。
  * 用途：「设置中心 → 版本与更新」显示「当前版本 + 更新时间」，点「检查更新」后即为最新读数。 */
-var APP_VERSION = 'R0';
-var BUILD_TIME = '2027-01-03 02:06';
+var APP_VERSION = 'R521';
+var BUILD_TIME = '2027-01-03 02:10';
 
 self.addEventListener('install', function (e) {
   /* 🔴 R398 关键修复：这里绝不能再无条件 skipWaiting()。
